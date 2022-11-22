@@ -1,0 +1,285 @@
+<section ng-controller="FormActivityController" ng-init="Init();" layout="row" layout-align="center center" class="main-section">
+
+    <md-card class="entry-content">
+        <md-card-title>
+            <md-card-title-text layout="row" layout-align="space-between center">
+                <p class="md-title remove-margin">
+                    <span>Activity Details</span> 
+                    <span class="material-icons-outlined breadcrumbs-arrow" ng-if='Edit_Me() > 0'>keyboard_arrow_right</span> 
+                    <span ng-if='Edit_Me() > 0' style="font-style: italic; margin-left: 25px;">{{FORM.ID}}</span>
+                </p>
+            </md-card-title-text>
+        </md-card-title>
+        <form name="fform" action="activity/submit-activity" enctype="multipart/form-data" ng-submit="Submit_Form_Activity($event)">
+            <md-card-content layout="column" class="activity">
+
+                <div layout="column" layout-gt-xs="row">
+
+                    <div layout="column" flex="25">
+
+                        <div layout="column" flex="45">
+                            <md-input-container ng-if="CATEGORYVALUE == 1">
+                                <label>Sales Rep</label>
+                                <md-select ng-model="FORM.REPID" md-on-close="ClearSearchRep()" md-container-class="SelectHeader" ng-disabled="FORM.POSTED || FORM.isSubmit" required> 
+                                  <md-select-header class="demo-select-header">
+                                    <input ng-model="SearchRep" ng-keydown="$event.stopPropagation()" aria-label="Representative" type="search" force-select-focus placeholder="Search" class="demo-header-searchbox md-text">
+                                  </md-select-header>
+                                  <md-optgroup class="dd-search" label="item">
+                                    <md-option><em>None</em></md-option>
+                                    <md-option ng-repeat="S in SalesRepresentativeList() | filter:SearchRep" ng-value="{{S.ID}}">
+                                      {{S.NAME}}
+                                    </md-option>  
+                                  </md-optgroup>
+                                </md-select>
+                            </md-input-container>
+
+                            <md-input-container class="disable-field" ng-if="CATEGORYVALUE == 0">
+                                <span class="userid">{{FORM.REPID}}</span>
+                                <span>
+                                    <span class="username">Name</span>
+                                    {{NAME}}
+                                </span>
+                            </md-input-container>
+                        </div>  
+
+                    </div> 
+
+                    <div layout="column" flex="40"> 
+                        <md-input-container>
+                            <label>Type of Visit</label>
+                            <md-select ng-model="FORM.ACTIVITYVISITID" md-on-close="ClearSearchActivityVisit()" md-container-class="SelectHeader" ng-disabled="FORM.POSTED || FORM.isSubmit" required>
+                              <md-select-header class="demo-select-header">
+                                <input id="customer" ng-model="SearchActivityVisit" aria-label="ActivityVisit" type="search" force-select-focus placeholder="Search" class="demo-header-searchbox md-text">
+                              </md-select-header>
+                              <md-optgroup class="dd-search" label="ActivityVisit">
+                                <md-option><em>None</em></md-option>
+                                <md-option ng-repeat="A in Activity_Visit_List() | filter:SearchActivityVisit" ng-value="{{A.ID}}">
+                                  {{A.TYPEOFVISIT}}
+                                </md-option>
+                              </md-optgroup>
+                            </md-select>
+                        </md-input-container>
+                    </div>
+
+                    <!-- posted that show on desktop -->
+                    <div layout="row" class="xs-hide">
+                        <div layout="row" layout-align="end center">
+                            <md-input-container class="xs-remove-margin-top xs-remove-margin-bot">
+                                <md-checkbox class="posted" ng-model="FORM.POSTED" ng-change="Posted_Date()" style="width: 165px;" ng-disabled="FORM.readOnly" aria-label="Check Posted">
+                                     <span>Posted</span>
+                                     <span style="padding-left: 10px;">{{FORM.POSTEDDATETIME | date:'M/d/y'}}</span>
+                                </md-checkbox>
+                            </md-input-container>
+                        </div>
+                    </div>
+ 
+                </div>  
+
+                <div layout="column" layout-gt-xs="row">
+                    <div layout="column" flex="50"> 
+                        <md-input-container>
+                            <input type="text" ng-model="FORM.TERRITORY" placeholder="Territory" ng-disabled="FORM.POSTED || FORM.isSubmit" required>
+                            <div ng-messages="fform.TERRITORY.$error" role="alert" md-auto-hide="false">
+                                <div ng-message="required">Required</div>
+                            </div>
+                        </md-input-container>
+                    </div>
+                    <div layout="column" flex="50">
+
+                        <md-input-container>
+                            <label>Hospital</label> 
+                            <md-select ng-model="FORM.HOSPITALID" md-on-close="ClearSearchHospital()" md-container-class="SelectHeader" ng-disabled="FORM.POSTED || FORM.isSubmit" required>
+                              <md-select-header class="demo-select-header">
+                                <input id="customer" ng-model="SearchHospital" aria-label="Hospital" type="search" force-select-focus placeholder="Search" class="demo-header-searchbox md-text">
+                              </md-select-header>
+                              <md-optgroup class="dd-search" label="hospital">
+                                <md-option><em>None</em></md-option>
+                                <md-option ng-repeat="H in Hospital_List() | filter:SearchHospital" ng-value="{{H.ID}}">
+                                  {{H.CUSTOMERNAME}}
+                                </md-option>
+                              </md-optgroup>
+                            </md-select>
+                            <span style="font-size: 12px; font-style: italic; color: #7a7575;">If not exist hospital, please register to customer under settings.</span>
+                        </md-input-container>
+                    </div> 
+                </div>
+
+                <div layout="column" layout-gt-xs="row">
+
+                    <div layout="column" flex="30"> 
+                        <md-input-container>
+                            <input type="text" ng-model="FORM.CLIENTNAME" placeholder="Client Name" ng-disabled="FORM.POSTED || FORM.isSubmit" required>
+                            <div ng-messages="fform.CLIENTNAME.$error" role="alert" md-auto-hide="false">
+                                <div ng-message="required">Required</div>
+                            </div>
+                        </md-input-container> 
+                    </div>
+
+                    <div layout="column" flex="30"> 
+                        <md-input-container>
+                            <input type="text" ng-model="FORM.CLIENTPOSITION" placeholder="Client Position" ng-disabled="FORM.POSTED || FORM.isSubmit" required>
+                            <div ng-messages="fform.CLIENTPOSITION.$error" role="alert" md-auto-hide="false">
+                                <div ng-message="required">Required</div>
+                            </div>
+                        </md-input-container> 
+                    </div>
+
+                    <div layout="column" flex="40">
+                        <md-input-container>
+                            <input type="text" ng-model="FORM.TELEPHONE" placeholder="Telephone #" ng-disabled="FORM.POSTED || FORM.isSubmit" ng-pattern="/^09[0-9]{9}$/" required>
+                            <div ng-messages="fform.TELEPHONE.$error" role="alert" md-auto-hide="false">
+                                <div ng-message="required">Required</div>
+                                <div ng-message="pattern">Please enter valid Mobile No. 09#########</div>
+                            </div>
+                        </md-input-container>
+                    </div>
+
+                </div>
+
+                <div layout="column" layout-gt-xs="row">
+                    <div layout="column" flex="100">
+                        <md-input-container class="remove-margin-bottom">
+                          <label>Activity Conducted</label>
+                          <textarea ng-model="FORM.ACTIVITY" ng-disabled="FORM.POSTED || FORM.isSubmit" md-maxlength="1000" rows="3" md-select-on-focus required></textarea>
+                        </md-input-container>
+                    </div>
+                </div>
+
+                <!-- assessment -->
+                <div layout="row" style="margin-bottom: 25px;" ng-if="FORM.ACTIVITYVISITID == 3 && FORM.HOSPITALID > 0">
+                    <md-button type="button" class="md-primary md-raised remove-margin" layout-align="center center" style="padding: 0 20px;" ng-disabled="FORM.readOnly" ng-click="Get_Assessment($event, FORM)">
+                        <span>Assesssment</span>
+                    </md-button>
+                    <div layout="row" class="checkassesment" ng-show="FORM.ASSESSMENTDATE != null">
+                        <md-checkbox class="assessmentdate" ng-disabled="true" aria-label="Assesssment Date" ng-checked="true"></md-checkbox>
+                        <span class="assessmentlabel">{{FORM.ASSESSMENTDATE | date:'MM/dd/yyyy'}} ~ <span>({{FORM.ASSESSMENTDAYS}} days)</span></span>
+                    </div>
+                </div>
+
+                <!-- upload & signature -->
+                <div layout="column" layout-gt-xs="row">
+
+                    <!-- upload area -->
+                    <div layout="column" flex="50">
+
+                        <div class="display-area">
+
+                            <div class="preview-area">
+                                <div id="preview-upload"></div>
+                                <div id="preview-content" class="row"></div>
+                            </div>
+
+                            <table class="multiple-view">
+                                <tbody>
+                                    <tr ng-repeat="(key,I) in FORM.FILEUPLOADS" class="multiple-row">
+                                        <td>
+                                            <img ng-click="Zoom_Activity_Image($event, I)" src="{{I.UPLOAD}}" class="pointer">
+                                            <md-icon ng-click="Remove_File_Upload(key)" ng-hide="FORM.POSTED" class="material-icons pointer">close</md-icon>
+                                        </td>                         
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <!-- view single file uploaded -->
+                            <img class="single-upload" onerror="this.style.display='none'" ng-click="Zoom_Activity_Image($event, FORM)" ng-src="{{FORM.UPLOAD}}" ng-hide="FORM.UPLOAD == null">
+                            
+                        </div>
+
+                        <input type='file' multiple ng-file='uploadfiles' onchange="readFile(this);" ng-hide="FORM.readOnly" style="margin-bottom: 10px;">         
+
+                    </div>  
+
+                    <!-- signature area -->
+                    <div layout="column" flex="50">
+                
+                        <div class="signature">
+
+                            <img class="signature-placeholder" ng-show="FORM.SIGNATURE == '' || FORM.SIGNATURE == null" ng-src="https://sales.cerebrodiagnostics.com/sms_files/your-signature.jpg">
+
+                            <img class="signature-preview" ng-show="FORM.SIGNATURE != '' && FORM.SIGNATURE != null" ng-src="{{FORM.SIGNATURE}}" aria-lable="View Signature">
+                            
+                        </div>
+
+                        <div layout="column" layout-gt-xs="row" ng-hide="FORM.readOnly">
+                            <div layout="row" flex="100" layout-align="space-between center">
+                                <label class="client-signature">Client Signature</label>
+                                <a class="set-signature" ng-click="Signature_Pad($event, FORM)">Set Signature</a>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <md-input-container class="remove-margin-bottom" style="margin-top: 3vh;">
+                  <label>Remarks</label>
+                  <textarea ng-model="FORM.REMARKS" ng-disabled="FORM.POSTED || FORM.isSubmit" md-maxlength="1000" rows="3" md-select-on-focus required></textarea>
+                </md-input-container>
+
+                <!-- posted that show on mobile -->
+                <div class="xs-show" layout="row" class="xs-show"> 
+                    <div layout="column" flex="100">
+                        <md-input-container class="remove-margin">
+                            <md-checkbox class="posted" ng-model="FORM.POSTED" ng-change="Posted_Date()" ng-disabled="FORM.readOnly" aria-label="Check Posted" style="margin-left: -4px;">
+                                 <span>Posted</span>
+                                 <span style="padding-left: 10px;">{{FORM.POSTEDDATETIME | date:'M/d/y'}}</span>
+                            </md-checkbox>
+                        </md-input-container>
+                    </div>
+                </div>
+
+                <div layout="column" layout-gt-xs="row" ng-if="CATEGORYVALUE == 1">
+                    <div layout="column" flex="100">
+                        <md-input-container class="remove-margin">
+                            <md-checkbox class="posted" ng-model="FORM.REVIEW" ng-disabled="!FORM.readOnly" aria-label="Review" style="margin-left: -4px;">
+                                <span>Review</span>
+                            </md-checkbox>
+                        </md-input-container>
+                    </div>
+                </div>
+
+            </md-card-content>
+
+            <!-- footer -->
+            <div class="form-footer" layout="column" layout-gt-xs="row">
+
+                <md-input-container class="md-padding" style="margin: 0; width: 100%;">
+                    <md-switch ng-model="FORM.CANCELLED" ng-disabled="FORM.POSTED || FORM.isSubmit" ng-if="Edit_Me() > 0 && Session_Me().isAdmin" style="margin: 0;">Delete</md-switch>
+                </md-input-container>
+
+                <md-dialog-actions layout="column" layout-gt-xs="row" layout-align-gt-xs="end center">
+                    <md-button  ng-disabled="FORM.isSubmit || fform.$invalid || FORM.readOnly" type="submit" class="md-primary md-raised" layout="row" layout-align="center center">
+                        <span ng-hide="FORM.isSubmit">Save</span>
+                        <md-progress-circular ng-show="FORM.isSubmit" md-mode="indeterminate" md-diameter="20" class="mx-auto"></md-progress-circular>
+                    </md-button>
+                    <md-button href="#!/activity" type="button" ng-disabled="FORM.isSubmit">Cancel</md-button>
+                </md-dialog-actions>  
+            
+            </div>
+
+        </form>
+    </md-card>
+
+</section>
+
+<script>
+    function readFile(input){
+
+        $("#preview-upload").html('Processing...');
+        counter = input.files.length;
+
+        for(x = 0; x < counter; x++){
+            if (input.files && input.files[x]) {
+
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    $("#preview-content").append('<div style="margin-bottom: 15px;"><img src="' + e.target.result + '" class="img-thumbnail" style="width: 140px; border: 1px solid #ffffff; border-radius: 10px; box-shadow: 0 0px 5px rgb(0 0 0 / 14%), 0 4px 10px rgb(0 0 0 / 1%); "></div>');
+                };
+                reader.readAsDataURL(input.files[x]);
+            }
+        }
+        if(counter == x){
+            $("#preview-upload").html('');
+        }
+    }
+</script>
+

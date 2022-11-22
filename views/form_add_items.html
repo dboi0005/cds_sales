@@ -1,0 +1,132 @@
+<section ng-app="MyApp" ng-controller="FormItemsController" ng-init="Init();" layout="row" layout-align="center center" class="main-section" ng-cloak> 
+
+    <md-card class="entry-content">
+
+        <md-card-title>
+            <md-card-title-text>
+                <p class="md-title remove-margin">
+                    <span>Item Details</span> 
+                    <span class="material-icons-outlined breadcrumbs-arrow" ng-if='Edit_Me() > 0'>keyboard_arrow_right</span>
+                    <span ng-if='Edit_Me() > 0' style="font-style: italic; margin-left: 25px;">{{FORM.ID}}</span>
+                </p>
+            </md-card-title-text> 
+        </md-card-title>  
+       
+        <form name="fform" action="items/submit-items" enctype="multipart/form-data" ng-submit="Submit_Form_Items($event)">
+            <md-card-content layout="column"> 
+
+                <div layout="column" layout-gt-xs="row">
+
+                    <div layout="column" flex="50"> 
+                   
+                      <md-input-container >
+                          <input type="text" ng-model="FORM.ITEM_NAME" ng-change="Identify_Item_Name()" ng-model-options="{debounce:1000}" placeholder="Item Name" ng-disabled="FORM.isSubmit" required>
+                          <div ng-messages="fform.ITEM_NAME.$error" role="alert" md-auto-hide="false">
+                              <div ng-message="required">Required</div> 
+                          </div>
+                      </md-input-container> 
+                    </div> 
+
+                  <!-- <div layout="column" flex="20">
+                      <md-input-container>
+                          <label>Unit</label>
+                          <md-select ng-model="FORM.UNITID" ng-disabled="FORM.isSubmit" required>
+                            <md-option><em>None</em></md-option>
+                            <md-option ng-repeat="U in Unit_List()" ng-value="{{U.ID}}">
+                              {{U.UNIT}} 
+                            </md-option>
+                          </md-select> 
+                      </md-input-container>
+                  </div> -->
+
+                    <div layout="column" flex="30">
+                        <md-input-container> 
+                            <label>Classification</label>
+                            <md-select ng-model="FORM.MACHINEID" md-on-close="ClearSearchClassification()" md-container-class="SelectHeader" ng-disabled="FORM.isSubmit" required>
+                              <md-select-header class="demo-select-header">
+                                <input ng-model="SearchClassification" aria-label="Classification" type="search" force-select-focus placeholder="Search" class="dpsearch demo-header-searchbox md-text">
+                              </md-select-header>
+                              <md-optgroup class="dd-search" label="classification">
+                                <md-option><em>None</em></md-option>
+                                <md-option ng-repeat="items in Machine_List() | filter:SearchClassification" ng-value="{{items.ID}}">
+                                  {{items.MACHINE_NAME}} 
+                                </md-option>
+                              </md-optgroup>
+                            </md-select> 
+                        </md-input-container>
+                    </div>
+
+                    <div layout="row" flex="10" style="max-width: 80px!important;">
+                        <md-input-container class="xs-remove-margin">
+                            <md-checkbox ng-model="FORM.ACTIVE" aria-label="Active">Active</md-checkbox>
+                        </md-input-container>
+                    </div>
+
+                </div>
+
+                <md-input-container class="remove-margin-bottom">
+                  <label>Description</label>
+                  <textarea ng-model="FORM.DESCRIPTION" ng-disabled="FORM.isSubmit" md-maxlength="1000" rows="3" md-select-on-focus required></textarea>
+                </md-input-container>
+                           
+                <div style="display: grid;">
+
+                    <!-- new -->
+                    <div class="preview" ng-if="PreviewImage != null && !Edit_Me() > 0">
+                        <a href="{{FORM.IMAGE}}" download ng-if="Edit_Me() > 0" ng-show="FORM.IMAGE != null" style="text-decoration: auto; color: #000; margin-bottom: 10px; text-align: center;">
+                            <span style="margin: auto; display: block;">
+                                <span style="padding-top: 3px;">Download Attached File</span>  
+                                <span class="material-icons-outlined" style="margin-top: -5px; position: absolute;">download</span>
+                            </span>    
+                        </a> 
+
+                        <!-- image preview CHANGE TO  -->
+                        <img class="item-image" ng-src="{{PreviewImage}}" ng-show="PreviewImage != null" alt="changeto" style="width: 150px; margin: auto; display: block;">
+
+                        <!-- image display CURRENT -->
+                        <img onerror="this.style.display='none'" ng-src="{{FORM.IMAGE}}" style="width: 150px; cursor: pointer; margin: auto; display: block;"> 
+                    </div>
+
+                    <!-- edit -->
+                    <div class="preview" ng-if="PreviewImage != null && Edit_Me() > 0 || FORM.readUpload != 0 && Edit_Me() > 0">
+                        <a href="{{FORM.IMAGE}}" download ng-if="Edit_Me() > 0 && FORM.readUpload != 0" ng-show="FORM.IMAGE != null" style="text-decoration: auto; color: #000; margin-bottom: 10px; text-align: center;">
+                            <span style="margin: auto; display: block;">
+                                <span style="padding-top: 3px;">Download Attached File</span>  
+                                <span class="material-icons-outlined" style="margin-top: -5px; position: absolute;">download</span>
+                            </span>    
+                        </a> 
+
+                        <!-- image preview CHANGE TO  -->
+                        <img class="item-image" ng-src="{{PreviewImage}}" ng-show="PreviewImage != null" alt="changeto" style="width: 150px; margin: auto; display: block;">
+
+                        <!-- image display CURRENT -->
+                        <img onerror="this.style.display='none'" ng-click="Zoom_Item_Image($event, FORM)" ng-src="{{FORM.IMAGE}}" style="width: 150px; cursor: pointer; margin: auto; display: block;"> 
+                    </div> 
+
+                  <label style="margin-bottom: 8px; color: rgba(0,0,0,0.54);">Machine Image *</label>                
+                  <input type="file" onchange="angular.element(this).scope().SelectFile(event)" file-model="FORM.IMAGE" name="IMAGE" ng-model="FORM.IMAGE" ng-accept=".jpg,.jpeg,.png,.tif,.raw,.svg,.jfif">
+                </div>
+
+            </md-card-content>
+            <div class="form-footer" layout="column" layout-gt-xs="row">
+
+                <div style="width: 100%;">
+                    <md-input-container ng-if='Edit_Me() > 0' style="padding-left: 15px;">
+                        <md-switch ng-model="FORM.CANCELLED" style="margin: 0;">Delete</md-switch>
+                    </md-input-container>
+                </div>
+
+                <md-dialog-actions layout="column" layout-gt-xs="row" layout-align-gt-xs="end center">
+                    <md-button ng-disabled="FORM.isSubmit || fform.$invalid" type="submit" class="md-primary md-raised" layout="row" layout-align="center center">
+                        <span ng-hide="FORM.isSubmit">Save</span>
+                        <md-progress-circular ng-show="FORM.isSubmit" md-mode="indeterminate" md-diameter="20" class="mx-auto"></md-progress-circular>
+                    </md-button>
+                    <md-button href="#!/items" type="button" ng-disabled="FORM.isSubmit" class="" >Cancel</md-button>
+                </md-dialog-actions> 
+                
+            </div>
+            
+        </form>
+    </md-card>
+
+</section>

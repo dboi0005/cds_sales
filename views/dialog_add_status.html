@@ -1,0 +1,62 @@
+<md-dialog aria-label="New Status">
+    <section class="dialog-section" ng-controller="DialogStatusController" ng-init="Init();" layout="row" layout-align="center center"> 
+        <form name="fform" ng-submit="Submit_Status()" ng-cloak>
+            <md-toolbar>
+                <div class="md-toolbar-tools">
+                  <h2>Add Status</h2>
+                  <span flex></span>
+                  <md-button class="md-icon-button" ng-click="cancel()" aria-label="Pop Up Cancel">
+                    <md-icon>close</md-icon>
+                  </md-button>
+                </div>
+            </md-toolbar>
+ 
+            <md-dialog-content>
+                <div class="md-dialog-content" style="padding-bottom: 0;">
+               
+                    <md-card-content class="dialog-form" layout="column">
+
+                        <span style="position: absolute; opacity: 0;">{{FORM.HEADERID}}</span>
+                        
+                        <div layout="column" layout-gt-xs="row">
+                            <div layout="column" flex="50">
+                                <md-input-container>
+                                    <label>Status</label>
+                                    <md-select ng-model="FORM.STATUSID" aria-label="Status" required>
+                                        <md-option><em>None</em></md-option>
+                                        <md-option ng-selected="true" ng-repeat="S in Status_List()" ng-value="S.ID">
+                                          {{S.STATUS}}
+                                        </md-option> 
+                                    </md-select>
+                                </md-input-container>
+                            </div>
+                            <div layout="column" flex="50"> 
+                                <md-input-container>
+                                    <input type="date" ng-model="FORM.DATE" placeholder="Date" aria-label="Date" required>
+                                    <div ng-messages="fform.DATE.$error" role="alert" md-auto-hide="false">
+                                        <div ng-message="required">Required</div>
+                                    </div>
+                                </md-input-container>
+                            </div>
+                        </div>
+
+                        <md-input-container>
+                           <label>Remarks</label>
+                           <textarea ng-model="FORM.REMARKS" md-maxlength="1000" rows="3" md-select-on-focus required></textarea>
+                        </md-input-container>
+
+                    </md-card-content>
+                
+                </div>
+            </md-dialog-content>
+
+            <md-dialog-actions class="form-footer order-status-save" layout="column" layout-gt-xs="row" layout-align-gt-xs="end center">
+                <md-button ng-disabled="FORM.isSubmit || fform.$invalid"  type="submit" class="md-primary md-raised" layout="row" layout-align="center center">
+                    <span ng-hide="FORM.isSubmit">Save</span>
+                    <md-progress-circular ng-show="FORM.isSubmit" md-mode="indeterminate" md-diameter="20" class="mx-auto"></md-progress-circular>
+                </md-button>
+            </md-dialog-actions>
+
+        </form>
+    </section>
+</md-dialog>

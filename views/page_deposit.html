@@ -1,0 +1,220 @@
+<section ng-controller="PageDepositController" ng-init="Init();"> 
+ 
+    <div class="primary-loading" ng-show="isLoading">
+        <md-progress-circular class="circular-loading" md-mode="query"></md-progress-circular>
+    </div>
+
+    <div class="page-content main-page-padding">
+        <div layout="row" layout-align="space-between center">
+
+            <div class="xs-full-width" layout-align="start center" layout="column" layout-gt-xs="row">
+               
+                <div layout="row" class="xs-full-width" layout-align="start">
+                    <md-input-container class="xs-full-width search-items date-search">
+                        <input type="date" ng-model="search.datefrom" ng-model-options="{debounce:500}" placeholder="Date From" aria-label="Date From">
+                        <div ng-messages="fform.datefrom.$error" role="alert" md-auto-hide="false">
+                            <div ng-message="required">Required</div>
+                        </div>
+                    </md-input-container>
+                    <md-input-container class="xs-full-width search-items date-search">
+                        <input type="date" ng-model="search.dateto" ng-model-options="{debounce:500}" placeholder="Date To" aria-label="Date To">
+                        <div ng-messages="fform.dateto.$error" role="alert" md-auto-hide="false">
+                            <div ng-message="required">Required</div>
+                        </div>
+                    </md-input-container>
+                </div>  
+                
+                <div class="xs-full-width xs-search-margin" layout="row">
+                    <md-input-container class="xs-full-width search-items xs-remove-margin"> 
+                        <form class="xs-full-width" ng-submit="Get_Deposit()">
+                            <div class="search-section">
+                                <md-input-container class="xs-full-width">
+                                    <input type="search" ng-model="search.name" ng-model-options="{debounce:500}" placeholder="Search">
+                                </md-input-container>
+                                <md-button ng-click="Get_Deposit()" class="md-icon-button md-primary" aria-label="search">
+                                    <md-icon class="material-icons-outlined pointer">search</md-icon>
+                                </md-button>
+                            </div>
+                        </form>
+                    </md-input-container>
+                </div> 
+ 
+            </div> 
+
+            <md-button href="#!/deposit/new" aria-label="add" class="md-raised md-primary md-hue-2 xs-hide add-button">
+                New
+            </md-button>
+        </div>
+
+        <div class="xs-show display-type-icon">
+            <div class="xs-icon">
+                <span></span>
+                <span class="view-icon-content"> 
+                    <a class="list {{DISPLAYLIST}}" ng-click="Table_Display_List()">
+                        <span class="icon-view-grid">
+                            <span class="icon-view-label">Grid View</span>
+                            <span class="material-icons-outlined icon-view">view_module</span>
+                        </span>
+                    </a>
+                    <a class="grid {{DISPLAYGRID}}" ng-click="Table_Display_Grid()">
+                        <span class="icon-view-grid">
+                            <span class="icon-view-label">List View</span>
+                            <span class="material-icons-outlined icon-view">segment</span>
+                        </span>
+                    </a>
+                </span>
+            </div> 
+        </div> 
+        
+        <!-- desktop -->
+        <div class="{{XSHIDE}} table-contents" id="set-increase-size">
+            <table class="adjust-space mdl-js-data-table mdl-shadow--2dp">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>DEPOSIT DATE</th>
+                        <th>DEPOSIT BY</th>
+                        <th>AMOUNT</th>
+                        <th>POSTED</th>
+                    </tr>
+                </thead> 
+                <tbody>
+                    <tr ng-repeat="(key,A) in dataSource">
+                        <td>
+                            <span ng-bind="A.ID"></span>
+                        </td>
+                        <td>
+                            <span ng-bind="A.DEPOSITDATE"></span>
+                        </td>
+                        <td>
+                            <span ng-bind="A.NAME"></span>
+                        </td> 
+                        <td>
+                            <span ng-bind="A.AMOUNT | number:2"></span>
+                        </td>
+                        <td>
+                            <span><md-icons ng-show="A.POSTED" class="material-icons">check</md-icons></span>
+                            <span><md-icons ng-hide="A.POSTED" class="material-icons">close</md-icons></span>
+                        </td> 
+                        <td class="action align-right">
+                            <md-menu>
+                                <md-button ng-click="$mdMenu.open()" ng-disabled="A.isDeleting" class="md-icon-button md-primary">
+                                    <md-icon ng-hide="A.isDeleting" class="material-icons">more_vert</md-icon>
+                                    <md-progress-circular ng-show="A.isDeleting" md-mode="indeterminate" md-diameter="20" class="mx-auto"></md-progress-circular>
+                                </md-button>
+                                <md-menu-content >
+                                    <md-menu-item>
+                                        <md-button href="#!/deposit/{{A.ID}}"><md-icon class="material-icons">edit</md-icon>Edit</md-button>
+                                    </md-menu-item>
+                                </md-menu-content>
+                            </md-menu>     
+                        </td>
+                    </tr>
+                    <tr ng-if="dataSource.length == 0">
+                        <td colspan="12" style="text-align:center!important;">
+                            <span ng-if="search.name.length == 0">No Data</span>
+                            <span ng-if="search.name.length > 0">Search not found</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- mobile -->
+        <div class="{{XSSHOW}} table-contents" id="set-xs-size">
+            <table class="adjust-space mdl-js-data-table mdl-shadow--2dp">
+                <tbody class="xs-block"> 
+                    <tr class="xs-grid-tr" ng-repeat="(key,A) in dataSource">
+                        <td class="xs-grid-td">
+                            <span class="xs-span-label">ID</span>
+                            <span class="xs-span-data" ng-bind="A.ID"></span>
+                        </td>
+                        <td class="xs-grid-td">
+                            <span class="xs-span-label">Deposite Date</span>
+                            <span class="xs-span-data" ng-bind="A.DEPOSITDATE"></span>
+                        </td>
+                        <td class="xs-grid-td">
+                            <span class="xs-span-label">Deposit By</span>
+                            <span class="xs-span-data" ng-bind="A.NAME"></span>
+                        </td>
+                        <td class="xs-grid-td">
+                            <span class="xs-span-label">Amount</span>
+                            <span class="xs-span-data" ng-bind="A.AMOUNT | number:2"></span>
+                        </td>
+                        <td class="xs-grid-td">
+                            <span class="xs-span-label">Posted</span>
+                            <span>
+                                <span><md-icons ng-show="A.POSTED" class="material-icons">check</md-icons></span>
+                                <span><md-icons ng-hide="A.POSTED" class="material-icons">close</md-icons></span>
+                            </span>
+                        </td>
+                        <td class="xs-grid-edit">
+                            <span>
+                                <a class="xs-edit-button" href="#!/deposit/{{A.ID}}">Edit</a>
+                            </span>     
+                        </td>
+                    </tr>
+                    <tr class="no-result" ng-if="dataSource.length == 0">
+                        <td colspan="12" style="text-align: center!important;">
+                            <span ng-if="search.name.length == 0">No Data</span>
+                            <span ng-if="search.name.length > 0">Search not found</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- desktop total amount -->
+        <table class="xs-hide mdl-data-table entry-content mdl-js-data-table mdl-shadow--2dp total-footer">
+            <tbody class="summation">
+                <tr>
+                    <td class="total-price">
+                        <span class="column-total-grid">
+                            <span class="align-left"> 
+                                <span class="lg-total-label">Count(s)</span> 
+                                <span>{{FORM.COUNT}}</span>
+                            </span>
+                            <span class="align-right"> 
+                                <span class="lg-total-label">Total Amount</span> 
+                                <span>{{FORM.TOTALAMOUNT | number:2}}</span>
+                            </span>
+                        </span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- mobile total quantity -->
+        <div class="xs-show xs-footer">
+            <table class="mdl-data-table entry-content mdl-js-data-table mdl-shadow--2dp">
+                <tbody>
+                    <tr> 
+                        <td>
+                            <span class="xs-total-grid"> 
+                                <span class="xs-total-label">Count(s)</span> 
+                                <span class="align-right">{{FORM.COUNT}}</span>
+                            </span>
+                        </td>
+                    </tr>
+                    <tr> 
+                        <td>
+                            <span class="xs-total-grid"> 
+                                <span class="xs-total-label">Total Amount</span> 
+                                <span class="align-right">{{FORM.TOTALAMOUNT | number:2}}</span>
+                            </span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table> 
+        </div>
+
+        <!-- mobile add button -->
+        <div class="add-data xs-show">
+            <md-button class="md-fab xs-add-button" href="#!/deposit/new">
+                <md-icon class="material-icons">add</md-icon>
+            </md-button>
+        </div>
+        
+    </div>
+
+</section>

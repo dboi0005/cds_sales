@@ -1,0 +1,42 @@
+<md-dialog aria-label="Print Receipt" ng-app="myapp">
+  <section layout="row" layout-align="center center"> 
+    <form name="fform" ng-cloak>
+      <md-toolbar>
+        <div class="md-toolbar-tools">
+          <h2>Print</h2>
+          <span flex></span>
+          <md-button class="md-icon-button" ng-click="cancel()" aria-label="Pop Up Cancel">
+            <md-icon>close</md-icon>
+          </md-button>
+        </div>
+      </md-toolbar>
+ 
+      <md-dialog-content>
+        <div class="md-dialog-content">
+         
+            <md-card-content layout="column" style="min-width: 600px; max-width: 350px; pointer-events: none;">
+             
+              <md-input-container>
+                  <input type="text" ng-model="PASS.ORNO" placeholder="Official Receipt No" >
+                  <div ng-messages="fform.ORNO.$error" role="alert" md-auto-hide="false">
+                      <div ng-message="required">Required</div>
+                  </div>
+              </md-input-container>
+
+              <md-input-container>
+                  <input type="text" ng-model="PASS.CHEQUENO" placeholder="Cheque No" >
+                  <div ng-messages="fform.CHEQUENO.$error" role="alert" md-auto-hide="false">
+                      <div ng-message="required">Required</div>
+                  </div>
+              </md-input-container>
+
+            </md-card-content>
+         
+        </div>
+      </md-dialog-content>
+
+    </form>
+  </section>
+</md-dialog> 
+
+

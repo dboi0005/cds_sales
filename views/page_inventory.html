@@ -1,0 +1,162 @@
+<section ng-controller="PageInventoryController" ng-init="Init();"> 
+ 
+    <div class="primary-loading" ng-show="isLoading">
+        <md-progress-circular class="circular-loading" md-mode="query"></md-progress-circular>
+    </div>
+
+    <div class="page-content main-page-padding">
+        <div layout="row" layout-align="space-between center"> 
+
+            <div class="xs-full-width" layout-align="start center" layout="column" layout-gt-xs="row">
+               
+                <div layout="row" class="xs-full-width" layout-align="start">
+                    <md-input-container class="xs-full-width search-items date-search">
+                        <input type="date" ng-model="search.datefrom" ng-model-options="{debounce:500}" placeholder="Date From" aria-label="Date From">
+                        <div ng-messages="fform.datefrom.$error" role="alert" md-auto-hide="false">
+                            <div ng-message="required">Required</div>
+                        </div>
+                    </md-input-container>
+                    <md-input-container class="xs-full-width search-items date-search">
+                        <input type="date" ng-model="search.dateto" ng-model-options="{debounce:500}" placeholder="Date To" aria-label="Date To">
+                        <div ng-messages="fform.dateto.$error" role="alert" md-auto-hide="false">
+                            <div ng-message="required">Required</div>
+                        </div>
+                    </md-input-container>
+                </div>
+
+                <div class="xs-full-width xs-search-margin" layout="row">
+                    <md-input-container class="xs-full-width search-items xs-remove-margin"> 
+                        <form class="xs-full-width" ng-submit="Get_Inventory()">
+                            <div class="search-section">
+                                <md-input-container class="xs-full-width">
+                                    <input type="search" ng-model="search.name" ng-model-options="{debounce:500}" placeholder="Search">
+                                </md-input-container>
+                                <md-button ng-click="Get_Inventory()" class="md-icon-button md-primary" aria-label="search">
+                                    <md-icon class="material-icons-outlined pointer">search</md-icon>
+                                </md-button>
+                            </div>
+                        </form>
+                    </md-input-container>
+                </div>
+
+            </div> 
+
+        </div>
+
+        <div class="table-contents">
+            <table class="adjust-space mdl-js-data-table mdl-shadow--2dp">
+                <thead>
+                    <tr class="fed">
+                        <th>ITEMS</th>
+                        <th>SO QTY</th>
+                        <th>OUT QTY</th>
+                        <th>INVOICE QTY</th>
+                        <th>VARIANCE QTY</th>
+                    </tr>
+                </thead> 
+                <tbody>
+                    <!--  | filter: search.name" --> 
+                    <tr ng-repeat="(key,A) in dataSource">
+                        <td class="data-disable">
+
+                            <span ng-bind="A.ITEMID" style="opacity:0!important; position: absolute;"></span>
+                            <span ng-bind="A.ITEM_NAME"></span>
+                        </td>
+                        <td class="data-disable">
+
+                            <span ng-bind="A.QUANTITY"></span>
+                        </td>
+                        <td class="data-disable">
+
+                            <span ng-bind="A.STOCKOUTQUANTITY"></span>
+                        </td>
+                        <td class="data-disable">
+
+                            <span ng-bind="A.INVOICEQUANTITY"></span>
+                        </td> 
+                        <td class="data-disable">
+
+                            <span ng-bind="A.VARIANCEQUANTITY"></span>
+                        </td>                    
+                    </tr>
+                    <tr ng-if="dataSource.length == 0">
+                        <td colspan="12" style="text-align: center !important;">
+                            <span ng-if="search.name.length == 0">No Data</span>
+                            <span ng-if="search.name.length > 0">Search not found</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- desktop total quantity -->
+        <table class="xs-hide mdl-data-table entry-content mdl-js-data-table mdl-shadow--2dp total-footer">
+            <tbody class="summation">
+                <tr>
+                    <td class="total-price">
+                        <span style="font-weight: 500; text-align:center; font-size: 16px; display: grid; grid-template-columns: auto auto auto auto;">
+                            <span> 
+                                <span style="font-size: 14px; font-weight: 500; color: #444040; margin-right: 10px;">Sales Order</span> 
+                                <span>{{FORM.QUANTITY}}</span>
+                            </span>
+                            <span> 
+                                <span style="font-size: 14px; font-weight: 500; color: #444040; margin-right: 10px;">Stock Out</span> 
+                                <span>{{FORM.STOCKOUTQUANTITY}}</span>
+                            </span>
+                            <span> 
+                                <span style="font-size: 14px; font-weight: 500; color: #444040; margin-right: 10px;">Invoice</span> 
+                                <span>{{FORM.INVOICEQUANTITY}}</span>
+                            </span>
+                            <span> 
+                                <span style="font-size: 14px; font-weight: 500; color: #444040; margin-right: 10px;">Variance</span> 
+                                <span>{{FORM.VARIANCEQUANTITY}}</span>
+                            </span>
+                        </span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- mobile total quantity -->
+        <div class="xs-show">
+            <table class="mdl-data-table entry-content mdl-js-data-table mdl-shadow--2dp total-footer">
+                <tbody>
+                    <tr> 
+                        <td>
+                            <span style="font-weight: 500; font-size: 16px; display:grid; grid-template-columns:auto auto;"> 
+                                <span style="font-size: 14px; font-weight: 500; color: #444040; text-align: left;">Sales Order</span> 
+                                <span style="text-align: right;">{{FORM.QUANTITY}}</span>
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <span style="font-weight: 500; font-size: 16px; display:grid; grid-template-columns:auto auto;"> 
+                                <span style="font-size: 14px; font-weight: 500; color: #444040; text-align: left;">Stock Out</span> 
+                                <span style="text-align: right;">{{FORM.STOCKOUTQUANTITY}}</span>
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <span style="font-weight: 500; font-size: 16px; display:grid; grid-template-columns:auto auto;"> 
+                                <span style="font-size: 14px; font-weight: 500; color: #444040; text-align: left;">Invoice</span> 
+                                <span style="text-align: right;">{{FORM.INVOICEQUANTITY}}</span>
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <span style="font-weight: 500; font-size: 16px; display:grid; grid-template-columns:auto auto;"> 
+                                <span style="font-size: 14px; font-weight: 500; color: #444040; text-align: left;">Variance</span> 
+                                <span style="text-align: right;">{{FORM.VARIANCEQUANTITY}}</span>
+                            </span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table> 
+        </div>
+        
+    </div> 
+
+</section>

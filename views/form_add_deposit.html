@@ -1,0 +1,240 @@
+<section ng-app="MyApp" ng-controller="FormDepositController" ng-init="Init();" layout="row" layout-align="center center" class="main-section" ng-cloak>
+
+   <md-card class="entry-content">
+        <md-card-title>
+            <md-card-title-text>
+
+                <div layout="row" layoutwrap>
+                    <div layout="column" flex="95">
+                        <p class="md-title remove-margin">
+                            <span>Deposit Details</span> 
+                            <span class="material-icons-outlined breadcrumbs-arrow" ng-if='Edit_Me() > 0'>keyboard_arrow_right</span> 
+                            <span ng-if='Edit_Me() > 0' style="font-style: italic; margin-left: 25px;">{{FORM.ID}}</span>
+                        </p>
+                    </div>
+                </div>
+                
+            </md-card-title-text>        
+        </md-card-title>
+
+        <form name="fform" action="deposit/submit-deposit" enctype="multipart/form-data" ng-submit="Submit_Form_Deposit($event)">
+            <md-card-content layout="column" class="{{NOTOWNER}}">
+
+                    <!-- customer, purchase order, date -->  
+                    <div layout="column" layout-gt-xs="row">
+
+                        <div layout="column" flex="25">
+                            <md-input-container>
+                                <label>Payment ID</label>
+                                <md-select ng-model="FORM.PAYMENTID"  md-on-close="ClearSearchPayment()" md-container-class="SelectHeader" ng-change="Get_Payment_Amount()" ng-disabled="FORM.POSTED || FORM.isSubmit" required>
+                                  <md-select-header class="demo-select-header">
+                                    <input ng-model="SearchPayment" aria-label="Payment" type="search" force-select-focus placeholder="Search" class="demo-header-searchbox md-text">
+                                  </md-select-header>
+                                  <md-optgroup class="dd-search" label="item">
+                                    <md-option><em>None</em></md-option>
+                                    <md-option ng-repeat="P in Payment_List() | filter:SearchPayment" ng-value="{{P.ID}}">
+                                      {{P.ID}}
+                                    </md-option>
+                                  </md-optgroup>
+                                </md-select>
+                            </md-input-container> 
+                        </div> 
+
+                        <div layout="column" flex="25">
+                            <md-input-container>
+                                <input type="text" ng-model="FORM.AMOUNT" ng-value="FORM.AMOUNT | number:2" ng-disabled="true" step="0.01" placeholder="Amount">
+                                <div ng-messages="fform.AMOUNT.$error" role="alert" md-auto-hide="false">
+                                    <div ng-message="required">Required</div>
+                                </div>
+                            </md-input-container> 
+                        </div> 
+
+                        <div layout="column" flex="25">
+
+                             <!-- new -->
+                            <div ng-if='!Edit_Me() > 0' layout="column" flex="45">
+                                
+                                <md-input-container ng-if="isAdmin == true">
+                                    <label>Deposit By</label>
+                                    <md-select ng-model="FORM.DEPOSITBY" md-on-close="ClearSearchDeposit()" md-container-class="SelectHeader" ng-disabled="FORM.POSTED || FORM.isSubmit" required>
+                                      <md-select-header class="demo-select-header">
+                                        <input ng-model="SearchDeposit" aria-label="Deposit" type="search" force-select-focus placeholder="Search" class="demo-header-searchbox md-text">
+                                      </md-select-header>
+                                      <md-optgroup class="dd-search" label="item">
+                                        <md-option><em>None</em></md-option>
+                                        <md-option ng-repeat="D in Deposit_List() | filter:SearchDeposit" ng-value="{{D.ID}}">
+                                          {{D.NAME}}
+                                        </md-option> 
+                                      </md-optgroup>
+                                    </md-select>
+                                </md-input-container>
+
+                                <md-input-container ng-if="isAdmin == false" style="border-bottom: 1px solid rgba(0,0,0,0.12);padding-bottom: 9px;">
+                                    <span style="margin-top: -40px; position: absolute; opacity: 0;">{{FORM.DEPOSITBY}}</span>
+                                    <span>
+                                        <span style="position: absolute; margin-top: -20px; font-size: 11px; color: #9b9393;">Deposit By</span>
+                                        {{DEPOSIT_NAME}}
+                                    </span>
+                                </md-input-container>
+                            </div>
+
+                            <!-- edit -->
+                            <div ng-if='Edit_Me() > 0' layout="column" flex="45">
+                                <md-input-container class="{{OWNER}}">
+                                    <label>Deposit By</label>
+                                    <md-select class="{{VIEW}}" ng-model="FORM.DEPOSITBY" md-on-close="ClearSearchDeposit()" md-container-class="SelectHeader" ng-disabled="FORM.POSTED || FORM.isSubmit" required>
+                                      <md-select-header class="demo-select-header">
+                                        <input ng-model="SearchDeposit" ng-keydown="$event.stopPropagation()" aria-label="Deposit" type="search" placeholder="Search" class="demo-header-searchbox md-text">
+                                      </md-select-header>
+                                      <md-optgroup class="dd-search" label="item">
+                                        <md-option><em>None</em></md-option>
+                                        <md-option ng-repeat="D in Deposit_List() | filter:SearchDeposit" ng-value="{{D.ID}}">
+                                          {{D.NAME}}
+                                        </md-option> 
+                                      </md-optgroup>
+                                    </md-select>
+                                </md-input-container>
+                            </div> 
+                        </div>
+                        
+                        <div layout="column" flex="30">
+                            <md-input-container>
+                                <input type="date" ng-model="FORM.DEPOSITDATE" ng-disabled="FORM.POSTED || FORM.isSubmit" placeholder="Deposit Date" aria-label="Deposit Date" required>
+                                <div ng-messages="fform.DEPOSITDATE.$error" role="alert" md-auto-hide="false">
+                                    <div ng-message="required">Required</div> 
+                                </div>
+                            </md-input-container>
+                        </div>
+
+                        <!-- posted that show on desktop -->
+                        <div layout="row" class="xs-hide"> 
+                            <div layout="row" layout-align="end center">
+                                <md-input-container class="xs-remove-margin-top xs-remove-margin-bot">
+                                    <md-checkbox class="posted" ng-model="FORM.POSTED" ng-change="Posted_Date()" style="width: 165px;" ng-disabled="FORM.readOnly" aria-label="Check Posted">
+                                         <span>Posted</span>
+                                         <span style="padding-left: 10px;">{{FORM.POSTEDDATETIME | date:'M/d/y'}}</span>
+                                    </md-checkbox>
+                                </md-input-container>
+                            </div>
+                        </div>
+                        
+                    </div>
+
+                    <div layout="column" layout-gt-xs="row">
+
+                        <div layout="column" flex="50">
+                            <md-input-container>
+                                <input type="number" ng-model="FORM.BANKRECEIPT" ng-disabled="FORM.POSTED || FORM.isSubmit" placeholder="Bank Receipt" required>
+                                <div ng-messages="fform.BANKRECEIPT.$error" role="alert" md-auto-hide="false">
+                                    <div ng-message="required">Required</div>
+                                </div>
+                            </md-input-container>
+                        </div>
+                       
+                        <div layout="column" flex="50">
+                            <md-input-container> 
+                              <label>Bank</label>
+                              <md-select ng-model="FORM.BANKID" ng-disabled="FORM.POSTED" name="bank" required>
+                                <md-option><em>None</em></md-option>
+                                <md-option ng-repeat="B in Bank_List()" ng-value="{{B.ID}}">
+                                  {{B.BANKNAME}}
+                                </md-option> 
+                              </md-select>
+                            </md-input-container>
+                        </div>
+
+                    </div>
+                        
+                    <!-- remarks -->
+                    <div layout="row">
+                        <div layout="column" flex="100">
+                            <md-input-container style="margin-bottom: 0px;">
+                              <label>Remarks</label>
+                              <textarea ng-model="FORM.REMARKS" ng-disabled="FORM.POSTED || FORM.isSubmit" md-maxlength="1000" rows="3" md-select-on-focus required></textarea>
+                            </md-input-container>
+                        </div>
+                    </div>
+
+                    <!-- posted that show on mobile -->
+                    <div layout="row" class="xs-show">
+                        <div layout="column" flex="100">
+                            <md-input-container class="xs-remove-margin-top">
+                                <md-checkbox class="posted" ng-model="FORM.POSTED" ng-change="Posted_Date()" style="width: 165px;" ng-disabled="FORM.readOnly" aria-label="Check Posted">
+                                     <span>Posted</span>
+                                     <span style="padding-left: 10px;">{{FORM.POSTEDDATETIME | date:'M/d/y'}}</span>
+                                </md-checkbox>
+                            </md-input-container>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; margin:0;">
+
+                      <!-- new -->
+                        <div class="preview" ng-if="PreviewImage != null && !Edit_Me() > 0">
+                            <a href="{{FORM.UPLOAD}}" download ng-if="Edit_Me() > 0" ng-show="FORM.UPLOAD != null" style="text-decoration: auto; color: #000; margin-bottom: 10px; text-align: center;">
+                                <span style="margin: auto; display: block;">
+                                    <span style="padding-top: 3px;">Download Attached File</span>  
+                                    <span class="material-icons-outlined" style="margin-top: -5px; position: absolute;">download</span>
+                                </span>    
+                            </a> 
+
+                            <!-- image preview CHANGE TO  -->
+                            <img class="item-image" ng-src="{{PreviewImage}}" ng-show="PreviewImage != null" alt="changeto" style="width: 150px; margin: auto; display: block;">
+
+                            <!-- image display CURRENT -->
+                            <img onerror="this.style.display='none'" ng-click="Zoom_Deposit_Image($event, FORM)" ng-src="{{FORM.UPLOAD}}" style="width: 150px; cursor: pointer; margin: auto; display: block;"> 
+                        </div>
+
+                        <!-- edit -->
+                        <div class="preview" ng-if="FORM.UPLOAD == null || Edit_Me() > 0" ng-show="FORM.UPLOAD != null">
+                            <a href="{{FORM.UPLOAD}}" download ng-if="Edit_Me() > 0 && FORM.readUpload != 0" ng-show="FORM.UPLOAD != null" style="text-decoration: auto; color: #000; margin-bottom: 10px; text-align: center;">
+                                <span style="margin: auto; display: block;">
+                                    <span style="padding-top: 3px;">Download Attached File</span>  
+                                    <span class="material-icons-outlined" style="margin-top: -5px; position: absolute;">download</span>
+                                </span>    
+                            </a> 
+
+                            <!-- image preview CHANGE TO  -->
+                            <img class="item-image" ng-src="{{PreviewImage}}" ng-show="PreviewImage != null" alt="changeto" style="width: 150px; margin: auto; display: block;">
+
+                            <!-- image display CURRENT -->
+                            <img onerror="this.style.display='none'" ng-click="Zoom_Deposit_Image($event, FORM)" ng-src="{{FORM.UPLOAD}}" style="width: 150px; cursor: pointer; margin: auto; display: block;"> 
+                        </div> 
+
+                    </div>
+
+                    <div layout="row" layout-align="space-between center">
+                        <div layout="column" style="margin: 0; width: 100%;">
+                            <label style="margin-bottom: 8px; color: rgba(0,0,0,0.54);">File Upload(image)</label>                
+                            <input type="file" onchange="angular.element(this).scope().SelectFile(event)" file-model="FORM.UPLOAD" name="UPLOAD" ng-model="FORM.UPLOAD" ng-accept=".jpg,.jpeg,.png,.tif,.raw,.svg,.jfif,.pdf,.xlsx">
+                        </div>
+                        <md-button ng-show="FORM.readOnly" style="margin:0px; width:70px;" action="deposit/submit-file-upload" enctype="multipart/form-data" ng-click="Submit_File_Upload($event)" class="md-primary md-raised" layout="row" layout-align="center center">
+                            <span ng-hide="FORM.isSubmit">Upload</span>
+                            <md-progress-circular ng-show="FORM.isSubmit" md-mode="indeterminate" md-diameter="20" class="mx-auto"></md-progress-circular>
+                        </md-button>
+                    </div>
+
+            </md-card-content> 
+
+            <!-- footer -->
+            <div class="form-footer" layout="column" layout-gt-xs="row">
+
+                <md-input-container class="md-padding {{NOTOWNER}}" style="margin: 0; width: 100%;">
+                    <md-switch ng-model="FORM.CANCELLED" ng-if="Edit_Me() > 0 && Session_Me().isAdmin" ng-disabled="FORM.POSTED" style="margin: 0;">Delete</md-switch>
+                </md-input-container>
+
+                <md-dialog-actions layout="column" layout-gt-xs="row" layout-align-gt-xs="end center">
+                    <md-button ng-disabled="FORM.isSubmit || fform.$invalid || FORM.readOnly" type="submit" class="{{NOTOWNER}} md-primary md-raised" layout="row" layout-align="center center">
+                        <span ng-hide="FORM.isSubmit">Save</span>
+                        <md-progress-circular ng-show="FORM.isSubmit" md-mode="indeterminate" md-diameter="20" class="mx-auto"></md-progress-circular>
+                    </md-button>
+                    <md-button href="#!/deposit" type="button" ng-disabled="FORM.isSubmit">Cancel</md-button>
+                </md-dialog-actions>
+                
+            </div>
+
+        </form>
+    </md-card>
+
+</section>
+

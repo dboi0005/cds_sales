@@ -1,0 +1,154 @@
+<md-dialog aria-label="Customer Info">
+  <section class="dialog-section" layout="row" layout-align="center center"> 
+    <form name="fform" ng-cloak>
+      <md-toolbar>
+        <div class="md-toolbar-tools">
+          <h2>Customer Info</h2>
+          <span flex></span>
+          <md-button class="md-icon-button" ng-click="cancel()" aria-label="Pop Up Cancel">
+            <md-icon>close</md-icon>
+          </md-button>
+        </div>
+      </md-toolbar>
+ 
+      <md-dialog-content>
+        <div class="md-dialog-content">
+          
+            <md-card-content class="dialog-entry" layout="column"> 
+                
+                <div class="entries">
+                    
+                    <div layout="column" layout-gt-xs="row">
+
+                        <div layout="column" flex="70">
+                            <md-input-container>
+                                <input type="text" ng-model="PASS.CUSTOMERNAME" placeholder="Customer Name">
+                                <div ng-messages="fform.CUSTOMERNAME.$error" role="alert" md-auto-hide="false">
+                                    <div ng-message="required">Required</div>
+                                </div>
+                            </md-input-container>
+                        </div>
+
+                        <div layout="column" flex="30">
+                            <md-input-container>
+                                <input type="text" ng-model="PASS.TIN" placeholder="TIN">
+                                <div ng-messages="fform.TIN.$error" role="alert" md-auto-hide="false">
+                                    <div ng-message="required">Required</div>
+                                </div>
+                            </md-input-container>  
+                        </div>
+
+                    </div> 
+
+                    <div layout="column" layout-gt-xs="row">
+
+                        <div layout="column" flex="70">
+                            <md-input-container>
+                                <input type="text" ng-model="PASS.REPRESENTATIVE" placeholder="Representative">
+                                <div ng-messages="fform.REPRESENTATIVE.$error" role="alert" md-auto-hide="false">
+                                    <div ng-message="required">Required</div>
+                                </div>
+                            </md-input-container>
+                        </div>
+
+                        <div layout="column" flex="30">
+                            <md-input-container>
+                                <input type="text" ng-model="PASS.DESIGNATION" placeholder="Designation">
+                                <div ng-messages="fform.DESIGNATION.$error" role="alert" md-auto-hide="false">
+                                    <div ng-message="required">Required</div>
+                                </div>
+                            </md-input-container>  
+                        </div>
+
+                    </div> 
+
+                    <div layout="column" layout-gt-xs="row">
+
+                        <div layout="column" flex="100">
+                             <md-input-container>
+                                <input type="text" ng-model="PASS.ADDRESS" placeholder="Address">
+                                <div ng-messages="fform.ADDRESS.$error" role="alert" md-auto-hide="false">
+                                    <div ng-message="required">Required</div>
+                                </div>
+                            </md-input-container>
+                        </div>
+
+                    </div>
+                   
+
+                    <div layout="column" layout-gt-xs="row">
+
+                        <div layout="column" flex="50">
+                            <p class="md-title">Reference</p>
+                            <md-input-container>
+                                <input type="text" ng-model="PASS.CONTACTPERSON" placeholder="Contact Person">
+                                <div ng-messages="fform.CONTACTPERSON.$error" role="alert" md-auto-hide="false">
+                                    <div ng-message="required">Required</div>
+                                </div>
+                            </md-input-container>
+
+                            <md-input-container>
+                                <input type="text" ng-model="PASS.MOBILENO" placeholder="Mobile No">
+                                <div ng-messages="fform.MOBILENO.$error" role="alert" md-auto-hide="false">
+                                    <div ng-message="required">Required</div>
+                                </div>
+                            </md-input-container>
+
+                            <md-input-container>
+                                <input type="text" ng-model="PASS.POSITION" placeholder="Position">
+                                <div ng-messages="fform.POSITION.$error" role="alert" md-auto-hide="false">
+                                    <div ng-message="required">Required</div>
+                                </div>
+                            </md-input-container>
+
+                            <md-input-container>
+                                <input type="text" ng-model="PASS.EMAIL" placeholder="Email">
+                                <div ng-messages="fform.EMAIL.$error" role="alert" md-auto-hide="false">
+                                    <div ng-message="required">Required</div>
+                                </div>
+                            </md-input-container>
+                        </div>
+
+                        <div layout="column" flex="50">
+                            <p class="md-title">Other Reference</p>
+                            <md-input-container>
+                                <input type="text" ng-model="PASS.OTHERCONTACTPERSON" placeholder="Contact Person">
+                                <div ng-messages="fform.OTHERCONTACTPERSON.$error" role="alert" md-auto-hide="false">
+                                    <div ng-message="required">Required</div>
+                                </div>
+                            </md-input-container>
+
+                            <md-input-container>
+                                <input type="text" ng-model="PASS.OTHERMOBILENO" placeholder="Mobile No">
+                                <div ng-messages="fform.OTHERMOBILENO.$error" role="alert" md-auto-hide="false">
+                                    <div ng-message="required">Required</div>
+                                </div>
+                            </md-input-container>
+
+                            <md-input-container>
+                                <input type="text" ng-model="PASS.OTHERPOSITION" placeholder="Position">
+                                <div ng-messages="fform.OTHERPOSITION.$error" role="alert" md-auto-hide="false">
+                                    <div ng-message="required">Required</div>
+                                </div>
+                            </md-input-container>
+
+                            <md-input-container>
+                                <input type="text" ng-model="PASS.OTHEREMAIL" placeholder="Email">
+                                <div ng-messages="fform.OTHEREMAIL.$error" role="alert" md-auto-hide="false">
+                                    <div ng-message="required">Required</div>
+                                </div>
+                            </md-input-container>
+                        </div>
+                        
+                    </div>
+                
+                </div>
+
+            </md-card-content>
+       
+        </div>
+      </md-dialog-content>
+
+    </form>
+  </section>
+</md-dialog>

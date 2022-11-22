@@ -1,0 +1,105 @@
+<section ng-controller="FormPriceController" ng-init="Init();" layout="row" layout-align="center center" style="display:block;" class="main-section">
+
+    <md-card style="max-width: 1060px; min-width: 350px; margin-left: auto; margin-right: auto; ">
+
+        <div layout="row" layout-align="space-between center" class="md-padding">
+            <div layout="row" layout-align="start center">
+                <md-input-container class="unclick">
+                    <label>Customer</label>
+                      <md-select class="view status" type="search" ng-change="Get_ID_Customer_Price()" ng-model="FORM.CUSTOMERID" ng-disabled="FORM.isSubmit">
+                        <md-option><em>None</em></md-option>
+                        <md-option ng-repeat="customers in Customers_List()" ng-value="{{customers.ID}}">
+                          {{customers.CUSTOMERNAME}} 
+                        </md-option>
+                      </md-select>
+                </md-input-container>  
+
+            </div> 
+            <md-button href="#!/price/new" class="md-raised md-primary">Add</md-button> 
+        </div>     
+ 
+        <div class="table-contents">
+            <table class="adjust-space mdl-data-table mdl-js-data-table mdl-shadow--2dp">
+                <thead>
+                    <tr class="fed">
+                        <th>ID</th>
+                        <th>ITEMS</th>
+                        <th>UNIT</th>
+                        <th>CLASSIFICATION</th> 
+                        <th>PRICE</th>
+                        <th>COST</th>
+                        <th>PERCENT MARK UP</th>
+                        <th>VAT</th>
+                        <th>VAT VALUE</th>  
+                    </tr>
+                </thead>   
+                <tbody>
+                    <!--  | filter: search.name" -->
+                    <tr ng-repeat="(key,A) in FORM.DETAILS">
+                        <td>
+                            <a class="pointer" ng-click="View_Specific_Price($event, A)" ng-bind="A.ID"></a>
+                        </td>
+                        <td>
+                            <a class="pointer" ng-click="View_Specific_Price($event, A)" ng-bind="A.ITEM_NAME"></a>
+                        </td>
+                        <td>
+                            <a class="pointer" ng-click="View_Specific_Price($event, A)" ng-bind="A.UNIT"></a>
+                        </td>
+                        <td>
+                            <a class="pointer" ng-click="View_Specific_Price($event, A)" ng-bind="A.MACHINE_NAME"></a>
+                        </td>
+                        <td style="text-align: right!important;">
+                            <a class="pointer" ng-click="View_Specific_Price($event, A)" ng-bind="A.PRICE|number:2"></a>
+                        </td>
+                        <td style="text-align: right!important;">
+                            <a class="pointer" ng-click="View_Specific_Price($event, A)" ng-bind="A.COST|number:2"></a>
+                        </td>
+                        <td style="text-align:right!important;">
+                            <a class="pointer" ng-click="View_Specific_Price($event, A)" ng-bind="A.PERCENTMARKUP|number:2"></a>
+                        </td>
+                        <td>
+                            <a class="pointer" ng-click="View_Specific_Price($event, A)"> <md-icons ng-show="A.VAT" class="material-icons">check</md-icons></a>
+                            <a class="pointer" ng-click="View_Specific_Price($event, A)"> <md-icons ng-hide="A.VAT" class="material-icons">close</md-icons></a>
+                        </td>
+                        <td style="text-align:right!important;">
+                            <a class="pointer" ng-click="View_Specific_Price($event, A)" ng-bind="A.VATVALUE"></a>
+                        </td>
+                        <td class="action" style="text-align: right !important;">
+                            <md-menu >
+                                <md-button ng-click="$mdMenu.open()" ng-disabled="A.isDeleting" class="md-icon-button md-primary">
+                                    <md-icon ng-hide="A.isDeleting" class="material-icons">more_vert</md-icon>
+                                    <md-progress-circular ng-show="A.isDeleting" md-mode="indeterminate" md-diameter="20" class="mx-auto"></md-progress-circular>
+                                </md-button>
+                                <md-menu-content>
+                                    <md-menu-item>
+                                        <md-button ng-click="View_Specific_Price($event, A)"><md-icon class="material-icons-outlined">view_list</md-icon>View More</md-button>
+                                    </md-menu-item>
+                                    <md-menu-item>
+                                        <md-button href="#!/price/{{A.ID}}"><md-icon class="material-icons-outlined">edit</md-icon>Edit</md-button>
+                                    </md-menu-item>
+                                </md-menu-content> 
+                            </md-menu>    
+                        </td>
+                    </tr>
+                    <tr ng-if="FORM.DETAILS.length == 0">
+                        <td colspan="12" style="text-align: center !important;">
+                            <span ng-if="search.name.length == 0">No Data</span>
+                            <span ng-if="search.name.length > 0">Search not found</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <md-dialog-actions layout="column" layout-gt-xs="row" layout-align-gt-xs="end center">
+                <md-button href="#!/price" type="button" ng-disabled="FORM.isSubmit" class="" >Cancel</md-button>
+        </md-dialog-actions>
+
+    </md-card>
+
+</section>
+
+
+
+
+

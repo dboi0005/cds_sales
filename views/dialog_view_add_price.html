@@ -1,0 +1,101 @@
+<md-dialog aria-label="Classification Info">
+  <section layout="row" layout-align="center center"> 
+    <form name="fform" ng-cloak>
+      <md-toolbar>
+        <div class="md-toolbar-tools">
+          <h2>Classification Info</h2>
+          <span flex></span>
+          <md-button class="md-icon-button" ng-click="cancel()" aria-label="Pop Up Cancel">
+            <md-icon>close</md-icon>
+          </md-button>
+        </div>
+      </md-toolbar>
+ 
+      <md-dialog-content>
+        <div class="md-dialog-content">
+          <!-- ----------------------------- -->
+            <md-card-content layout="column" style="min-width: 900px; max-width: 350px; ">
+             
+              <md-input-container class="unclick1">
+                    <label>Customer</label>
+                      <md-select class="view1 status1" type="search" ng-change="Get_ID_Customer_Price()" ng-model="PASS.CUSTOMERID" ng-disabled="FORM.isSubmit">
+                        <md-option><em>None</em></md-option>
+                        <md-option ng-repeat="customers in Customers_List()" ng-value="{{customers.ID}}">
+                          {{customers.CUSTOMERNAME}}
+                        </md-option>
+                      </md-select>
+              </md-input-container> 
+
+              <md-input-container>
+                  <input type="text" ng-model="PASS.CUSTOMERNAME" placeholder="Customer Name">
+                  <div ng-messages="fform.CUSTOMERNAME.$error" role="alert" md-auto-hide="false">
+                      <div ng-message="required">Required</div>
+                  </div>
+              </md-input-container>
+
+              <table class="mdl-data-table mdl-js-data-table mdl-shadow--2dp">
+                <thead>
+                    <tr class="fed">
+                        <th>ID</th>
+                        <th>ITEMS</th>
+                        <th>MACHINES</th> 
+                        <th>PRICE</th>
+                        <th>COST</th>
+                        <th>REMARKS</th>   
+                    </tr>
+                </thead>   
+                <tbody>
+                    <!--  | filter: search.name" -->
+                    <tr ng-repeat="(key,A) in FORM.DETAILS">
+                        <td>
+                            <a class="pointer" ng-click="View_Specific_Price($event, A)" ng-bind="A.ID"></a>
+                        </td>
+                        <td>
+                            <a class="pointer" ng-click="View_Specific_Price($event, A)" ng-bind="A.ITEM_NAME"></a>
+                        </td>
+                        <td>
+                            <a class="pointer" ng-click="View_Specific_Price($event, A)" ng-bind="A.MACHINE_NAME"></a>
+                        </td>
+                        <td style="text-align: right!important;">
+                            <a class="pointer" ng-click="View_Specific_Price($event, A)" ng-bind="A.PRICE|number:2"></a>
+                        </td>
+                        <td style="text-align: right!important;">
+                            <a class="pointer" ng-click="View_Specific_Price($event, A)" ng-bind="A.COST|number:2"></a>
+                        </td>
+                        <td class="c_remarks">
+                            <a class="pointer" ng-click="View_Specific_Price($event, A)" ng-bind="A.REMARKS"></a>
+                        </td>
+                        <td style="text-align: right !important;">
+                            <md-menu >
+                                <md-button ng-click="$mdMenu.open()" ng-disabled="A.isDeleting" class="md-icon-button md-primary">
+                                    <md-icon ng-hide="A.isDeleting" class="material-icons">more_vert</md-icon>
+                                    <md-progress-circular ng-show="A.isDeleting" md-mode="indeterminate" md-diameter="20" class="mx-auto"></md-progress-circular>
+                                </md-button>
+                                <md-menu-content>
+                                    <md-menu-item>
+                                        <md-button ng-click="View_Specific_Price($event, A)"><md-icon class="material-icons-outlined">view_list</md-icon>View More</md-button>
+                                    </md-menu-item>
+                                    <md-menu-item>
+                                        <md-button href="#!/price/{{A.ID}}"><md-icon class="material-icons-outlined">edit</md-icon>Edit</md-button>
+                                    </md-menu-item>
+                                </md-menu-content> 
+                            </md-menu>    
+                        </td>
+                    </tr>
+                    <tr ng-if="FORM.DETAILS.length == 0">
+                        <td colspan="5" style="text-align: center !important;">
+                            <span ng-if="search.name.length == 0">No Data</span>
+                            <span ng-if="search.name.length > 0">Search not found</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            </md-card-content>
+          <!-- ----------------------------- -->
+        </div>
+      </md-dialog-content>
+
+    </form>
+  </section>
+</md-dialog>

@@ -1,0 +1,37 @@
+{
+    "name" : "App",
+    "short_name" : "Sales",
+    "id" : "https://sales.cerebrodiagnostics.com/",
+    "start_url" : "https://sales.cerebrodiagnostics.com/",
+    "scope" : "https://sales.cerebrodiagnostics.com/",
+    "theme_color": "#4287f5",
+    "background_color": "#ffffff",
+    "display": "standalone",
+    "icons":[
+        {
+            "src": "sms_files/pwa/favicon-16x16.png",
+            "sizes": "16x16",
+            "type": "image/png"
+        },
+        {
+            "src": "sms_files/pwa/favicon-32x32.png",
+            "sizes": "32x32",
+            "type": "image/png"
+        },
+        {
+            "src": "sms_files/pwa/favicon-192x192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "sms_files/pwa/favicon-256x256.png",
+            "sizes": "256x256",
+            "type": "image/png"
+        },
+        {
+            "src": "sms_files/pwa/favicon-512x512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        }
+    ]
+}  

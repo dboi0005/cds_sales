@@ -1,0 +1,134 @@
+<section ng-controller="FormUsersController" ng-init="Init();" layout="row" layout-align="center center" class="main-section">
+
+    <md-card class="entry-content">
+        <md-card-title>
+            <md-card-title-text>
+                <p class="md-title remove-margin">
+                    <span>User Details</span> 
+                    <span class="material-icons-outlined breadcrumbs-arrow" ng-if='Edit_Me() > 0'>keyboard_arrow_right</span> 
+                    <span ng-if='Edit_Me() > 0' style="font-style: italic; margin-left: 25px;">{{FORM.ID}}</span>
+                </p>
+            </md-card-title-text>
+        </md-card-title>
+        <form name="fform" ng-submit="Submit_Form_Users()">
+            <md-card-content layout="column">
+
+                <div layout="column" layout-gt-xs="row">
+
+                     <div layout="column" flex="40"> 
+                        <md-input-container>
+                            <input type="text" ng-model="FORM.NAME" placeholder="Name" ng-disabled="FORM.isSubmit" required>
+                            <div ng-messages="fform.NAME.$error" role="alert" md-auto-hide="false">
+                                <div ng-message="required">Required</div>
+                            </div>
+                        </md-input-container>
+                     </div>
+
+                     <div layout="column" flex="30"> 
+                        <md-input-container>
+                          <label>User Level</label>
+                          <md-select ng-model="FORM.USERCATEGORIESID" ng-change="Set_SMS_Priviledge()" ng-disabled="FORM.isSubmit" required>
+                            <md-option><em>None</em></md-option>
+                            <md-option ng-repeat="users in Usercategories_List()" ng-value="{{users.ID}}">
+                              {{users.CATEGORYNAME}}
+                            </md-option>
+                          </md-select> 
+                        </md-input-container>
+                     </div>
+ 
+                     <div layout="column" flex="30"> 
+                        <md-input-container>
+                            <input type="text" ng-model="FORM.MOBILENO" placeholder="Mobile No(Ex. 09268374958)" ng-disabled="FORM.isSubmit" required>
+                            <div ng-messages="fform.MOBILENO.$error" role="alert" md-auto-hide="false">
+                                <div ng-message="required">Required</div>
+                            </div>
+                        </md-input-container> 
+                     </div>
+
+                </div>  
+
+                <div layout="column" layout-gt-xs="row">
+
+                     <div layout="column" flex="50"> 
+                        <md-input-container>
+                            <input type="text" ng-model="FORM.USERNAME" placeholder="User Name" ng-change="Get_Username()" ng-model-options="{debounce:500}" ng-disabled="FORM.isSubmit" required>
+                            <div ng-messages="fform.USERNAME.$error" role="alert" md-auto-hide="false">
+                                <div ng-message="required">Required</div>
+                            </div>
+                        </md-input-container> 
+                     </div>
+                     
+                     <div layout="column" flex="50" ng-if='!Edit_Me() > 0'> 
+                        <md-input-container>
+                            <input type="password" ng-model="FORM.PASSWORD" placeholder="Password" ng-disabled="FORM.isSubmit" required>
+                            <div ng-messages="fform.PASSWORD.$error" role="alert" md-auto-hide="false">
+                                <div ng-message="required">Required</div>
+                            </div>
+                        </md-input-container>
+                     </div>
+
+                </div>
+
+                <md-input-container class="remove-margin-bottom">
+                  <label>Remarks</label>
+                  <textarea ng-model="FORM.REMARKS" ng-disabled="FORM.isSubmit" md-maxlength="1000" rows="3" md-select-on-focus></textarea>
+                </md-input-container>
+
+                <h4 style="margin: 0 0 5px 0; text-align:center; padding: 0px; font-size: 18px;">Messages Priviledge</h4>
+                <p style="text-align:center; margin-bottom: 25px;">Message priviledge for Sales, Accounting, Logistic, and Admin. Not include Client.</p>
+
+                <div class="msg-priviledges">
+                    <div layout="column" layout-gt-xs="row">
+                        <div layout="column" flex="15">
+                            <md-checkbox ng-model="FORM.MSGSALESORDER" aria-label="Check Msg">Sales Order</md-checkbox>
+                        </div>
+                         
+                        <div layout="column" flex="15"> 
+                            <md-checkbox ng-model="FORM.MSGSTOCKOUT" aria-label="Check Msg">Stock Out</md-checkbox>
+                        </div>
+
+                        <div layout="column" flex="15"> 
+                            <md-checkbox ng-model="FORM.MSGINVOICING" aria-label="Check Msg">Invoicing</md-checkbox>
+                        </div>
+
+                        <div layout="column" flex="15"> 
+                            <md-checkbox ng-model="FORM.MSGRECEIPT" aria-label="Check Msg">Receipt</md-checkbox>
+                        </div>
+
+                        <div layout="column" flex="15"> 
+                            <md-checkbox ng-model="FORM.MSGPAYMENT" aria-label="Check Msg">Payment</md-checkbox>
+                        </div>
+
+                        <div layout="column" flex="15"> 
+                            <md-checkbox ng-model="FORM.MSGDEPOSIT" aria-label="Check Msg">Deposit</md-checkbox>
+                        </div>
+
+                        <div layout="column" flex="15"> 
+                            <md-checkbox ng-model="FORM.MSGACTIVITY" aria-label="Check Msg">Activity</md-checkbox>
+                        </div>
+                    </div>
+                </div>
+
+            </md-card-content>
+
+            <!-- footer -->
+            <div class="form-footer" layout="column" layout-gt-xs="row">
+
+                <md-input-container class="md-padding" style="margin: 0; width: 100%;">
+                    <md-switch ng-model="FORM.CANCELLED" ng-if="Edit_Me() > 0 && Session_Me().isAdmin" style="margin: 0;">Delete</md-switch>
+                </md-input-container>
+
+                <md-dialog-actions layout="column" layout-gt-xs="row" layout-align-gt-xs="end center">
+                    <md-button ng-disabled="FORM.isSubmit || fform.$invalid" type="submit" class="md-primary md-raised" layout="row" layout-align="center center">
+                        <span ng-hide="FORM.isSubmit">Save</span>
+                        <md-progress-circular ng-show="FORM.isSubmit" md-mode="indeterminate" md-diameter="20" class="mx-auto"></md-progress-circular>
+                    </md-button>
+                    <md-button href="#!/users" type="button" ng-disabled="FORM.isSubmit">Cancel</md-button>
+                </md-dialog-actions>  
+                
+            </div>
+
+        </form>
+    </md-card>
+
+</section>

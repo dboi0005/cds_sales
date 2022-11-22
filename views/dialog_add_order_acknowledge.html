@@ -1,0 +1,71 @@
+<md-dialog aria-label="Order Acknowledge">
+    <section class="dialog-section" ng-controller="DialogOrderAcknowledgeController" ng-init="Init();" layout="row" layout-align="center center"> 
+        <form name="fform" ng-submit="Submit_Status()" ng-cloak>
+            <md-toolbar>
+                <div class="md-toolbar-tools">
+                  <h2>Order Acknowledge</h2>
+                  <span flex></span>
+                  <md-button class="md-icon-button" ng-click="cancel()" aria-label="Pop Up Cancel">
+                    <md-icon>close</md-icon>
+                  </md-button>
+                </div>
+            </md-toolbar>
+ 
+            <md-dialog-content>
+                <div class="md-dialog-content" style="padding-bottom: 0;">
+               
+                    <md-card-content class="dialog-form" layout="column">
+
+                        <span style="position: absolute; opacity: 0;">{{FORM.HEADERID}}</span>
+                        
+                        <div layout="column" layout-gt-xs="row">
+                            <div layout="column" flex="45">
+                                <md-input-container>
+                                    <input type="date" ng-model="FORM.DATEFROM" ng-change="Update_Message_Date()" placeholder="Date From" aria-label="Date" required>
+                                    <div ng-messages="fform.DATE.$error" role="alert" md-auto-hide="false">
+                                        <div ng-message="required">Required</div>
+                                    </div>
+                                </md-input-container>
+                            </div>
+                            <div layout="column" flex="10" style="max-width: 35px;">
+                                <div style="display: block; color: #b3afaf; margin: 22px 5px 0px 5px;">
+                                    <span class="material-icons-outlined">remove</span>
+                                </div>
+                            </div>
+                            <div layout="column" flex="45">
+                                <md-input-container>
+                                    <input type="date" ng-model="FORM.DATETO" ng-change="Update_Message_Date()" placeholder="Date To" aria-label="Date" required>
+                                    <div ng-messages="fform.DATE.$error" role="alert" md-auto-hide="false">
+                                        <div ng-message="required">Required</div>
+                                    </div>
+                                </md-input-container>
+                            </div>
+                        </div>
+
+                        <md-input-container style="margin-bottom: 0;">
+                           <label>Message</label>
+                           <textarea ng-model="FORM.MESSAGE" ng-disabled="true" rows="3" md-select-on-focus></textarea>
+                        </md-input-container>
+
+                        <md-input-container style="margin-bottom: 0;">
+                           <label>Additional Message</label>
+                           <textarea ng-model="FORM.ADDITIONALMESSAGE" md-maxlength="1000" rows="3" md-select-on-focus></textarea>
+                        </md-input-container>
+
+                        <p style="font-size: 12px;"><span style="font-style: italic;">Note:</span> after you click save, the message will be send to the customer.</p>
+
+                    </md-card-content>
+                
+                </div>
+            </md-dialog-content>
+
+            <md-dialog-actions class="form-footer order-status-save" layout="column" layout-gt-xs="row" layout-align-gt-xs="end center">
+                <md-button ng-disabled="FORM.isSubmit || fform.$invalid"  type="submit" class="md-primary md-raised" layout="row" layout-align="center center">
+                    <span ng-hide="FORM.isSubmit">Save</span>
+                    <md-progress-circular ng-show="FORM.isSubmit" md-mode="indeterminate" md-diameter="20" class="mx-auto"></md-progress-circular>
+                </md-button>
+            </md-dialog-actions>
+
+        </form>
+    </section>
+</md-dialog>

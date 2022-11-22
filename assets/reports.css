@@ -1,0 +1,216 @@
+.report-remarks{
+    display: block!important; 
+    width: 185px!important; 
+    white-space: nowrap!important; 
+    overflow: hidden!important; 
+    text-overflow: ellipsis!important;
+}
+#printThisInvoice, #printThisReceipt, #printThisBilling{
+    pointer-events: none; padding-left: 1vw!important;
+}
+@media screen{
+    #printThisInvoice{
+        display: none;
+    }
+    #printThisReceipt{
+        display: none;
+    }
+    #printThisBilling{
+        display: none;
+    }
+    #printThisActivity{
+        display: none;
+    }
+}
+@media print {
+    .print-cover{
+        width: 100%; 
+        height: 1000px; 
+        position: absolute; 
+        background: #eeeff5; 
+        z-index: 1;
+    }
+    .print-footer{
+        position: fixed!important; 
+        bottom: 0!important;
+        z-index: 1;
+    }
+    .th-title-left{
+        height: 25px; border-left: 1px solid #000!important; border-top: 1px solid #000!important; border-bottom: 1px solid #000!important;
+    }
+    .th-title-middle{
+        height: 25px; border-top: 1px solid #000!important; border-bottom: 1px solid #000!important;
+    }
+    .th-title-right{
+        height: 25px; border-right: 1px solid #000!important; border-top: 1px solid #000!important; border-bottom: 1px solid #000!important;
+    }
+
+    /*activity print css*/
+    #printThisActivity, #printThisActivity * {
+        display: inline;
+    }
+
+    /*invoice print css*/
+    #printThisInvoice, #printThisInvoice * {
+        display: inline;
+    }
+    .i-data-table{
+        border: 0!important;
+    }
+    .i-print-table{
+        border: 0!important;
+    }
+
+    /* receipt print css */
+    #printThisReceipt, #printThisReceipt * {
+        display: inline;
+    }
+    .receipt-sub-total{
+        text-align: right;
+        border-top: 1px solid #000!important;
+        border-bottom: 0!important;  
+        border-left: 1px solid #000!important; 
+        border-right: 1px solid #000!important; 
+        border-style: dashed!important;
+        font-size: 14px!important;
+    }
+    .receipt-ewt{
+        text-align: right;
+        border: 1px solid #000!important;
+        border-style: dashed!important;
+        font-size: 14px!important;
+    }
+    .net-amount{
+        text-align: right;
+        border-top: 0!important;
+        border-bottom: 1px solid #000!important;  
+        border-left: 1px solid #000!important; 
+        border-right: 1px solid #000!important; 
+        border-style: dashed!important;
+        font-size: 14px!important;
+    }
+    .receipt-image-header{
+        margin: 0 0 0 -7px; 
+        width:auto!important;
+    }
+    .r-total-label{
+        margin:0!important;
+    }
+    .r-total-digits{
+        padding: 2px 10px 0 0;
+    }
+    .r-table-data{
+        height: 25px; 
+        border: 1px solid #fff!important;
+    }
+    .r-text-right{
+        text-align: right!important;
+    }
+    .r-print-table{
+        border: 0!important;
+    }
+
+    /* billing print css */
+    #printThisBilling, #printThisBilling * {
+        display: inline;
+    }
+    .border-t-b{
+        height: 25px; 
+        border-top: 1px solid #000!important; 
+        border-bottom: 1px solid #000!important;
+    }
+    .overdue-red{
+        color: red!important;
+        margin-top: 55px!important;
+    }
+    .overdue-amount{
+        padding: 13px 0 0 10px!important;
+    }
+    .overdue-right{
+        border-top: 0!important; 
+        border-bottom: 0!important; 
+        border-left:0!important; 
+        border-right: 1px solid #000!important;
+        border-style: dashed!important;
+    }
+    .overdue-label{
+        padding-left: 10px!important;
+        font-weight: 600!mportant;
+    }
+    #overdue-card{
+        border: 1px solid #000!important; 
+        border-style: dashed!important;
+    }
+    .overdue-label-space{
+        margin: 0px!important;
+    }
+    .overdue-right-padding{
+        padding-top: 12px!important;
+    }
+    .data-row{
+        height: 25px; 
+        border: 1px solid #fff!important;
+    }
+    .print-view{
+        padding: 0 5vw 0 5vw!important;
+        display: grid!important;
+    }
+    .overdue-total{
+        text-align: right;
+        border-top: 1px solid #000!important;
+        border-bottom: 0!important;  
+        border-left: 1px solid #000!important; 
+        border-right: 1px solid #000!important; 
+        border-style: dashed!important;
+    }
+    .datetoday{
+        border-top: 1px solid #000; 
+        border-right: 1px solid #000; 
+        border-bottom: 1px solid #000; 
+        padding: 25px 0 0 10px;
+    }
+    .client-label{
+        font-weight:500; 
+        margin-bottom: 0;
+    }
+    .company-details{
+        border: 1px solid #000; 
+        padding-left:10px;
+    }
+    .soa{
+        font-weight: 500; 
+        margin-bottom: 0px;
+    }
+    .label-weight{
+        font-weight:500;
+    }
+    .user{
+        font-weight:500; 
+        margin-bottom: 0px;
+    }
+    .todle{
+        opacity: 0;
+    }
+    .container-s-d{
+        text-align:center; 
+        margin-bottom:10px!important; 
+        font-weight:500;
+    }
+    .total-digits{
+        text-align:right; 
+        margin: 0 13px 0 60px;
+    }
+    .underline-top{
+        border-top: 1px solid #000;
+    }
+    .image-header{
+        margin: 0 0 -2vh -7px; 
+        width:auto!important;
+    }
+    .image-footer{
+        width:auto!important;
+    }
+    .b-print-table{
+        border: 0!important;
+    }
+}

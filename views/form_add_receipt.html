@@ -1,0 +1,483 @@
+<section ng-app="MyApp" ng-controller="FormReceiptController" ng-init="Init();" layout="row" layout-align="center center" class="main-section" ng-cloak>
+    
+   <md-card class="entry-content" style="z-index: 2!important;">
+        <md-card-title>
+            <md-card-title-text>
+
+                <div layout="row" layout-align="space-between center">
+                    <div layout="column">
+                        <p class="md-title remove-margin">
+                            <span>Receipt Details</span> 
+                            <span class="material-icons-outlined breadcrumbs-arrow" ng-if='Edit_Me() > 0'>keyboard_arrow_right</span> 
+                            <span ng-if='Edit_Me() > 0' style="font-style: italic; margin-left: 25px;">{{FORM.ID}}</span>
+                        </p>
+                    </div>
+                    <div class="hide-tab-mobile" layout="column" ng-if='Edit_Me() > 0'>
+                        <md-button ng-print print-element-id="printThisReceipt" aria-label="print" class="a md-fab md-primary md-hue-2 xs-hide add-button" style="margin-right: -3px;">
+                            <md-icon class="material-icons-outlined pointer">print</md-icon>
+                        </md-button>
+                    </div>
+                </div>
+
+            </md-card-title-text>         
+        </md-card-title>  
+
+        <form name="fform" action="receipt/submit-receipt" enctype="multipart/form-data" ng-submit="Submit_Form_Receipt($event)">
+            <md-card-content layout="column">
+
+                    <!-- customer, purchase order, date -->
+                    <div layout="column" layout-gt-xs="row">   
+
+                        <div layout="column" flex="50">   
+                            <md-input-container>
+                                <label>Customer</label>
+                                <md-select ng-model="FORM.CUSTOMERID" ng-change="Load_Invoice_No()" md-on-close="ClearSearchCustomer()" md-container-class="SelectHeader" ng-disabled="FORM.POSTED || FORM.isSubmit || USERCATEGORIES ==2" required>
+                                  <md-select-header class="demo-select-header">
+                                    <input ng-model="SearchCustomer" aria-label="Customer" type="search" force-select-focus placeholder="Search" class="demo-header-searchbox md-text">
+                                  </md-select-header>
+                                  <md-optgroup class="dd-search" label="item">
+                                    <md-option><em>None</em></md-option>
+                                    <md-option ng-repeat="customers in Customers_List() | filter:SearchCustomer" ng-value="{{customers.ID}}">
+                                      {{customers.CUSTOMERNAME}}
+                                    </md-option>
+                                  </md-optgroup>
+                                </md-select>
+                            </md-input-container> 
+                        </div> 
+                         
+                        <div layout="column" flex="30"> 
+                            <md-input-container>
+                                <input type="date" ng-model="FORM.RECEIPTDATE" ng-disabled="FORM.POSTED || FORM.isSubmit || USERCATEGORIES ==2" placeholder="Receipt Date" aria-label="Receipt Date" required>
+                                <div ng-messages="fform.RECEIPTDATE.$error" role="alert" md-auto-hide="false">
+                                    <div ng-message="required">Required</div> 
+                                </div>
+                            </md-input-container>
+                        </div> 
+
+                        <!-- posted that show on desktop -->
+                        <div layout="row"  class="xs-hide"> 
+                            <div layout="row" layout-align="end center">
+                                <md-input-container class="xs-remove-margin">
+                                    <md-checkbox class="posted" ng-model="FORM.POSTED" ng-change="Posted_Date()" style="width: 165px;" ng-disabled="FORM.readOnly || USERCATEGORIES ==2" aria-label="Check Posted">
+                                         <span>Posted</span>
+                                         <span style="padding-left: 10px;">{{FORM.POSTEDDATETIME | date:'M/d/y'}}</span>
+                                    </md-checkbox>
+                                </md-input-container>
+                            </div>
+                        </div> 
+                                                
+                    </div>
+
+                    <!-- OR, Cheque, Cheque Date -->
+                    <div layout="column" layout-gt-xs="row">
+
+                        <div layout="column" flex="30">
+                            <md-input-container>
+                                <input type="number" ng-model="FORM.ORNO" ng-change="Get_Official_Receipt()" ng-model-options="{debounce:500}" ng-disabled="FORM.POSTED || FORM.isSubmit || USERCATEGORIES ==2" placeholder="Official Receipt #" required>
+                                <div ng-messages="fform.ORNO.$error" role="alert" md-auto-hide="false">
+                                    <div ng-message="required">Required</div>
+                                </div>
+                            </md-input-container>
+                        </div>
+
+                        <div layout="row" flex="30">
+                           <md-input-container class="remove-margin-bottom">
+                                <md-checkbox ng-model="FORM.CHEQUE" ng-disabled="FORM.POSTED || USERCATEGORIES ==2" ng-change="Checkbox_Cheque()" aria-label="Cheque">
+                                    Cheque
+                                </md-checkbox>  
+                           </md-input-container>
+                       
+                            <md-input-container class="remove-margin-bottom" style="margin-left: 15px; width: 100%;">
+                                <input type="text" ng-model="FORM.CHEQUENO" ng-disabled="!FORM.CHEQUE || FORM.POSTED" placeholder="Cheque No" ng-required="FORM.CHEQUE">
+                                <div ng-messages="fform.CHEQUENO.$error" role="alert" md-auto-hide="false">
+                                    <div ng-message="required">Required</div>
+                                </div>
+                            </md-input-container>
+                        </div>
+                        
+                        <div layout="column" flex="30"> 
+                            <md-input-container>
+                                <input type="date" ng-model="FORM.CHEQUEDATETIME" ng-disabled="!FORM.CHEQUE || FORM.POSTED" placeholder="Cheque Date" aria-label="Cheque Date" ng-required="FORM.CHEQUE">
+                                <div ng-messages="fform.CHEQUEDATETIME.$error" role="alert" md-auto-hide="false">
+                                    <div ng-message="required">Required</div> 
+                                </div>
+                            </md-input-container>
+                        </div>
+
+                        <div layout="column" flex="50">
+                            <md-input-container> 
+                              <label>Bank</label>
+                              <md-select ng-model="FORM.BANKID" ng-disabled="!FORM.CHEQUE || FORM.POSTED" name="bank" ng-required="FORM.CHEQUE">
+                                <md-option><em>None</em></md-option>
+                                <md-option ng-repeat="B in Bank_List()" ng-value="{{B.ID}}">
+                                  {{B.BANKNAME}}
+                                </md-option> 
+                              </md-select>
+                            </md-input-container>
+                        </div>
+                        
+                    </div>
+
+                    <!-- items -->
+                    <h4 style="text-align:center; padding: 0px; font-size: 18px; margin-top: 0;">Receipt Details</h4>
+
+                    <div class="table-contents">
+                        <table class="adjust-space mdl-data-table mdl-js-data-table mdl-shadow--2dp customer-order-items">
+                            <thead>
+                                <tr>
+                                    <th>INVOICE ID</th>
+                                    <th>SI NO</th>
+                                    <th>DELIVERY DATE</th>
+                                    <th>AGE DAY</th>
+                                    <th>AMOUNT</th>
+                                    <th>PAID</th>
+                                    <th>PAY</th>
+                                    <th>EWT</th>
+                                    <th>SUBTOTAL</th>
+                                    <th>REMOVE</th>  
+                                </tr>
+                            </thead>
+                            <tbody>                            
+                                <tr ng-repeat="(key,I) in FORM.DETAILS">
+
+                                    <td class="invoice-no" style="width: 130px;">
+                                        <md-input-container class="remove-margin" style="width: 130px;"> 
+                                            <md-select ng-model="I.INVOICEID" ng-change="Change_Item(I)" ng-disabled="FORM.POSTED || FORM.isSubmit || USERCATEGORIES ==2" aria-label="INVOICEID" required>
+                                            <md-option><em>None</em></md-option>
+                                               <md-option ng-repeat="A in Customer_Invoice_List()" ng-value="{{A.ID}}">
+                                                    {{A.ID}} 
+                                               </md-option>
+                                            </md-select>
+                                        </md-input-container> 
+                                    </td>
+
+                                    <td class="sino data-disable">
+                                        <span ng-bind="I.CSINO"></span>
+                                    </td>
+
+                                    <td class="delivery-date data-disable">
+                                        <span ng-bind="I.DELIVERYDATE | date: 'MM/dd/yyyy'"></span>
+                                    </td>
+
+                                    <td class="no-of-days data-disable">
+                                        <span>{{I.NOOFDAYS | number:0}}</span>
+                                    </td>
+
+                                    <td class="total-amount data-disable">
+                                        <span ng-bind="I.AMOUNT | number:2"></span>
+                                    </td>
+
+                                    <td class="paid data-disable">
+                                        <span>{{I.PAID | number:2}}</span>
+                                    </td>
+
+                                    <td class="pay" style="width: 130px;"> 
+                                        <md-input-container class="remove-margin" style="width: 130px;">
+                                            <input type="number" ng-model="I.PAY" ng-disabled="FORM.POSTED || FORM.isSubmit || USERCATEGORIES ==2" min="1" ng-change="Calculate_Receipt()" step="0.02" aria-label="PAY" required>
+                                            <div ng-messages="fform.PAY.$error" role="alert" md-auto-hide="false">
+                                                <div ng-message="required">Required</div>
+                                            </div>
+                                        </md-input-container>
+                                    </td>
+
+                                    <td class="ewt" style="width: 60px;">
+                                        <md-input-container class="remove-margin" style="width: 60px;">
+                                            <input type="number" ng-model="I.EWT" step="0.01" ng-disabled="FORM.POSTED || FORM.isSubmit || USERCATEGORIES ==2" min="0" ng-change="Calculate_Receipt()" aria-label="EWT" required>
+                                            <div ng-messages="fform.EWT.$error" role="alert" md-auto-hide="false">
+                                                <div ng-message="required">Required</div>
+                                            </div>
+                                        </md-input-container>
+                                    </td>
+
+                                    <td class="no-of-days data-disable">
+                                        <span>{{I.SUBTOTAL | number:2}}</span>
+                                    </td>
+
+                                    <td class="remove-row" style="text-align: center!important; width: 80px;">
+                                        <md-button class="md-icon-button" ng-disabled="FORM.POSTED || USERCATEGORIES ==2" ng-click="Remove_Items(key)">
+                                            <md-icon class="material-icons">delete</md-icon>
+                                        </md-button> 
+                                    </td>
+
+                                </tr>
+
+                                <tr ng-if="FORM.DETAILS.length == 0">
+                                    <td colspan="12" style="text-align: center !important;">
+                                        <span ng-if="search.name.length == 0">No Items</span>
+                                        <span ng-if="search.name.length > 0">Search not found</span>
+                                    </td>
+                                </tr>
+                            
+                            </tbody>
+                        </table>
+                    </div> 
+
+                    <!-- Add -->
+                    <table class="mdl-data-table mdl-js-data-table mdl-shadow--2dp total-footer">
+                        <tbody style=" display: grid; grid-template-columns: auto 260px; font-size: 16px;">
+                            <tr>
+                                <td style="padding: 0px 0px 0px 7px; border-top: 0px; border-bottom: 0px;">
+                                    <md-button class="add-item" ng-disabled="!FORM.CUSTOMERID || FORM.POSTED  || FORM.isSubmit || USERCATEGORIES ==2" ng-click="Add_Payment()"  style="margin-left: auto;">
+                                        <span class="material-icons-outlined md-primary md-raised">
+                                            add_circle 
+                                        </span>
+                                    </md-button>                                        
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="total-price" style="padding: 0; border: 0px;">
+                                    <span style="font-weight: 500; font-size: 14px; display: grid; grid-template-columns: auto 185px;">
+                                        <span>Sub Total</span>
+                                        <span>{{FORM.TOTAL | number:2}}</span>
+                                    </span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <table class="mdl-data-table mdl-js-data-table mdl-shadow--2dp total-footer">
+                        <tbody style=" display: grid; grid-template-columns: auto 260px; font-size: 16px;">
+                            <tr></tr>
+                            <tr>
+                                <td class="total-price" style="padding: 0; border: 0px;">
+                                    <span style="font-weight: 500; font-size: 14px; display: grid; grid-template-columns: auto 215px;">
+                                        <span>EWT</span>
+                                        <span>{{FORM.EWTTOTAL | number:2}}</span>
+                                    </span>
+                                </td>
+                            </tr>
+                        </tbody> 
+                    </table>
+
+                    <table class="mdl-data-table mdl-js-data-table mdl-shadow--2dp total-footer">
+                        <tbody style=" display: grid; grid-template-columns: auto 260px; font-size: 16px;">
+                            <tr></tr>
+                            <tr>
+                                <td class="total-price" style="padding: 0; border: 0px;">
+                                    <span style="font-weight: 500; font-size: 16px; display: grid; grid-template-columns: auto 160px;">
+                                        <span>Net Amount</span>
+                                        <span>{{FORM.NETAMOUNT | number:2}}</span>
+                                    </span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- remarks -->
+                    <div layout="column" flex="100" style="margin-top:15px;">
+                        <md-input-container class="remove-margin-bottom">
+                            <label>Remarks</label>
+                            <textarea ng-model="FORM.REMARKS" ng-disabled="FORM.POSTED || FORM.isSubmit || USERCATEGORIES ==2" md-maxlength="1000" rows="3" md-select-on-focus required></textarea>
+                        </md-input-container>
+                    </div>
+
+                    <!-- posted that show on mobile -->
+                    <div layout="row" class="xs-show">
+                        <div layout="column" flex="100">
+                            <md-input-container class="remove-margin">
+                                <md-checkbox class="posted" ng-model="FORM.POSTED" ng-change="Posted_Date()" ng-disabled="FORM.readOnly" aria-label="Check Posted" style="margin-left: -4px;">
+                                     <span>Posted</span>
+                                     <span style="padding-left: 10px;">{{FORM.POSTEDDATETIME | date:'M/d/y'}}</span>
+                                </md-checkbox>
+                            </md-input-container>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; margin: 7px 0 5px 0;">
+
+                       <!-- new -->
+                        <div class="preview" ng-if="PreviewImage != null && !Edit_Me() > 0">
+                            <a href="{{FORM.UPLOAD}}" download ng-if="Edit_Me() > 0" ng-show="FORM.UPLOAD != null" style="text-decoration: auto; color: #000; margin-bottom: 10px; text-align: center;">
+                                <span style="margin: auto; display: block;">
+                                    <span style="padding-top: 3px;">Download Attached File</span>  
+                                    <span class="material-icons-outlined" style="margin-top: -5px; position: absolute;">download</span>
+                                </span>    
+                            </a> 
+
+                            <!-- image preview CHANGE TO  -->
+                            <img class="item-image" ng-src="{{PreviewImage}}" ng-show="PreviewImage != null" alt="changeto" style="width: 150px; margin: auto; display: block;">
+
+                            <!-- image display CURRENT -->
+                            <img onerror="this.style.display='none'" ng-click="Zoom_Receipt_Image($event, FORM)" ng-src="{{FORM.UPLOAD}}" style="width: 150px; cursor: pointer; margin: auto; display: block;"> 
+                        </div>
+
+                        <!-- edit -->
+                        <div class="preview" ng-if="FORM.UPLOAD == null || Edit_Me() > 0" ng-show="FORM.UPLOAD != null">
+                            <a href="{{FORM.UPLOAD}}" download ng-if="Edit_Me() > 0 && FORM.readUpload != 0" ng-show="FORM.UPLOAD != null" style="text-decoration: auto; color: #000; margin-bottom: 10px; text-align: center;">
+                                <span style="margin: auto; display: block;">
+                                    <span style="padding-top: 3px;">Download Attached File</span>  
+                                    <span class="material-icons-outlined" style="margin-top: -5px; position: absolute;">download</span>
+                                </span>    
+                            </a> 
+
+                            <!-- image preview CHANGE TO  -->
+                            <img class="item-image" ng-src="{{PreviewImage}}" ng-show="PreviewImage != null" alt="changeto" style="width: 150px; margin: auto; display: block;">
+
+                            <!-- image display CURRENT -->
+                            <img onerror="this.style.display='none'" ng-click="Zoom_Receipt_Image($event, FORM)" ng-src="{{FORM.UPLOAD}}" style="width: 150px; cursor: pointer; margin: auto; display: block;"> 
+                        </div> 
+
+                    </div>
+
+                    <div layout="row" layout-align="space-between center">
+                        <div layout="column" style="margin: 0; width: 100%;">
+                            <label style="margin-bottom: 8px; color: rgba(0,0,0,0.54);">File Upload(image)</label>                
+                            <input type="file" onchange="angular.element(this).scope().SelectFile(event)" file-model="FORM.UPLOAD" name="UPLOAD" ng-model="FORM.UPLOAD" ng-disabled="USERCATEGORIES ==2" ng-accept=".jpg,.jpeg,.png,.tif,.raw,.svg,.jfif,.pdf,.xlsx">
+                        </div>
+                        <md-button ng-show="FORM.readOnly" ng-disabled="USERCATEGORIES ==2" style="margin:0; width:70px;" action="receipt/submit-file-upload" enctype="multipart/form-data" ng-click="Submit_File_Upload($event)" class="md-primary md-raised" layout="row" layout-align="center center">
+                            <span ng-hide="FORM.isSubmit">Upload</span>
+                            <md-progress-circular ng-show="FORM.isSubmit" md-mode="indeterminate" md-diameter="20" class="mx-auto"></md-progress-circular>
+                        </md-button>
+                    </div>
+
+            </md-card-content>
+
+            <!-- footer -->
+            <div class="form-footer" layout="column" layout-gt-xs="row" >
+
+                <md-input-container class="md-padding" style="margin: 0; width: 100%;">
+                    <md-switch ng-model="FORM.CANCELLED" ng-if="Edit_Me() > 0 && Session_Me().isAdmin" ng-disabled="FORM.POSTED" style="margin: 0;">Delete</md-switch>
+                </md-input-container>
+
+                <md-dialog-actions layout="column" layout-gt-xs="row" layout-align-gt-xs="end center" >
+                    <md-button ng-disabled="!FORM.NETAMOUNT > 0 || FORM.isSubmit || fform.$invalid || USERCATEGORIES ==2 || FORM.readOnly" type="submit" class="md-primary md-raised" layout="row" layout-align="center center">
+                        <span ng-hide="FORM.isSubmit">Save</span>
+                        <md-progress-circular ng-show="FORM.isSubmit" md-mode="indeterminate" md-diameter="20" class="mx-auto"></md-progress-circular>
+                    </md-button>
+                    <md-button href="#!/receipt" type="button" ng-disabled="FORM.isSubmit">Cancel</md-button>
+                </md-dialog-actions>
+                
+            </div>
+
+        </form>
+    </md-card>
+
+    <!-- cover print --> 
+    <div class="print-cover"></div>
+
+    <!-- print file -->
+    <div id="printThisReceipt">
+       
+        <img class="receipt-image-header" ng-src="https://sales.cerebrodiagnostics.com/sms_files/header.jpg">
+
+        <div class="print-view">
+
+            <div class="header" style="display: grid; grid-template-columns:auto 200px;">
+                <div>
+                    <p>
+                        <span class="label-weight">Customer:</span> 
+                        <md-select class="view hide-underline" ng-model="FORM.CUSTOMERID" name="customerdropdown" aria-label="customers">
+                            <md-option ng-repeat="customers in Customers_List()" ng-value="{{customers.ID}}">
+                              {{customers.CUSTOMERNAME}}
+                            </md-option> 
+                        </md-select> 
+                    </p><br>
+                    <p style="display: grid; grid-template-columns:35px 200px;">
+                        <span class="label-weight">Date:</span>
+                        <span>{{FORM.RECEIPTDATE | date:'M/d/y' }}</span>
+                    </p><br>
+                </div>
+                <div>
+                    <p><span class="label-weight">Receipt No:</span>{{FORM.ORNO}}</p><br>
+                    <p>
+                        <span class="label-weight">Cheque:</span>
+                        <span>{{FORM.CHEQUELABEL}}</span>
+                    </p><br>
+                    <p><span class="label-weight">Cheque #:</span>{{FORM.CHEQUENO}}</p><br>
+                    <p style="display: grid; grid-template-columns:88px 140px;">
+                        <span class="label-weight">Cheque Date:</span>
+                        <span>{{FORM.CHEQUEDATETIME | date:'M/d/y' }}</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="container-s-d">
+                <h5>Official Receipt</h5>
+            </div> 
+
+            <!-- print items -->
+            <table class="adjust-space mdl-data-table mdl-js-data-table mdl-shadow--2dp customer-order-items r-print-table">
+                <thead>
+                    <tr style="display:grid; grid-template-columns:8% 7% 20% 15% 15% 15% 20%;">
+                        <th class="th-title-left"   style="height: 25px;">SI NO</th>
+                        <th class="th-title-middle" style="height: 25px;">TERMS</th>
+                        <th class="th-title-middle" style="height: 25px;">AMOUNT</th>
+                        <th class="th-title-middle" style="height: 25px;">PAID</th>
+                        <th class="th-title-middle" style="height: 25px;">PAY</th>
+                        <th class="th-title-middle" style="height: 25px;">EWT</th>
+                        <th class="th-title-right"  style="height: 25px;">SUB TOTAL</th>
+                    </tr>
+                </thead>
+                <tbody>  
+                    <tr ng-repeat="(key,I) in FORM.DETAILS" style="display:grid; grid-template-columns:8% 7% 20% 15% 15% 15% 20%; height: 25px!important; border-color: #fff!important;">
+
+                        <td class="terms r-table-data">
+                            <span>{{I.CSINO}}</span>
+                        </td>
+
+                        <td class="terms r-table-data">
+                            <span>{{I.TERMS}}</span>
+                        </td>
+
+                        <td class="amount r-table-data">
+                            <span ng-bind="I.AMOUNT | number:2"></span>
+                        </td>
+
+                        <td class="paid r-table-data">
+                            <span>{{I.PAID | number:2}}</span>
+                        </td>
+
+                        <td class="pay r-table-data">
+                            <span>{{I.PAY | number:2}}</span>
+                        </td>
+
+                        <td class="vat-amount r-table-data">
+                            <span>{{I.EWT | number:2}}</span>
+                        </td>
+
+                        <td class="sub-total r-table-data r-text-right" style="text-align:right!important;">
+                            <span>{{I.SUBTOTAL | number:2}}</span>
+                        </td>
+
+                    </tr>
+                </tbody>
+            </table><br>
+
+            <!-- print total -->
+            <div class="receipt-sub-total" style="display:grid; grid-template-columns:auto 150px;">
+                <p class="label-weight r-total-label">Sub Total: </p>
+                <span class="r-total-digits">{{FORM.TOTAL | number:2}}</span>
+            </div>
+            <div class="receipt-ewt" style="display:grid; grid-template-columns:auto 150px;">
+                <p class="label-weight r-total-label">EWT: </p>
+                <span class="r-total-digits">{{FORM.EWTTOTAL | number:2}}</span>
+            </div>
+            <div class="net-amount" style="display:grid; grid-template-columns:auto 150px;">
+                <p class="label-weight r-total-label">Net Amount: </p>
+                <span class="r-total-digits">{{FORM.NETAMOUNT | number:2}}</span>
+            </div><br><br>
+           
+            <div style="display:grid; grid-template-columns: auto 200px;">
+                <div>
+                    <p>Received by:</p>
+                    <br>
+                    <br>
+                    <p class="underline-top">Signature Over Printed Name</p>
+                </div>
+                <div style="text-align:right!important;">
+                    <br>
+                    <br>
+                    <p class="underline-top">Date Received</p>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="print-footer">
+            <img class="image-footer" ng-src="https://sales.cerebrodiagnostics.com/sms_files/footer.jpg">
+        </div>    
+        <!-- next close div for print -->
+    </div>
+
+</section>
+

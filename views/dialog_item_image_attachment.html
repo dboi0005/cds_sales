@@ -1,0 +1,27 @@
+<md-dialog aria-label="Item">
+  <section class="dialog-section" layout="row" layout-align="center center"> 
+    <form name="fform" ng-cloak>
+
+      <md-toolbar>
+        <div class="md-toolbar-tools">
+          <h2>Image Attached</h2>
+          <span flex></span>
+          <md-button class="md-icon-button" ng-click="cancel()" aria-label="Pop Up Cancel">
+            <md-icon>close</md-icon>
+          </md-button>
+        </div>
+      </md-toolbar>
+ 
+      <md-dialog-content>
+        <div class="md-dialog-content dialog-content-image">
+            <md-card-content class="dialog-entry" layout="column">
+              <md-input-container>
+                <img class="dialog-image" onerror="this.style.display='none'" ng-src="{{PASS.IMAGE}}"> 
+              </md-input-container>
+            </md-card-content>
+        </div>
+      </md-dialog-content>
+ 
+    </form>
+  </section>
+</md-dialog>

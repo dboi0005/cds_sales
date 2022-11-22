@@ -1,0 +1,503 @@
+<section ng-controller="FormOrdersController" ng-init="Init();" layout="row" layout-align="center center" class="main-section">
+
+    <md-card class="entry-content">  
+        <md-card-title> 
+            <md-card-title-text>
+
+                <div layout="row" layout-wrap>
+                    <div layout="column" flex="95"> 
+                        <p class="md-title remove-margin">
+                            <span>SO Details</span> 
+                            <span class="material-icons-outlined breadcrumbs-arrow" ng-if='Edit_Me() > 0'>keyboard_arrow_right</span> 
+                            <span ng-if='Edit_Me() > 0' style="font-style: italic; margin-left: 25px;">{{FORM.ID}}</span>
+                        </p>
+                    </div>
+                </div>
+
+            </md-card-title-text>  
+        </md-card-title>   
+
+        <form name="fform" action="orders/submit-orders" enctype="multipart/form-data" ng-submit="Submit_Form_Orders($event)">  
+            <md-card-content layout="column" class="{{NOTOWNER}}"> 
+                    <div class="purchaseorder"> 
+ 
+                        <!-- Customer Name and Order By -->
+                        <div layout="column" layout-gt-xs="row">    
+
+                            <div layout="column" flex="45"> 
+
+                                <md-input-container>  
+                                    <label>Customer</label>
+                                    <md-select ng-model="FORM.CUSTOMERID" ng-change="Load_Customers_Items()" md-on-close="ClearSearchCustomer()" md-container-class="SelectHeader" ng-disabled="FORM.POSTED || FORM.isSubmit" required>
+                                      <md-select-header class="demo-select-header">
+                                        <input ng-model="SearchCustomer" aria-label="Customer" type="search" force-select-focus placeholder="Search" class="dpsearch demo-header-searchbox md-text">
+                                      </md-select-header>
+                                      <md-optgroup class="dd-search" label="customer">
+                                        <md-option><em>None</em></md-option>
+                                        <md-option ng-repeat="customers in Customers_List() | filter:SearchCustomer" ng-value="{{customers.ID}}">
+                                          {{customers.CUSTOMERNAME}}
+                                        </md-option>
+                                      </md-optgroup>
+                                    </md-select> 
+                                </md-input-container>  
+                            </div> 
+ 
+                            <!-- new -->
+                            <div ng-show='!Edit_Me() > 0' layout="column" flex="45">
+
+                                <md-input-container ng-show="isAdmin == true">
+                                    <label>Sales Representative</label>
+                                    <md-select ng-model="FORM.ORDEREDBY" ng-change="Calculate_Items()" md-on-close="ClearSearchOrderedBy()" md-container-class="SelectHeader" ng-disabled="FORM.POSTED || FORM.isSubmit" required>
+                                      <md-select-header class="demo-select-header">
+                                        <input ng-model="SearchOrdered" aria-label="Sales" type="search" force-select-focus placeholder="Search" class="dpsearch demo-header-searchbox md-text">
+                                      </md-select-header>
+                                      <md-optgroup class="dd-search" label="orderedby">
+                                        <md-option><em>None</em></md-option>
+                                        <md-option ng-repeat="users in Users_List() | filter:SearchOrdered" ng-value="users.ID">
+                                          {{users.NAME}}
+                                        </md-option>
+                                      </md-optgroup>
+                                    </md-select>
+                                </md-input-container>
+
+                                <md-input-container class="disable-field" ng-show="isAdmin == false">
+                                    <span class="userid">{{FORM.ORDEREDBY}}</span>
+                                    <span>
+                                        <span class="username">Sales Representative</span>
+                                        {{ORDERED_NAME}}
+                                    </span>
+                                </md-input-container>
+                            </div> 
+
+                            <!-- edit -->
+                            <div ng-show='Edit_Me() > 0' layout="column" flex="45">
+                                <md-input-container class="{{OWNER}}">
+                                    <label>Sales Representative</label>
+                                    <md-select class="{{VIEW}}"  ng-model="FORM.ORDEREDBY" ng-change="Calculate_Items()" md-on-close="ClearSearchOrderedBy()" md-container-class="SelectHeader" ng-disabled="FORM.POSTED || FORM.isSubmit" required>
+                                      <md-select-header class="demo-select-header">
+                                        <input ng-model="SearchOrderedBy" aria-label="Sales" type="search" force-select-focus placeholder="Search" class="dpsearch demo-header-searchbox md-text">
+                                      </md-select-header>
+                                      <md-optgroup class="dd-search" label="orderedby">
+                                        <md-option><em>None</em></md-option>
+                                        <md-option ng-repeat="users in Users_List() | filter:SearchOrderedBy" ng-value="users.ID">
+                                          {{users.NAME}}
+                                        </md-option>
+                                      </md-optgroup>
+                                    </md-select>
+                                </md-input-container>
+                            </div>
+
+                            <!-- posted that show on desktop -->
+                            <div layout="row" class="xs-hide">
+                                <div layout="row" layout-align="end center">
+                                    <md-input-container class="xs-remove-margin-top xs-remove-margin-bot">
+                                        <md-checkbox class="posted" ng-model="FORM.POSTED" ng-change="Checkbox_Posted()" style="width: 165px;" ng-disabled="FORM.readOnly" aria-label="Check Posted">
+                                             <span>Posted</span>
+                                             <span style="padding-left: 10px;">{{FORM.POSTEDDATETIME | date:'M/d/y'}}</span>
+                                        </md-checkbox>
+                                    </md-input-container>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Target Delivery Date, PO Date, PO No, Posted -->
+                        <div layout="column" layout-gt-xs="row">
+
+                            <div layout="column" flex="30">
+                                <md-input-container>
+                                    <div>
+                                        <input type="date" ng-model="FORM.TARGETDELIVERY" ng-disabled="FORM.POSTED || FORM.isSubmit" placeholder="Target Delivery Date" aria-label="TARGETDELIVERY" required>
+                                        <div ng-messages="fform.TARGETDELIVERY.$error" role="alert" md-auto-hide="false">
+                                            <div ng-message="required">Required</div>
+                                        </div>
+                                    </div>
+                                </md-input-container>
+                            </div>
+
+                            <div layout="column" flex="30">
+                                <md-input-container>
+                                        <input type="date" ng-model="FORM.PODATE" ng-disabled="FORM.POSTED || FORM.isSubmit" placeholder="PO Date" aria-label="PODate" required>
+                                        <div ng-messages="fform.PODATE.$error" role="alert" md-auto-hide="false">
+                                            <div ng-message="required">Required</div>
+                                        </div>
+                                </md-input-container>
+                            </div>
+
+                            <div layout="row" flex="40">
+                                <md-input-container class="remove-margin-bottom" style="width: 120px;">
+                                    <md-checkbox ng-model="FORM.WITHPONO" ng-disabled="FORM.POSTED || USERCATEGORIES ==2" aria-label="With PONO" style="width: 120px;">
+                                        With SO NO?
+                                    </md-checkbox>  
+                               </md-input-container>
+                           
+                                <md-input-container class="remove-margin-bottom" style="margin-left: 5px;">
+                                    <input type="number" ng-model="FORM.PONO" ng-model-options="{debounce:500}" ng-disabled="!FORM.WITHPONO || FORM.POSTED || FORM.isSubmit" ng-change="Get_Purchase_Order()" placeholder="SO No." min="0" ng-required="FORM.WITHPONO">
+                                    <div ng-messages="fform.PONO.$error" role="alert" md-auto-hide="false">
+                                        <div ng-message="required">Required</div>
+                                    </div>
+                                </md-input-container>
+                            </div> 
+
+                            <div layout="column" flex="10">
+                               <md-input-container>
+                                    <input type="number" ng-model="FORM.TERMS" ng-disabled="FORM.POSTED || FORM.isSubmit" placeholder="Terms" min="1" required>
+                                    <div ng-messages="fform.TERMS.$error" role="alert" md-auto-hide="false">
+                                        <div ng-message="required">Required</div>
+                                    </div>
+                                </md-input-container>
+                            </div> 
+
+                        </div>
+
+                    </div>
+
+                    <!-- items -->
+                    <h4 style="text-align:center; padding: 0px; font-size: 18px; margin-top: 0;">Sales Order Items</h4>
+
+                    <div class="table-contents">
+                        <table class="adjust-space mdl-data-table mdl-js-data-table mdl-shadow--2dp customer-order-items">
+                            <thead>
+                                <tr>
+                                    <th>ITEMS</th>
+                                    <th>QTY</th>
+                                    <th>UOM</th>
+                                    <th>PRICE</th>
+                                    <th>VAT</th>
+                                    <th>VAT AMT</th>
+                                    <th>NET OF VAT</th>
+                                    <th>AMOUNT</th>
+                                    <th style="text-align: right!important;">REMOVE</th>
+                                </tr> 
+                            </thead>
+                            <tbody>                            
+                                <tr ng-repeat="(key,I) in FORM.DETAILS">
+
+                                    <td class="item-name" style=" width:210px;">
+                                        <md-input-container style="margin:0px; width: 210px;">
+                                            <md-select ng-model="I.ITEMID" ng-change="Change_Item(I)" md-container-class="SelectHeader" ng-disabled="FORM.POSTED" aria-label="items" required> 
+                                              <md-select-header class="demo-select-header">
+                                                <input ng-model="I.SearchItem" ng-keydown="$event.stopPropagation()" aria-label="Item Name" type="search" force-select-focus class="demo-header-searchbox md-text">
+                                              </md-select-header>
+                                              <md-optgroup class="dd-search" label="item">
+                                                <md-option><em>None</em></md-option>
+                                                <md-option ng-repeat="A in Customer_Order_Items_List() | filter:I.SearchItem" ng-value="A.ITEMID">
+                                                  {{A.ITEM_NAME}} 
+                                                </md-option>
+                                              </md-optgroup>
+                                            </md-select> 
+                                        </md-input-container>
+                                    </td>                                
+
+                                    <td class="quantity" style="width: 35px;"> 
+                                        <md-input-container style="margin:0px; width: 35px;">
+                                            <input ng-model="I.QUANTITY" ng-change="Change_Item(I)" aria-label="DisplayQuantity" type="number" min="1" style="width: 35px;" ng-disabled="FORM.POSTED || FORM.isSubmit" required>
+                                            <div ng-messages="fform.QUANTITY.$error" role="alert" md-auto-hide="false">
+                                                <div ng-message="required">Required</div>
+                                            </div>
+                                        </md-input-container>
+                                    </td>
+
+                                    <td class="unit data-disable">
+                                        <span ng-bind="I.UNITID" style="position: absolute; opacity:0!important"></span>
+                                        <span ng-bind="I.UNIT"></span>
+                                    </td>
+
+                                    <td class="price data-disable" style="text-align:right!important;">
+                                        <span ng-bind="I.PRICE|number:2"></span>
+                                    </td>
+
+                                    <td class="vat-inc data-disable">
+                                        <span><md-icons ng-show="I.VAT" class="material-icons">check</md-icons></span>
+                                        <span><md-icons ng-hide="I.VAT" class="material-icons">close</md-icons></span>
+                                    </td>
+
+                                    <td class="vat-amount data-disable" style="text-align:right!important;">
+                                        <span ng-bind="I.VATAMOUNT | number:2"></span>
+                                    </td>
+
+                                    <td class="vat data-disable" style="text-align:right!important;">
+                                        <span ng-bind="I.NETOFVAT|number:2"></span>
+                                    </td>
+
+                                    <td class="amount data-disable" style="text-align:right!important;">
+                                        <span ng-bind="I.AMOUNT|number:2"></span>
+                                    </td>
+
+                                    <td class="remove-row" style="text-align: center!important; width: 80px;">
+                                        <md-button class="md-icon-button" ng-disabled="FORM.POSTED" ng-click="Remove_Items(key)">
+                                            <md-icon class="material-icons">delete</md-icon> 
+                                        </md-button>
+                                    </td>
+
+                                </tr>
+
+                                <tr ng-if="FORM.DETAILS.length == 0">
+                                    <td colspan="12" style="text-align: center !important;">
+                                        <span ng-if="search.name.length == 0">No Items</span>
+                                        <span ng-if="search.name.length > 0">Search not found</span>
+                                    </td>
+                                </tr>
+                            
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Add -->
+                    <table class="mdl-data-table mdl-js-data-table mdl-shadow--2dp total-footer">
+                        <tbody style=" display: grid; grid-template-columns: auto 260px; font-size: 16px;">
+                            <tr>
+                                <td style="padding: 0px 0px 0px 7px; border-top: 0px; border-bottom: 0px;">
+                                    <md-button class="add-item" ng-disabled="!FORM.CUSTOMERID || FORM.POSTED  || FORM.isSubmit" ng-click="Add_Item()"  style="margin-left: auto;">
+                                        <span class="material-icons-outlined md-primary md-raised">
+                                            add_circle 
+                                        </span>
+                                    </md-button>                                        
+                                </td>
+                            </tr> 
+                            <tr>
+                                <td class="total-price" style="padding: 0; border: 0px;">
+                                    <span style="font-weight: 500; font-size: 14px; display: grid; grid-template-columns: auto 172px;">
+                                        <span>VAT Amount</span>
+                                        <span>{{FORM.TOTALVATAMOUNT | number:2}}</span>
+                                    </span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <table class="mdl-data-table mdl-js-data-table mdl-shadow--2dp total-footer">
+                        <tbody style=" display: grid; grid-template-columns: auto 260px; font-size: 16px;">
+                            <tr></tr>
+                            <tr>
+                                <td class="total-price" style="padding: 0; border: 0px;">
+                                    <span style="font-weight: 500; font-size: 14px; display: grid; grid-template-columns: auto 182px;">
+                                        <span>Net of VAT</span>
+                                        <span>{{FORM.TOTALNETOFVAT | number:2}}</span>
+                                    </span>
+                                </td>
+                            </tr>
+                        </tbody> 
+                    </table>
+
+                    <table class="mdl-data-table mdl-js-data-table mdl-shadow--2dp total-footer">
+                        <tbody style=" display: grid; grid-template-columns: auto 260px; font-size: 16px;">
+                            <tr></tr>
+                            <tr>
+                                <td class="total-price" style="padding: 0; border: 0px;">
+                                    <span style="font-weight: 500; font-size: 16px; display: grid; grid-template-columns: auto 155px;">
+                                        <span>Total Amount</span>
+                                        <span>{{FORM.TOTALAMOUNT | number:2}}</span>
+                                    </span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- order status start -->
+                    <div layout="row" class="order-status {{ONHIDE}}">
+
+                        <h4 style="margin-top: 18px; text-align:center; padding: 0px; font-size: 18px;">Order Status</h4>
+
+                        <div class="table-contents">
+                            <table class="adjust-space mdl-data-table mdl-js-data-table mdl-shadow--2dp customer-order-items">
+                                <thead>
+                                    <tr>
+                                        <th>STATUS</th>
+                                        <th>DATE</th>
+                                        <th>REMARKS</th>
+                                    </tr> 
+                                </thead>
+                                <tbody>                            
+                                    <tr ng-repeat="(key,I) in FORM.STATUSDETAILS">
+                                        <td class="status data-disable">
+                                            <span ng-bind="I.STATUS"></span>
+                                        </td>                                
+                                        <td class="date data-disable">
+                                            <span ng-bind="I.DATE | date:'MMMM dd, yyyy'"></span>
+                                        </td>
+                                        <td class="remarks data-disable">
+                                            <span ng-bind="I.REMARKS"></span>
+                                        </td>
+                                    </tr>
+
+                                    <tr ng-if="FORM.STATUSDETAILS.length == 0">
+                                        <td colspan="12" style="text-align: center !important;">
+                                            <span ng-if="search.name.length == 0">No Status</span>
+                                            <span ng-if="search.name.length > 0">Search not found</span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- add status -->
+                        <table class="mdl-data-table mdl-js-data-table mdl-shadow--2dp total-footer">
+                            <tbody style=" display: grid; grid-template-columns: auto 310px; font-size: 16px;">
+                                <tr>
+                                    <td style="padding: 0px 0px 0px 7px; border-top: 0px; border-bottom: 0px;">
+                                        <md-button class="add-item" ng-click="New_Status($event, FORM)" style="margin-left: auto;">
+                                            <span class="material-icons-outlined md-primary md-raised">add_circle</span>
+                                        </md-button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                    </div>
+
+                    <!-- close parent div on order status -->
+                    </div>
+
+                    <!-- order acknowledge -->
+                    <div class="{{ONHIDE}}">
+                        <h4 style="margin-top: 18px; text-align:center; padding: 0px; font-size: 18px;">Order Acknowledge</h4>
+                        <div>
+                            <div class="order-acknowledge" style="border: 1px solid #e3e3e9; padding: 0 10px;">
+
+                                <div layout="row" layout-align="space-between center" style="border-bottom: 1px solid #e4e5ea;">
+                                    <div layout="column" style="margin: 0; width: 100%;">
+                                        <div layout="row">
+                                            <span>{{MSG.DATEFROM | date:'MMMM d, y'}}</span>
+                                            <span ng-hide="MSG.MESSAGE == null" class="material-icons-outlined" style="margin: -2px 4px 0 4px; color: #837f7f; font-size:22px;">remove</span>
+                                            <span>{{MSG.DATETO | date:'MMMM d, y'}}</span>
+                                        </div>
+                                    </div>
+                                    <md-input-container style="margin: 5px 0; height: 35px;">
+                                        <md-checkbox class="posted" ng-model="MSG.STATUS" ng-disabled="true" aria-label="Check Status">
+                                             <span>Status</span>
+                                        </md-checkbox>
+                                    </md-input-container>
+                                </div>
+
+                                <div layout="column" flex="100">
+                                    <md-input-container style="margin: 25px 0px 0px 0px;">
+                                      <label>Message</label>
+                                      <textarea ng-model="MSG.MESSAGE" ng-disabled="true" style="border: 0;" ng-disabled="FORM.isSubmit" md-maxlength="1000" rows="3" md-select-on-focus></textarea>
+                                    </md-input-container>
+                                </div>  
+                                
+                            </div>
+                        </div>
+                        <!-- add acknowledge -->
+                        <table class="mdl-data-table mdl-js-data-table mdl-shadow--2dp total-footer">
+                            <tbody style=" display: grid; grid-template-columns: auto 310px; font-size: 16px;">
+                                <tr>
+                                    <td style="padding: 0px 0px 0px 7px; border-top: 0px; border-bottom: 0px;">
+                                        <md-button class="add-item" ng-click="New_Order_Acknowledge($event, FORM)" ng-disabled="CATEGORYVALUE !=1" style="margin-left: auto;">
+                                            <span class="material-icons-outlined md-primary md-raised">add_circle</span>
+                                        </md-button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Remarks -->
+                    <div layout="row" layout-wrap>
+                        <div layout="column" flex="100">
+                            <md-input-container style="margin: 40px 0 0 0;">
+                              <label>Remarks</label>
+                              <textarea ng-model="FORM.REMARKS" ng-disabled="FORM.POSTED || FORM.isSubmit" md-maxlength="1000" rows="3" md-select-on-focus required></textarea>
+                            </md-input-container>
+                        </div>
+                    </div>
+
+                    <!-- posted that show on mobile -->
+                    <div layout="row" class="xs-show">
+                        <div layout="column" flex="100">
+                            <md-input-container class="remove-margin">
+                                <md-checkbox class="posted" ng-model="FORM.POSTED" ng-change="Checkbox_Posted()" ng-disabled="FORM.readOnly" aria-label="Check Posted" style="margin-left: -4px;">
+                                     <span>Posted</span>
+                                     <span style="padding-left: 10px;">{{FORM.POSTEDDATETIME | date:'M/d/y'}}</span>
+                                </md-checkbox>
+                            </md-input-container>
+                        </div>
+                    </div>
+
+                    <!-- file upload -->
+                    <div style="display: grid; margin-top: 5px;">
+
+                        <!-- new -->
+                        <div class="preview" ng-if="PreviewImage != null && !Edit_Me() > 0">
+                            <a href="{{FORM.UPLOAD}}" download ng-if="Edit_Me() > 0" ng-show="FORM.UPLOAD != null" style="text-decoration: auto; color: #000; margin-bottom: 10px; text-align: center;">
+                                <span style="margin: auto; display: block;">
+                                    <span style="padding-top: 3px;">Download Attached File</span>  
+                                    <span class="material-icons-outlined" style="margin-top: -5px; position: absolute;">download</span>
+                                </span>    
+                            </a> 
+
+                            <!-- image preview CHANGE TO  -->
+                            <img class="item-image" ng-src="{{PreviewImage}}" ng-show="PreviewImage != null" alt="changeto" style="width: 150px; margin: auto; display: block;">
+
+                            <!-- image display CURRENT -->
+                            <img onerror="this.style.display='none'" ng-click="Zoom_Order_Image($event, FORM)" ng-src="{{FORM.UPLOAD}}" style="width: 150px; cursor: pointer; margin: auto; display: block;"> 
+                        </div>
+
+                        <!-- edit -->
+                        <div class="preview" ng-if="FORM.UPLOAD == null || Edit_Me() > 0" ng-show="FORM.UPLOAD != null">
+                            <a href="{{FORM.UPLOAD}}" download ng-if="Edit_Me() > 0 && FORM.readUpload != 0" ng-show="FORM.UPLOAD != null" style="text-decoration: auto; color: #000; margin-bottom: 10px; text-align: center;">
+                                <span style="margin: auto; display: block;">
+                                    <span style="padding-top: 3px;">Download Attached File</span>  
+                                    <span class="material-icons-outlined" style="margin-top: -5px; position: absolute;">download</span>
+                                </span>    
+                            </a> 
+
+                            <!-- image preview CHANGE TO  -->
+                            <img class="item-image" ng-src="{{PreviewImage}}" ng-show="PreviewImage != null" alt="changeto" style="width: 150px; margin: auto; display: block;">
+
+                            <!-- image display CURRENT -->
+                            <img onerror="this.style.display='none'" ng-click="Zoom_Order_Image($event, FORM)" ng-src="{{FORM.UPLOAD}}" style="width: 150px; cursor: pointer; margin: auto; display: block;"> 
+                        </div> 
+
+                    </div>
+
+                    <div layout="row" layout-align="space-between center">
+                        <div layout="column" style="margin: 0; width: 100%;">
+                            <label style="margin-bottom: 8px; color: rgba(0,0,0,0.54);">File Upload(image)</label>                
+                            <input type="file" onchange="angular.element(this).scope().SelectFile(event)" file-model="FORM.UPLOAD" name="UPLOAD" ng-model="FORM.UPLOAD" ng-accept=".jpg,.jpeg,.png,.tif,.raw,.svg,.jfif,.pdf,.xlsx">
+                        </div>
+                        <md-button ng-show="FORM.readOnly" style="margin:0; width:70px;" action="orders/submit-file-upload" enctype="multipart/form-data" ng-click="Submit_File_Upload($event)" class="md-primary md-raised" layout="row" layout-align="center center">
+                            <span ng-hide="FORM.isSubmit">Upload</span>
+                            <md-progress-circular ng-show="FORM.isSubmit" md-mode="indeterminate" md-diameter="20" class="mx-auto"></md-progress-circular>
+                        </md-button>
+                    </div> 
+
+            </md-card-content>
+
+            <!-- footer -->
+            <div class="form-footer" layout="column" layout-gt-xs="row" >
+
+                <md-input-container class="md-padding {{NOTOWNER}}" style="margin: 0; width: 100%;">
+                    <md-switch ng-model="FORM.CANCELLED" ng-disabled="FORM.POSTED" ng-if="Edit_Me() > 0 && Session_Me().isAdmin" style="margin: 0;">Delete</md-switch>
+                </md-input-container>
+
+                <!-- new order SAVE -->
+                <md-dialog-actions ng-if='!Edit_Me() > 0' layout="column"  layout-gt-xs="row" layout-align-gt-xs="end center" >
+                    <md-button ng-model="FORM.myBtn" ng-disabled="!FORM.TOTALAMOUNT > 0 || FORM.isSubmit || fform.$invalid" type="submit" class="md-primary md-raised {{DISABLEBUTTON}} {{NOTOWNER}} onsave" layout="row" layout-align="center center">
+                        <span ng-hide="FORM.isSubmit">Save</span>
+                        <md-progress-circular ng-show="FORM.isSubmit" md-mode="indeterminate" md-diameter="20" class="mx-auto"></md-progress-circular>
+                    </md-button>
+                    <md-button href="#!/orders" type="button" ng-disabled="FORM.isSubmit">Cancel</md-button>
+                </md-dialog-actions>
+
+                <!-- edit/update order SAVE -->
+                <md-dialog-actions ng-if='Edit_Me() > 0' layout="column" layout-gt-xs="row" layout-align-gt-xs="end center">
+                    <md-button ng-model="FORM.myBtn" ng-disabled="!FORM.TOTALAMOUNT > 0 || FORM.isSubmit || fform.$invalid || FORM.readOnly" type="submit" class="md-primary md-raised {{NOTOWNER}}" layout="row" layout-align="center center">
+                        <span ng-hide="FORM.isSubmit">Save</span>
+                        <md-progress-circular ng-show="FORM.isSubmit" md-mode="indeterminate" md-diameter="20" class="mx-auto"></md-progress-circular>
+                    </md-button>
+                    <md-button href="#!/orders" type="button" ng-disabled="FORM.isSubmit">Cancel</md-button>
+                </md-dialog-actions>
+                
+            </div>
+
+        </form>
+    </md-card>
+
+</section>
+

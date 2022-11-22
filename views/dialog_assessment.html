@@ -1,0 +1,879 @@
+<md-dialog aria-label="Assessment">
+    <section ng-controller="AssessmentDialogController" ng-init="Init();" class="dialog-section" layout="row" layout-align="center center"> 
+        <form name="fform" action="customers/submit-assessment" enctype="multipart/form-data" ng-submit="Submit_Assessment($event)" ng-cloak>
+            <md-toolbar>
+                <div class="md-toolbar-tools">
+                  <h2>Assessment</h2>
+                  <span flex></span>
+                  <md-button class="md-icon-button" ng-click="cancel()" aria-label="Pop Up Cancel">
+                    <md-icon>close</md-icon>
+                  </md-button>
+                </div>
+            </md-toolbar>
+ 
+            <md-dialog-content>
+                <div class="md-dialog-content" style="padding-bottom: 0;">
+               
+                    <md-card-content layout="column" class="dialog-entry-assessment">
+
+                        <div layout="column" layout-gt-xs="row" style="font-weight: 500; background: #f3f1f1; padding: 10px; border-radius: 10px; margin-bottom:25px;">
+                            <div layout="column" flex="50">
+                                <span ng-show="PASS.CUSTOMER == true">Customer ID: <span ng-bind="PASS.ID"></span></span>
+                                <span ng-show="PASS.DAR == true">Hospital ID: <span ng-bind="PASS.HOSPITALID"></span></span>
+                            </div>
+                            <div layout="column" flex="50">
+                                <span ng-show="PASS.CUSTOMER == true">Customer: <span ng-bind="PASS.CUSTOMERNAME"></span></span>
+                                <span ng-show="PASS.DAR == true" style="display:flex;">Hospital: 
+                                    <md-select class="hide-underline hide-arrow unclick" ng-model="PASS.HOSPITALID" aria-label="Hospital" style="margin: -5px 0 0 5px; height: 0;">
+                                        <md-option ng-repeat="H in Hospital_List()" ng-value="{{H.ID}}">{{H.CUSTOMERNAME}}</md-option>
+                                    </md-select>
+                                </span>
+                            </div>
+                        </div> 
+                       
+                        <div layout="column" layout-gt-xs="row">
+                            <div layout="column" flex="50"> 
+                                <md-input-container>
+                                    <input type="text" ng-model="FORM.HOSPITALADMIN" placeholder="Hospital Admin" ng-disabled="FORM.isSubmit" required>
+                                    <div ng-messages="fform.HOSPITALADMIN.$error" role="alert" md-auto-hide="false">
+                                        <div ng-message="required">Required</div>
+                                    </div>
+                                </md-input-container>
+                            </div>
+                            <div layout="column" flex="50">  
+                                <md-input-container>
+                                    <input type="text" ng-model="FORM.MEDICALDIRECTOR" placeholder="Medical Director" ng-disabled="FORM.isSubmit" required>
+                                    <div ng-messages="fform.MEDICALDIRECTOR.$error" role="alert" md-auto-hide="false">
+                                        <div ng-message="required">Required</div>
+                                    </div>
+                                </md-input-container> 
+                            </div>
+                        </div>
+
+                        <div layout="column" layout-gt-xs="row">
+                            <div layout="column" flex="40"> 
+                                <md-input-container>
+                                    <input type="text" ng-model="FORM.PATHOLOGIST" placeholder="Pathologist" ng-disabled="FORM.isSubmit" required>
+                                    <div ng-messages="fform.PATHOLOGIST.$error" role="alert" md-auto-hide="false">
+                                        <div ng-message="required">Required</div>
+                                    </div>
+                                </md-input-container>
+                            </div>
+                            <div layout="column" flex="30"> 
+                                <md-input-container>
+                                    <input type="text" ng-model="FORM.BEDCAP" placeholder="Bed Cap" ng-disabled="FORM.isSubmit" required>
+                                    <div ng-messages="fform.BEDCAP.$error" role="alert" md-auto-hide="false">
+                                        <div ng-message="required">Required</div>
+                                    </div>
+                                </md-input-container>
+                            </div>
+                            <div layout="column" flex="30"> 
+                                <md-input-container>
+                                    <input type="text" ng-model="FORM.CATEGORY" placeholder="Category" ng-disabled="FORM.isSubmit" required>
+                                    <div ng-messages="fform.CATEGORY.$error" role="alert" md-auto-hide="false">
+                                        <div ng-message="required">Required</div>
+                                    </div>
+                                </md-input-container>
+                            </div>
+                        </div>
+
+                        <div class="hematology">
+                            <h4 class="section-title">Hematology</h4>
+
+                            <div class="table-contents">
+                                <table class="mdl-data-table mdl-js-data-table mdl-shadow--2dp">
+                                    <thead>
+                                        <tr>
+                                            <th>MACHINE</th>
+                                            <th>STATUS</th>
+                                            <th>CENCUS</th>
+                                            <th>REMOVE</th> 
+                                        </tr> 
+                                    </thead>
+                                    <tbody>                            
+                                        <tr ng-repeat="(key,I) in FORM.HEMATOLOGY">
+                                  
+                                            <td> 
+                                                <md-input-container class="remove-margin max-content">
+                                                    <input type="text" ng-model="I.HEMAMACHINE" aria-label="Machine" ng-disabled="FORM.isSubmit" required>
+                                                    <div ng-messages="fform.HEMAMACHINE.$error" role="alert" md-auto-hide="false">
+                                                        <div ng-message="required">Required</div>
+                                                    </div>
+                                                </md-input-container>
+                                            </td>
+                                            <td>
+                                                <md-input-container class="remove-margin max-content">
+                                                    <input type="text" ng-model="I.HEMASTATUS" aria-label="Status" ng-disabled="FORM.isSubmit" required>
+                                                    <div ng-messages="fform.HEMASTATUS.$error" role="alert" md-auto-hide="false">
+                                                        <div ng-message="required">Required</div>
+                                                    </div>
+                                                </md-input-container>
+                                            </td>
+                                            <td>
+                                                <md-input-container class="remove-margin max-content">
+                                                    <input type="text" ng-model="I.HEMACENSUS" aria-label="Census" ng-disabled="FORM.isSubmit" required>
+                                                    <div ng-messages="fform.HEMACENSUS.$error" role="alert" md-auto-hide="false">
+                                                        <div ng-message="required">Required</div>
+                                                    </div>
+                                                </md-input-container>
+                                            </td>
+                                            <td class="remove-row" style="text-align: center!important; width: 80px;">
+                                                <md-button class="md-icon-button" ng-click="Remove_Hematology(key)">
+                                                    <md-icon class="material-icons">delete</md-icon>
+                                                </md-button>
+                                            </td>
+
+                                        </tr>
+                                        <tr ng-if="FORM.HEMATOLOGY.length == 0">
+                                            <td colspan="12" style="text-align: center !important;">
+                                                <span ng-if="search.name.length == 0">No Hematology!</span>
+                                                <span ng-if="search.name.length > 0">Search not found</span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <table class="mdl-data-table mdl-js-data-table mdl-shadow--2dp total-footer">
+                                <tbody style=" display: grid; grid-template-columns: auto 260px; font-size: 16px;">
+                                    <tr>
+                                        <td style="padding: 0px 0px 0px 7px; border-top: 0px; border-bottom: 0px;">
+                                            <md-button class="add-item" ng-click="Add_Hematology()" ng-disabled="FORM.HOSPITALADMIN == null || FORM.MEDICALDIRECTOR == null" style="margin-left: auto;">
+                                                <span class="material-icons-outlined md-primary md-raised">add_circle</span>
+                                            </md-button>                                    
+                                        </td>
+                                    </tr> 
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="chemistry">
+                            <h4 class="section-title" style="margin-top: 20px;">Chemistry</h4>
+
+                            <div class="table-contents">
+                                <table class="mdl-data-table mdl-js-data-table mdl-shadow--2dp">
+                                    <thead>
+                                        <tr>
+                                            <th>MACHINE</th>
+                                            <th>STATUS</th>
+                                            <th>CENCUS</th>
+                                            <th>REMOVE</th>
+                                        </tr> 
+                                    </thead>
+                                    <tbody>                            
+                                        <tr ng-repeat="(key,I) in FORM.CHEMISTRY">
+                                  
+                                            <td> 
+                                                <md-input-container class="remove-margin max-content">
+                                                    <input type="text" ng-model="I.CHEMMACHINE" aria-label="Machine" ng-disabled="FORM.isSubmit" required>
+                                                    <div ng-messages="fform.CHEMMACHINE.$error" role="alert" md-auto-hide="false">
+                                                        <div ng-message="required">Required</div>
+                                                    </div>
+                                                </md-input-container>
+                                            </td>
+                                            <td>
+                                                <md-input-container class="remove-margin max-content">
+                                                    <input type="text" ng-model="I.CHEMSTATUS" aria-label="Status" ng-disabled="FORM.isSubmit" required>
+                                                    <div ng-messages="fform.CHEMSTATUS.$error" role="alert" md-auto-hide="false">
+                                                        <div ng-message="required">Required</div>
+                                                    </div>
+                                                </md-input-container>
+                                            </td>
+                                            <td>
+                                                <md-input-container class="remove-margin max-content">
+                                                    <input type="text" ng-model="I.CHEMCENSUS" aria-label="Census" ng-disabled="FORM.isSubmit" required>
+                                                    <div ng-messages="fform.CHEMCENSUS.$error" role="alert" md-auto-hide="false">
+                                                        <div ng-message="required">Required</div>
+                                                    </div>
+                                                </md-input-container>
+                                            </td>
+                                            <td class="remove-row" style="text-align: center!important; width:80px;">
+                                                <md-button class="md-icon-button" ng-click="Remove_Chemistry(key)">
+                                                    <md-icon class="material-icons">delete</md-icon>
+                                                </md-button>
+                                            </td>
+
+                                        </tr>
+                                        <tr ng-if="FORM.CHEMISTRY.length == 0">
+                                            <td colspan="12" style="text-align: center !important;">
+                                                <span ng-if="search.name.length == 0">No Chemistry!</span>
+                                                <span ng-if="search.name.length > 0">Search not found</span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <table class="mdl-data-table mdl-js-data-table mdl-shadow--2dp total-footer">
+                                <tbody style="display: grid; grid-template-columns: auto 260px; font-size: 16px;">
+                                    <tr>
+                                        <td style="padding: 0px 0px 0px 7px; border-top: 0px; border-bottom: 0px;">
+                                            <md-button class="add-item" ng-click="Add_Chemistry()" ng-disabled="FORM.HOSPITALADMIN == null || FORM.MEDICALDIRECTOR == null" style="margin-left: auto;">
+                                                <span class="material-icons-outlined md-primary md-raised">add_circle</span>
+                                            </md-button>                                        
+                                        </td>
+                                    </tr> 
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="elytes">
+                            <h4 class="section-title" style="margin-top: 20px;">Elytes</h4>
+
+                            <div class="table-contents">
+                                <table class="mdl-data-table mdl-js-data-table mdl-shadow--2dp">
+                                    <thead>
+                                        <tr>
+                                            <th>MACHINE</th>
+                                            <th>STATUS</th>
+                                            <th>CENCUS</th>
+                                            <th>REMOVE</th>
+                                        </tr> 
+                                    </thead>
+                                    <tbody>                            
+                                        <tr ng-repeat="(key,I) in FORM.ELYTES">
+                                  
+                                            <td> 
+                                                <md-input-container class="remove-margin max-content">
+                                                    <input type="text" ng-model="I.ELYTESMACHINE" aria-label="Machine" ng-disabled="FORM.isSubmit" required>
+                                                    <div ng-messages="fform.ELYTESMACHINE.$error" role="alert" md-auto-hide="false">
+                                                        <div ng-message="required">Required</div>
+                                                    </div>
+                                                </md-input-container>
+                                            </td>
+                                            <td>
+                                                <md-input-container class="remove-margin max-content">
+                                                    <input type="text" ng-model="I.ELYTESSTATUS" aria-label="Status" ng-disabled="FORM.isSubmit" required>
+                                                    <div ng-messages="fform.ELYTESSTATUS.$error" role="alert" md-auto-hide="false">
+                                                        <div ng-message="required">Required</div>
+                                                    </div>
+                                                </md-input-container>
+                                            </td>
+                                            <td>
+                                                <md-input-container class="remove-margin max-content">
+                                                    <input type="text" ng-model="I.ELYTESCENSUS" aria-label="Census" ng-disabled="FORM.isSubmit" required>
+                                                    <div ng-messages="fform.ELYTESCENSUS.$error" role="alert" md-auto-hide="false">
+                                                        <div ng-message="required">Required</div>
+                                                    </div>
+                                                </md-input-container>
+                                            </td>
+                                            <td class="remove-row" style="text-align: center!important; width:80px;">
+                                                <md-button class="md-icon-button" ng-click="Remove_Elytes(key)">
+                                                    <md-icon class="material-icons">delete</md-icon>
+                                                </md-button>
+                                            </td>
+
+                                        </tr>
+                                        <tr ng-if="FORM.ELYTES.length == 0">
+                                            <td colspan="12" style="text-align: center !important;">
+                                                <span ng-if="search.name.length == 0">No Elytes!</span>
+                                                <span ng-if="search.name.length > 0">Search not found</span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <table class="mdl-data-table mdl-js-data-table mdl-shadow--2dp total-footer">
+                                <tbody style=" display: grid; grid-template-columns: auto 260px; font-size: 16px;">
+                                    <tr>
+                                        <td style="padding: 0px 0px 0px 7px; border-top: 0px; border-bottom: 0px;">
+                                            <md-button class="add-item" ng-click="Add_Elytes()" ng-disabled="FORM.HOSPITALADMIN == null || FORM.MEDICALDIRECTOR == null" style="margin-left: auto;">
+                                                <span class="material-icons-outlined md-primary md-raised">add_circle</span>
+                                            </md-button>                                        
+                                        </td>
+                                    </tr> 
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="coagulation">
+                            <h4 class="section-title" style="margin-top: 20px;">Coagulation</h4>
+
+                            <div class="table-contents">
+                                <table class="mdl-data-table mdl-js-data-table mdl-shadow--2dp">
+                                    <thead>
+                                        <tr>
+                                            <th>MACHINE</th>
+                                            <th>STATUS</th>
+                                            <th>CENCUS</th>
+                                            <th>REMOVE</th>
+                                        </tr> 
+                                    </thead>
+                                    <tbody>                            
+                                        <tr ng-repeat="(key,I) in FORM.COAG">
+                                  
+                                            <td> 
+                                                <md-input-container class="remove-margin max-content">
+                                                    <input type="text" ng-model="I.COAGMACHINE" aria-label="Machine" ng-disabled="FORM.isSubmit" required>
+                                                    <div ng-messages="fform.COAGMACHINE.$error" role="alert" md-auto-hide="false">
+                                                        <div ng-message="required">Required</div>
+                                                    </div>
+                                                </md-input-container>
+                                            </td>
+                                            <td>
+                                                <md-input-container class="remove-margin max-content">
+                                                    <input type="text" ng-model="I.COAGSTATUS" aria-label="Status" ng-disabled="FORM.isSubmit" required>
+                                                    <div ng-messages="fform.COAGSTATUS.$error" role="alert" md-auto-hide="false">
+                                                        <div ng-message="required">Required</div>
+                                                    </div>
+                                                </md-input-container>
+                                            </td>
+                                            <td>
+                                                <md-input-container class="remove-margin max-content">
+                                                    <input type="text" ng-model="I.COAGCENSUS" aria-label="Census" ng-disabled="FORM.isSubmit" required>
+                                                    <div ng-messages="fform.COAGCENSUS.$error" role="alert" md-auto-hide="false">
+                                                        <div ng-message="required">Required</div>
+                                                    </div>
+                                                </md-input-container>
+                                            </td>
+                                            <td class="remove-row" style="text-align: center!important; width:80px;">
+                                                <md-button class="md-icon-button" ng-click="Remove_Coagulation(key)">
+                                                    <md-icon class="material-icons">delete</md-icon>
+                                                </md-button>
+                                            </td>
+
+                                        </tr>
+                                        <tr ng-if="FORM.COAG.length == 0">
+                                            <td colspan="12" style="text-align: center !important;">
+                                                <span ng-if="search.name.length == 0">No Coagulation!</span>
+                                                <span ng-if="search.name.length > 0">Search not found</span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <table class="mdl-data-table mdl-js-data-table mdl-shadow--2dp total-footer">
+                                <tbody style=" display: grid; grid-template-columns: auto 260px; font-size: 16px;">
+                                    <tr>
+                                        <td style="padding: 0px 0px 0px 7px; border-top: 0px; border-bottom: 0px;">
+                                            <md-button class="add-item" ng-click="Add_Coagulation()" ng-disabled="FORM.HOSPITALADMIN == null || FORM.MEDICALDIRECTOR == null" style="margin-left: auto;">
+                                                <span class="material-icons-outlined md-primary md-raised">add_circle</span>
+                                            </md-button>                                        
+                                        </td>
+                                    </tr> 
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="blood-gas">
+                            <h4 class="section-title" style="margin-top: 20px;">Blood Gas</h4>
+
+                            <div class="table-contents">
+                                <table class="mdl-data-table mdl-js-data-table mdl-shadow--2dp">
+                                    <thead>
+                                        <tr>
+                                            <th>MACHINE</th>
+                                            <th>STATUS</th>
+                                            <th>CENCUS</th>
+                                            <th>REMOVE</th>
+                                        </tr> 
+                                    </thead>
+                                    <tbody>                            
+                                        <tr ng-repeat="(key,I) in FORM.BG">
+                                  
+                                            <td> 
+                                                <md-input-container class="remove-margin max-content">
+                                                    <input type="text" ng-model="I.BGMACHINE" aria-label="Machine" ng-disabled="FORM.isSubmit" required>
+                                                    <div ng-messages="fform.BGMACHINE.$error" role="alert" md-auto-hide="false">
+                                                        <div ng-message="required">Required</div>
+                                                    </div>
+                                                </md-input-container>
+                                            </td>
+                                            <td>
+                                                <md-input-container class="remove-margin max-content">
+                                                    <input type="text" ng-model="I.BGSTATUS" aria-label="Status" ng-disabled="FORM.isSubmit" required>
+                                                    <div ng-messages="fform.BGSTATUS.$error" role="alert" md-auto-hide="false">
+                                                        <div ng-message="required">Required</div>
+                                                    </div>
+                                                </md-input-container>
+                                            </td>
+                                            <td>
+                                                <md-input-container class="remove-margin max-content">
+                                                    <input type="text" ng-model="I.BGCENSUS" aria-label="Census" ng-disabled="FORM.isSubmit" required>
+                                                    <div ng-messages="fform.BGCENSUS.$error" role="alert" md-auto-hide="false">
+                                                        <div ng-message="required">Required</div>
+                                                    </div>
+                                                </md-input-container>
+                                            </td>
+                                            <td class="remove-row" style="text-align: center!important; width:80px;">
+                                                <md-button class="md-icon-button" ng-click="Remove_Blood_Gas(key)">
+                                                    <md-icon class="material-icons">delete</md-icon>
+                                                </md-button>
+                                            </td>
+
+                                        </tr>
+                                        <tr ng-if="FORM.BG.length == 0">
+                                            <td colspan="12" style="text-align: center !important;">
+                                                <span ng-if="search.name.length == 0">No Blood Gas!</span>
+                                                <span ng-if="search.name.length > 0">Search not found</span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <table class="mdl-data-table mdl-js-data-table mdl-shadow--2dp total-footer">
+                                <tbody style=" display: grid; grid-template-columns: auto 260px; font-size: 16px;">
+                                    <tr>
+                                        <td style="padding: 0px 0px 0px 7px; border-top: 0px; border-bottom: 0px;">
+                                            <md-button class="add-item" ng-click="Add_Blood_Gas()" ng-disabled="FORM.HOSPITALADMIN == null || FORM.MEDICALDIRECTOR == null" style="margin-left: auto;">
+                                                <span class="material-icons-outlined md-primary md-raised">add_circle</span>
+                                            </md-button>                                        
+                                        </td>
+                                    </tr> 
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="hba">
+                            <h4 class="section-title" style="margin-top: 20px;">HBA</h4>
+
+                            <div class="table-contents">
+                                <table class="mdl-data-table mdl-js-data-table mdl-shadow--2dp">
+                                    <thead>
+                                        <tr>
+                                            <th>MACHINE</th>
+                                            <th>STATUS</th>
+                                            <th>CENCUS</th>
+                                            <th>REMOVE</th>
+                                        </tr> 
+                                    </thead>
+                                    <tbody>                            
+                                        <tr ng-repeat="(key,I) in FORM.HBA">
+                                  
+                                            <td> 
+                                                <md-input-container class="remove-margin max-content">
+                                                    <input type="text" ng-model="I.HBAMACHINE" aria-label="Machine" ng-disabled="FORM.isSubmit" required>
+                                                    <div ng-messages="fform.HBAMACHINE.$error" role="alert" md-auto-hide="false">
+                                                        <div ng-message="required">Required</div>
+                                                    </div>
+                                                </md-input-container>
+                                            </td>
+                                            <td>
+                                                <md-input-container class="remove-margin max-content">
+                                                    <input type="text" ng-model="I.HBASTATUS" aria-label="Status" ng-disabled="FORM.isSubmit" required>
+                                                    <div ng-messages="fform.HBASTATUS.$error" role="alert" md-auto-hide="false">
+                                                        <div ng-message="required">Required</div>
+                                                    </div>
+                                                </md-input-container>
+                                            </td>
+                                            <td>
+                                                <md-input-container class="remove-margin max-content">
+                                                    <input type="text" ng-model="I.HBACENSUS" aria-label="Census" ng-disabled="FORM.isSubmit" required>
+                                                    <div ng-messages="fform.HBACENSUS.$error" role="alert" md-auto-hide="false">
+                                                        <div ng-message="required">Required</div>
+                                                    </div>
+                                                </md-input-container>
+                                            </td>
+                                            <td class="remove-row" style="text-align: center!important; width:80px;">
+                                                <md-button class="md-icon-button" ng-click="Remove_HBA(key)">
+                                                    <md-icon class="material-icons">delete</md-icon>
+                                                </md-button>
+                                            </td>
+
+                                        </tr>
+                                        <tr ng-if="FORM.HBA.length == 0">
+                                            <td colspan="12" style="text-align: center !important;">
+                                                <span ng-if="search.name.length == 0">No HBA!</span>
+                                                <span ng-if="search.name.length > 0">Search not found</span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <table class="mdl-data-table mdl-js-data-table mdl-shadow--2dp total-footer">
+                                <tbody style=" display: grid; grid-template-columns: auto 260px; font-size: 16px;">
+                                    <tr>
+                                        <td style="padding: 0px 0px 0px 7px; border-top: 0px; border-bottom: 0px;">
+                                            <md-button class="add-item" ng-click="Add_HBA()" ng-disabled="FORM.HOSPITALADMIN == null || FORM.MEDICALDIRECTOR == null" style="margin-left: auto;">
+                                                <span class="material-icons-outlined md-primary md-raised">add_circle</span>
+                                            </md-button>                                        
+                                        </td>
+                                    </tr> 
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="others">
+                            <h4 class="section-title" style="margin-top: 20px;">Others</h4>
+
+                            <div class="table-contents">
+                                <table class="mdl-data-table mdl-js-data-table mdl-shadow--2dp">
+                                    <thead>
+                                        <tr>
+                                            <th>MACHINE</th>
+                                            <th>STATUS</th>
+                                            <th>CENCUS</th>
+                                            <th>REMOVE</th>
+                                        </tr> 
+                                    </thead>
+                                    <tbody>                            
+                                        <tr ng-repeat="(key,I) in FORM.OTHERS">
+                                  
+                                            <td> 
+                                                <md-input-container class="remove-margin max-content">
+                                                    <input type="text" ng-model="I.OTHERSMACHINE" aria-label="Machine" ng-disabled="FORM.isSubmit" required>
+                                                    <div ng-messages="fform.OTHERSMACHINE.$error" role="alert" md-auto-hide="false">
+                                                        <div ng-message="required">Required</div>
+                                                    </div>
+                                                </md-input-container>
+                                            </td>
+                                            <td>
+                                                <md-input-container class="remove-margin max-content">
+                                                    <input type="text" ng-model="I.OTHERSSTATUS" aria-label="Status" ng-disabled="FORM.isSubmit" required>
+                                                    <div ng-messages="fform.OTHERSSTATUS.$error" role="alert" md-auto-hide="false">
+                                                        <div ng-message="required">Required</div>
+                                                    </div>
+                                                </md-input-container>
+                                            </td>
+                                            <td>
+                                                <md-input-container class="remove-margin max-content">
+                                                    <input type="text" ng-model="I.OTHERSCENSUS" aria-label="Census" ng-disabled="FORM.isSubmit" required>
+                                                    <div ng-messages="fform.OTHERSCENSUS.$error" role="alert" md-auto-hide="false">
+                                                        <div ng-message="required">Required</div>
+                                                    </div>
+                                                </md-input-container>
+                                            </td>
+                                            <td class="remove-row" style="text-align: center!important; width:80px;">
+                                                <md-button class="md-icon-button" ng-click="Remove_Others(key)">
+                                                    <md-icon class="material-icons">delete</md-icon>
+                                                </md-button>
+                                            </td>
+
+                                        </tr>
+                                        <tr ng-if="FORM.OTHERS.length == 0">
+                                            <td colspan="12" style="text-align: center !important;">
+                                                <span ng-if="search.name.length == 0">No HBA!</span>
+                                                <span ng-if="search.name.length > 0">Search not found</span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <table class="mdl-data-table mdl-js-data-table mdl-shadow--2dp total-footer">
+                                <tbody style=" display: grid; grid-template-columns: auto 260px; font-size: 16px;">
+                                    <tr>
+                                        <td style="padding: 0px 0px 0px 7px; border-top: 0px; border-bottom: 0px;">
+                                            <md-button class="add-item" ng-click="Add_Others()" ng-disabled="FORM.HOSPITALADMIN == null || FORM.MEDICALDIRECTOR == null" style="margin-left: auto;">
+                                                <span class="material-icons-outlined md-primary md-raised">add_circle</span>
+                                            </md-button>                                        
+                                        </td>
+                                    </tr> 
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="his">
+                            <h4 class="section-title" style="margin-top: 20px;">Hospital Information System</h4>
+
+                            <div class="table-contents">
+                                <table class="mdl-data-table mdl-js-data-table mdl-shadow--2dp">
+                                    <thead>
+                                        <tr>
+                                            <th>NAME</th>
+                                            <th>PROVIDER</th>
+                                            <th>COST</th>
+                                            <th>REMOVE</th>
+                                        </tr> 
+                                    </thead>
+                                    <tbody>                            
+                                        <tr ng-repeat="(key,I) in FORM.HIS">
+                                  
+                                            <td> 
+                                                <md-input-container class="remove-margin max-content">
+                                                    <input type="text" ng-model="I.HISNAME" aria-label="Machine" ng-disabled="FORM.isSubmit" required>
+                                                    <div ng-messages="fform.HISNAME.$error" role="alert" md-auto-hide="false">
+                                                        <div ng-message="required">Required</div>
+                                                    </div>
+                                                </md-input-container>
+                                            </td>
+                                            <td>
+                                                <md-input-container class="remove-margin max-content">
+                                                    <input type="text" ng-model="I.HISPROVIDER" aria-label="Status" ng-disabled="FORM.isSubmit" required>
+                                                    <div ng-messages="fform.HISPROVIDER.$error" role="alert" md-auto-hide="false">
+                                                        <div ng-message="required">Required</div>
+                                                    </div>
+                                                </md-input-container>
+                                            </td>
+                                            <td>
+                                                <md-input-container class="remove-margin max-content">
+                                                    <input type="number" ng-model="I.HISCOST" aria-label="Census" min="1" step="0.01" ng-disabled="FORM.isSubmit" required>
+                                                    <div ng-messages="fform.HISCOST.$error" role="alert" md-auto-hide="false">
+                                                        <div ng-message="required">Required</div>
+                                                    </div>
+                                                </md-input-container>
+                                            </td>
+                                            <td class="remove-row" style="text-align: center!important; width:80px;">
+                                                <md-button class="md-icon-button" ng-click="Remove_HIS(key)">
+                                                    <md-icon class="material-icons">delete</md-icon>
+                                                </md-button>
+                                            </td>
+
+                                        </tr>
+                                        <tr ng-if="FORM.HIS.length == 0">
+                                            <td colspan="12" style="text-align: center !important;">
+                                                <span ng-if="search.name.length == 0">No Hospital Information System!</span>
+                                                <span ng-if="search.name.length > 0">Search not found</span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <table class="mdl-data-table mdl-js-data-table mdl-shadow--2dp total-footer">
+                                <tbody style=" display: grid; grid-template-columns: auto 260px; font-size: 16px;">
+                                    <tr>
+                                        <td style="padding: 0px 0px 0px 7px; border-top: 0px; border-bottom: 0px;">
+                                            <md-button class="add-item" ng-click="Add_HIS()" ng-disabled="FORM.HOSPITALADMIN == null || FORM.MEDICALDIRECTOR == null" style="margin-left: auto;">
+                                                <span class="material-icons-outlined md-primary md-raised">add_circle</span>
+                                            </md-button>                                        
+                                        </td>
+                                    </tr> 
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="lis">
+                            <h4 class="section-title" style="margin-top: 20px;">Laboratory Information System</h4>
+
+                            <div class="table-contents">
+                                <table class="mdl-data-table mdl-js-data-table mdl-shadow--2dp">
+                                    <thead>
+                                        <tr>
+                                            <th>NAME</th>
+                                            <th>PROVIDER</th>
+                                            <th>COST</th>
+                                            <th>REMOVE</th>
+                                        </tr> 
+                                    </thead>
+                                    <tbody>                            
+                                        <tr ng-repeat="(key,I) in FORM.LIS">
+                                  
+                                            <td> 
+                                                <md-input-container class="remove-margin max-content">
+                                                    <input type="text" ng-model="I.LISNAME" aria-label="Machine" ng-disabled="FORM.isSubmit" required>
+                                                    <div ng-messages="fform.LISNAME.$error" role="alert" md-auto-hide="false">
+                                                        <div ng-message="required">Required</div>
+                                                    </div>
+                                                </md-input-container>
+                                            </td>
+                                            <td>
+                                                <md-input-container class="remove-margin max-content">
+                                                    <input type="text" ng-model="I.LISPROVIDER" aria-label="Status" ng-disabled="FORM.isSubmit" required>
+                                                    <div ng-messages="fform.LISPROVIDER.$error" role="alert" md-auto-hide="false">
+                                                        <div ng-message="required">Required</div>
+                                                    </div>
+                                                </md-input-container>
+                                            </td>
+                                            <td>
+                                                <md-input-container class="remove-margin max-content">
+                                                    <input type="number" ng-model="I.LISCOST" aria-label="Census" min="1" step="0.01" ng-disabled="FORM.isSubmit" required>
+                                                    <div ng-messages="fform.LISCOST.$error" role="alert" md-auto-hide="false">
+                                                        <div ng-message="required">Required</div>
+                                                    </div>
+                                                </md-input-container>
+                                            </td>
+                                            <td class="remove-row" style="text-align: center!important; width:80px;">
+                                                <md-button class="md-icon-button" ng-click="Remove_LIS(key)">
+                                                    <md-icon class="material-icons">delete</md-icon>
+                                                </md-button>
+                                            </td>
+
+                                        </tr>
+                                        <tr ng-if="FORM.LIS.length == 0">
+                                            <td colspan="12" style="text-align: center !important;">
+                                                <span ng-if="search.name.length == 0">No Hospital Information System!</span>
+                                                <span ng-if="search.name.length > 0">Search not found</span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <table class="mdl-data-table mdl-js-data-table mdl-shadow--2dp total-footer">
+                                <tbody style=" display: grid; grid-template-columns: auto 260px; font-size: 16px;">
+                                    <tr>
+                                        <td style="padding: 0px 0px 0px 7px; border-top: 0px; border-bottom: 0px;">
+                                            <md-button class="add-item" ng-click="Add_LIS()" ng-disabled="FORM.HOSPITALADMIN == null || FORM.MEDICALDIRECTOR == null" style="margin-left: auto;">
+                                                <span class="material-icons-outlined md-primary md-raised">add_circle</span>
+                                            </md-button>                                        
+                                        </td>
+                                    </tr> 
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="eclaims">
+                            <h4 class="section-title" style="margin-top: 20px;">eClaims</h4>
+
+                            <div class="table-contents">
+                                <table class="mdl-data-table mdl-js-data-table mdl-shadow--2dp">
+                                    <thead>
+                                        <tr>
+                                            <th>NAME</th>
+                                            <th>PROVIDER</th>
+                                            <th>COST</th>
+                                            <th>REMOVE</th>
+                                        </tr> 
+                                    </thead>
+                                    <tbody>                            
+                                        <tr ng-repeat="(key,I) in FORM.ECLAIMS">
+                                  
+                                            <td> 
+                                                <md-input-container class="remove-margin max-content">
+                                                    <input type="text" ng-model="I.ECLAIMSNAME" aria-label="Machine" ng-disabled="FORM.isSubmit" required>
+                                                    <div ng-messages="fform.ECLAIMSNAME.$error" role="alert" md-auto-hide="false">
+                                                        <div ng-message="required">Required</div>
+                                                    </div>
+                                                </md-input-container>
+                                            </td>
+                                            <td>
+                                                <md-input-container class="remove-margin max-content">
+                                                    <input type="text" ng-model="I.ECLAIMSPROVIDER" aria-label="Status" ng-disabled="FORM.isSubmit" required>
+                                                    <div ng-messages="fform.ECLAIMSPROVIDER.$error" role="alert" md-auto-hide="false">
+                                                        <div ng-message="required">Required</div>
+                                                    </div>
+                                                </md-input-container>
+                                            </td>
+                                            <td>
+                                                <md-input-container class="remove-margin max-content">
+                                                    <input type="number" ng-model="I.ECLAIMSCOST" aria-label="Census" min="1" step="0.01" ng-disabled="FORM.isSubmit" required>
+                                                    <div ng-messages="fform.ECLAIMSCOST.$error" role="alert" md-auto-hide="false">
+                                                        <div ng-message="required">Required</div>
+                                                    </div>
+                                                </md-input-container>
+                                            </td>
+                                            <td class="remove-row" style="text-align: center!important; width:80px;">
+                                                <md-button class="md-icon-button" ng-click="Remove_ECLAIMS(key)">
+                                                    <md-icon class="material-icons">delete</md-icon>
+                                                </md-button>
+                                            </td>
+
+                                        </tr>
+                                        <tr ng-if="FORM.ECLAIMS.length == 0">
+                                            <td colspan="12" style="text-align: center !important;">
+                                                <span ng-if="search.name.length == 0">No eClaims!</span>
+                                                <span ng-if="search.name.length > 0">Search not found</span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <table class="mdl-data-table mdl-js-data-table mdl-shadow--2dp total-footer">
+                                <tbody style=" display: grid; grid-template-columns: auto 260px; font-size: 16px;">
+                                    <tr>
+                                        <td style="padding: 0px 0px 0px 7px; border-top: 0px; border-bottom: 0px;">
+                                            <md-button class="add-item" ng-click="Add_ECLAIMS()" ng-disabled="FORM.HOSPITALADMIN == null || FORM.MEDICALDIRECTOR == null" style="margin-left: auto;">
+                                                <span class="material-icons-outlined md-primary md-raised">add_circle</span>
+                                            </md-button>                                        
+                                        </td>
+                                    </tr> 
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div layout="column" layout-gt-xs="row" style="margin-top: 25px;">
+                            <div layout="column" flex="40"> 
+                                <md-input-container>
+                                    <input type="text" ng-model="FORM.MEDTECH" placeholder="Chief Med Tech" ng-disabled="FORM.isSubmit" required>
+                                    <div ng-messages="fform.MEDTECH.$error" role="alert" md-auto-hide="false">
+                                        <div ng-message="required">Required</div>
+                                    </div>
+                                </md-input-container>
+                            </div>
+                            <div layout="column" flex="30"> 
+                                <md-input-container>
+                                    <input type="text" ng-model="FORM.MEDTECHNO" placeholder="Chief Med Tech No" ng-disabled="FORM.isSubmit" ng-pattern="/^09[0-9]{9}$/" required>
+                                    <div ng-messages="fform.MEDTECHNO.$error" role="alert" md-auto-hide="false">
+                                        <div ng-message="required">Required</div>
+                                        <div ng-message="pattern">Please enter valid Mobile No. 09#########</div>
+                                    </div>
+                                </md-input-container>
+                            </div>
+                            <div layout="column" flex="30"> 
+                                <md-input-container>
+                                    <input type="text" ng-model="FORM.MEDTECHEMAIL" placeholder="Chief Med Tech Email" ng-disabled="FORM.isSubmit" required>
+                                    <div ng-messages="fform.MEDTECHEMAIL.$error" role="alert" md-auto-hide="false">
+                                        <div ng-message="required">Required</div>
+                                    </div>
+                                </md-input-container>
+                            </div>
+                        </div>
+
+                        <div layout="column" layout-gt-xs="row">
+                            <div layout="column" flex="40"> 
+                                <md-input-container>
+                                    <input type="text" ng-model="FORM.CONTACTPERSON" placeholder="Contact Person" ng-disabled="FORM.isSubmit" required>
+                                    <div ng-messages="fform.CONTACTPERSON.$error" role="alert" md-auto-hide="false">
+                                        <div ng-message="required">Required</div>
+                                    </div>
+                                </md-input-container>
+                            </div>
+                            <div layout="column" flex="30"> 
+                                <md-input-container>
+                                    <input type="text" ng-model="FORM.CONTACTPERSONNO" placeholder="Contact Person No" ng-disabled="FORM.isSubmit" ng-pattern="/^09[0-9]{9}$/" required>
+                                    <div ng-messages="fform.CONTACTPERSONNO.$error" role="alert" md-auto-hide="false">
+                                        <div ng-message="required">Required</div>
+                                        <div ng-message="pattern">Please enter valid Mobile No. 09#########</div>
+                                    </div>
+                                </md-input-container>
+                            </div>
+                            <div layout="column" flex="30"> 
+                                <md-input-container>
+                                    <input type="text" ng-model="FORM.CONTACTPERSONEMAIL" placeholder="Contact Person Email" ng-disabled="FORM.isSubmit" required>
+                                    <div ng-messages="fform.CONTACTPERSONEMAIL.$error" role="alert" md-auto-hide="false">
+                                        <div ng-message="required">Required</div>
+                                    </div>
+                                </md-input-container>
+                            </div>
+                        </div>
+
+                        <div layout="column" layout-gt-xs="row">
+                            <div layout="column" flex="50">
+                                <md-input-container class="remove-margin-bottom">
+                                   <label>Post Evaluation</label>
+                                   <textarea ng-model="FORM.EVALUATION" ng-disabled="FORM.isSubmit" rows="2" md-select-on-focus></textarea>
+                                </md-input-container>
+                            </div>
+                            <div layout="column" flex="50">
+                                <md-input-container class="remove-margin-bottom">
+                                   <label>Remarks</label>
+                                   <textarea ng-model="FORM.REMARKS" ng-disabled="FORM.isSubmit" rows="2" md-select-on-focus></textarea>
+                                </md-input-container>
+                            </div>
+                        </div>
+
+                        <div layout="column" layout-gt-xs="row">
+                            <div layout="column" flex="35"></div>
+                            <div layout="column" flex="30">
+                                <md-input-container>
+                                    <input type="text" ng-model="FORM.PERSONINCHARGE" placeholder="Person In-charge" ng-disabled="FORM.isSubmit" required>
+                                    <div ng-messages="fform.PERSONINCHARGE.$error" role="alert" md-auto-hide="false">
+                                        <div ng-message="required">Required</div>
+                                    </div>
+                                </md-input-container>
+                            </div>
+                            <div layout="column" flex="35"></div>
+                        </div>
+
+                    </md-card-content>
+                
+                </div>
+            </md-dialog-content>
+
+            <md-dialog-actions class="form-footer order-status-save" layout="column" layout-gt-xs="row" layout-align-gt-xs="end center">
+                <md-button ng-disabled="FORM.isSubmit || fform.$invalid" type="submit" class="md-primary md-raised" layout="row" layout-align="center center">
+                    <span ng-hide="FORM.isSubmit">Save</span>
+                    <md-progress-circular ng-show="FORM.isSubmit" md-mode="indeterminate" md-diameter="20" class="mx-auto"></md-progress-circular>
+                </md-button>
+                <md-button ng-click="cancel()" type="button" ng-disabled="FORM.isSubmit">Cancel</md-button>
+            </md-dialog-actions>
+
+        </form>
+    </section>
+</md-dialog> 

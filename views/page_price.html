@@ -1,0 +1,300 @@
+<section ng-controller="PagePriceController" ng-init="Init();">
+
+    <div class="primary-loading" ng-show="isLoading">
+        <md-progress-circular class="circular-loading" md-mode="query"></md-progress-circular>
+    </div>
+
+    <div class="page-content main-page-padding">
+
+        <div layout="row" layout-align="space-between center">
+            <div class="xs-full-width" layout="row" layout-align="start center">
+                <form class="xs-full-width search-contents" ng-submit="Get_Price()" style="padding-right: 5px;">
+
+                    <md-input-container class="xs-full-width" style="min-width: 230px;"> 
+                        <label>Customer</label>
+                        <md-select type="search" ng-model="FORM.CUSTOMERID" md-on-close="ClearSearchCustomer()" md-container-class="SelectHeader" ng-disabled="FORM.POSTED || FORM.isSubmit" required>
+                          <md-select-header class="demo-select-header">
+                            <input ng-model="SearchCustomer" aria-label="Customer" type="search" force-select-focus placeholder="Search" class="dpsearch demo-header-searchbox md-text">
+                          </md-select-header>
+                          <md-optgroup class="dd-search" label="customer">
+                            <md-option><em>None</em></md-option>
+                            <md-option ng-repeat="customers in Customers_List() | filter:SearchCustomer" ng-value="{{customers.ID}}">
+                              {{customers.CUSTOMERNAME}}
+                            </md-option>
+                          </md-optgroup>
+                        </md-select> 
+                    </md-input-container> 
+
+                    <div class="search-section">
+                        <md-input-container class="xs-full-width">
+                            <input type="search" ng-model="search.name" ng-model-options="{debounce:500}" placeholder="Search">
+                        </md-input-container>
+                        <md-button ng-click="Get_Price()" class="md-icon-button md-primary" aria-label="search">
+                            <md-icon class="material-icons-outlined pointer">search</md-icon>
+                        </md-button>
+                    </div>
+                    
+                </form>
+            </div>  
+            
+            <md-button href="#!/price/new" aria-label="add" class="md-raised md-primary xs-hide add-button">
+                New
+            </md-button>
+        </div>
+
+        <!-- add and display option button -->
+        <!-- <div class="xs-show display-type-icon">
+            <div class="xs-icon">
+                <span></span>
+                <span class="view-icon-content"> 
+                    <a class="list {{DISPLAYLIST}}" ng-click="Table_Display_List()">
+                        <span class="icon-view-grid">
+                            <span class="icon-view-label">Grid View</span>
+                            <span class="material-icons-outlined icon-view">view_module</span>
+                        </span>
+                    </a>
+                    <a class="grid {{DISPLAYGRID}}" ng-click="Table_Display_Grid()">
+                        <span class="icon-view-grid">
+                            <span class="icon-view-label">List View</span>
+                            <span class="material-icons-outlined icon-view">segment</span>
+                        </span>
+                    </a>
+                </span>
+            </div> 
+        </div>  -->
+        
+        <!-- desktop -->
+        <div class="{{XSHIDE}} table-contents" id="set-increase-size">
+            <table class="adjust-space mdl-js-data-table mdl-shadow--2dp">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>CUSTOMERS</th>
+                        <th>ITEMS</th>
+                        <th>UNIT</th>
+                        <th>COST</th> 
+                        <th>PRICE</th>
+                        <th>VAT</th>
+                    </tr> 
+                </thead>
+                <tbody>
+                    <tr ng-repeat="(key,A) in dataSource">
+                        <td>
+                            <span ng-bind="A.ID"></span>
+                        </td>
+                        <td>
+                            <span ng-bind="A.CUSTOMERNAME"></span>
+                        </td>
+                        <td>
+                            <span ng-bind="A.ITEM_NAME"></span>
+                        </td>
+                        <td>
+                            <span ng-bind="A.UNIT"></span>
+                        </td>
+                        <td class="c_lost">
+                            <span ng-bind="A.COST | number:2"></span>
+                        </td>
+                        <td>
+                            <span ng-bind="A.PRICE | number:2"></span>
+                        </td>
+                        <td>
+                            <span><md-icons ng-show="A.VAT" class="material-icons">check</md-icons></span>
+                            <span><md-icons ng-hide="A.VAT" class="material-icons">close</md-icons></span>
+                        </td>
+                        <td class="action align-right">
+                            <md-menu>
+                                <md-button ng-click="$mdMenu.open()" ng-disabled="A.isDeleting" class="md-icon-button md-primary">
+                                    <md-icon ng-hide="A.isDeleting" class="material-icons">more_vert</md-icon>
+                                    <md-progress-circular ng-show="A.isDeleting" md-mode="indeterminate" md-diameter="20" class="mx-auto"></md-progress-circular>
+                                </md-button>
+                                <md-menu-content>
+                                    <md-menu-item>
+                                        <md-button href="#!/price/{{A.ID}}"><md-icon class="material-icons-outlined">edit</md-icon>Edit</md-button>
+                                    </md-menu-item>
+                                </md-menu-content>
+                            </md-menu>    
+                        </td>
+                    </tr>
+                    <tr ng-if="dataSource.length == 0">
+                        <td colspan="12" style="text-align: center!important;">
+                            <span ng-if="search.name.length == 0">No Data</span>
+                            <span ng-if="search.name.length > 0">Search not found</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div> 
+    <!-- <div class="{{XSHIDE}} table-contents" id="set-increase-size">
+        <table class="adjust-space mdl-js-data-table mdl-shadow--2dp">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>CUSTOMERS</th>
+                    <th>ITEMS</th>
+                    <th>UNIT</th>
+                    <th>COST</th> 
+                    <th>PRICE</th>
+                    <th>VAT</th>
+                </tr>
+            </thead>
+            <tbody> 
+                <tr ng-repeat="(key,A) in dataSource">
+                    <th>ID</th>
+                    <td>
+                        <span ng-bind="A.ID"></span>
+                    </td>
+                    <th>CUSTOMERS</th>
+                    <td>
+                        <span ng-bind="A.CUSTOMERNAME"></span>
+                    </td>
+                    <th>ITEMS</th>
+                    <td>
+                        <span ng-bind="A.ITEM_NAME"></span>
+                    </td>
+                    <th>UNIT</th>
+                    <td>
+                        <span ng-bind="A.UNIT"></span>
+                    </td>
+                    <th>COST</th>
+                    <td class="c_lost">
+                        <span ng-bind="A.COST | number:2"></span>
+                    </td>
+                    <th>PRICE</th>
+                    <td>
+                        <span ng-bind="A.PRICE | number:2"></span>
+                    </td>
+                    <th>VAT</th>
+                    <td>
+                        <span><md-icons ng-show="A.VAT" class="material-icons">check</md-icons></span>
+                        <span><md-icons ng-hide="A.VAT" class="material-icons">close</md-icons></span>
+                    </td>
+                    <td class="action align-right">
+                        <md-menu>
+                            <md-button ng-click="$mdMenu.open()" ng-disabled="A.isDeleting" class="md-icon-button md-primary">
+                                <md-icon ng-hide="A.isDeleting" class="material-icons">more_vert</md-icon>
+                                <md-progress-circular ng-show="A.isDeleting" md-mode="indeterminate" md-diameter="20" class="mx-auto"></md-progress-circular>
+                            </md-button>
+                            <md-menu-content>
+                                <md-menu-item>
+                                    <md-button href="#!/price/{{A.ID}}"><md-icon class="material-icons-outlined">edit</md-icon>Edit</md-button>
+                                </md-menu-item>
+                            </md-menu-content>
+                        </md-menu>    
+                    </td>
+                </tr>
+                <tr ng-if="dataSource.length == 0">
+                    <td colspan="12" style="text-align: center!important;">
+                        <span ng-if="search.name.length == 0">No Data</span>
+                        <span ng-if="search.name.length > 0">Search not found</span>
+                    </td>
+                </tr> 
+            </tbody>
+        </table>
+    </div>
+
+        <-- mobile -->
+        <div class="{{XSSHOW}} table-contents" id="set-xs-size">
+            <table class="adjust-space mdl-js-data-table mdl-shadow--2dp">  
+                <tbody>
+                    <!--  | filter: search.name" --> 
+                    <tr class="xs-grid-tr" ng-repeat="(key,A) in dataSource">
+                        <td class="xs-grid-td">
+                            <span class="xs-span-label">ID</span>
+                            <span class="xs-span-data" ng-bind="A.ID"></span>
+                        </td>
+                        <td class="xs-grid-td">
+                            <span class="xs-span-label">Customers</span>
+                            <span class="xs-span-data xs-col-excerpt" ng-bind="A.CUSTOMERNAME"></span>
+                        </td>
+                        <td class="xs-grid-td">
+                            <span class="xs-span-label">Items</span>
+                            <span class="xs-span-data xs-col-excerpt" ng-bind="A.ITEM_NAME"></span>
+                        </td>
+                        <td class="xs-grid-td">
+                            <span class="xs-span-label">Unit</span>
+                            <span class="xs-span-data" ng-bind="A.UNIT"></span>
+                        </td>
+                        <td class="xs-grid-td">
+                            <span class="xs-span-label">Cost</span>
+                            <span class="xs-span-data" ng-bind="A.COST | number:2"></span>
+                        </td>
+                        <td class="xs-grid-td">
+                            <span class="xs-span-label">Price</span>
+                            <span class="xs-span-data" ng-bind="A.PRICE | number:2"></span>
+                        </td>
+                        <td class="xs-grid-td">
+                            <span class="xs-span-label">VAT</span>
+                            <span>
+                                <span> <md-icons ng-show="A.VAT" class="material-icons">check</md-icons></span>
+                                <span> <md-icons ng-hide="A.VAT" class="material-icons">close</md-icons></span>
+                            </span>
+                        </td>
+                        <td class="action xs-grid-edit">
+                            <span>
+                                <a class="xs-edit-button" href="#!/price/{{A.ID}}">Edit</a>
+                            </span>   
+                        </td>
+                    </tr>
+                    <tr ng-if="dataSource.length == 0">
+                        <td colspan="12" style="text-align: center!important;">
+                            <span ng-if="search.name.length == 0">No Data</span>
+                            <span ng-if="search.name.length > 0">Search not found</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- desktop total quantity -->
+        <table class="mdl-data-table entry-content mdl-js-data-table mdl-shadow--2dp total-footer">
+            <tbody class="summation">
+                <tr>
+                    <td class="xs-total-grid">
+                       <span class="xs-total-label">Count(s)</span> 
+                            <span>{{FORM.COUNT}}</span>
+                        </span>
+                    </td>
+                    <td class="total-price">
+                        <span>
+                            <md-button ng-click="Get_Price_More();" ng-hide="hideButton" class="add-item" ng-disabled="search.isLoading">
+                                More
+                            </md-button>
+                        </span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- mobile total quantity -->
+        <!-- <div class="xs-show xs-footer">
+            <table class="mdl-data-table entry-content mdl-js-data-table mdl-shadow--2dp">
+                <tbody>
+                    <tr> 
+                        <td class="xs-total-grid"> 
+                            <span ng-if="hideButton" class="xs-total-label">Count(s)</span> 
+                            <span ng-if="hideButton" class="align-right">{{FORM.COUNT}}</span>
+                            <span ng-if="!hideButton" class="align-left">
+                                <span class="lg-total-label">Count(s)</span> 
+                                <span>{{FORM.COUNT}}</span> 
+                            </span>
+                            <span>
+                                <md-button ng-click="Get_Price_More();" ng-hide="hideButton" class="md-primary" ng-disabled="search.isLoading">
+                                    More
+                                </md-button>
+                            </span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table> 
+        </div> -->
+
+        <!-- mobile add button -->
+        <div class="add-data xs-show">
+            <md-button class="md-fab md-primary md-hue-2 xs-add-button" href="#!/price/new">
+                <md-icon class="material-icons">add</md-icon>
+            </md-button>
+        </div>
+
+    </div>
+
+</section>

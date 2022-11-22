@@ -1,0 +1,359 @@
+<section ng-controller="PageBillingController" ng-init="Init();"> 
+ 
+    <div class="primary-loading" ng-show="isLoading">
+        <md-progress-circular class="circular-loading" md-mode="query"></md-progress-circular>
+    </div> 
+
+    <div class="page-content main-page-padding">
+        <div layout="row" layout-align="space-between center">
+
+            <div class="xs-full-width" layout-align="start center" layout="column" layout-gt-xs="row">
+               
+                <div layout="row" class="xs-full-width" layout-align="start">
+                    <md-input-container class="xs-full-width search-items date-search">
+                        <input type="date" ng-model="search.datefrom" ng-model-options="{debounce:500}" placeholder="Date From" aria-label="Date From">
+                        <div ng-messages="fform.datefrom.$error" role="alert" md-auto-hide="false">
+                            <div ng-message="required">Required</div>
+                        </div>
+                    </md-input-container>
+                    <md-input-container class="xs-full-width search-items date-search">
+                        <input type="date" ng-model="search.dateto" ng-model-options="{debounce:500}" placeholder="Date To" aria-label="Date To">
+                        <div ng-messages="fform.dateto.$error" role="alert" md-auto-hide="false">
+                            <div ng-message="required">Required</div>
+                        </div>
+                    </md-input-container>
+                </div>
+                
+                <div class="xs-full-width xs-search-margin" layout="row">
+                    <md-input-container class="xs-full-width remove-margin">  
+                        <form class="xs-full-width" ng-submit="Get_Billing()">
+                            <div class="search-section">
+                                <md-input-container class="xs-full-width" style="min-width: 200px;"> 
+                                    <label>Customer</label>
+                                    <md-select type="search" ng-model="search.CUSTOMERID" ng-model-options="{debounce:500}" md-on-close="ClearSearchCustomer()" md-container-class="SelectHeader">
+                                      <md-select-header class="demo-select-header">
+                                        <input ng-model="SearchCustomer" aria-label="Customer" placeholder="Search" force-select-focus class="dpsearch demo-header-searchbox md-text">
+                                      </md-select-header>
+                                      <md-optgroup class="dd-search" label="customer">
+                                        <md-option><em>None</em></md-option>
+                                        <md-option ng-repeat="customers in Customers_List() | filter:SearchCustomer" ng-value="{{customers.ID}}">
+                                          {{customers.CUSTOMERNAME}}
+                                        </md-option>
+                                      </md-optgroup>
+                                    </md-select> 
+                                </md-input-container>
+                                <md-button ng-click="Get_Billing()" class="md-icon-button md-primary" aria-label="search">
+                                    <md-icon class="material-icons-outlined pointer">search</md-icon>
+                                </md-button>
+                            </div>
+                        </form>
+                    </md-input-container>  
+                </div>
+            </div> 
+
+            <md-button ng-print print-element-id="printThisBilling" aria-label="print" class="md-primary md-hue-2 xs-hide add-button">
+                <md-icon class="material-icons-outlined pointer">print</md-icon>
+            </md-button>
+        </div>
+
+        <div class="xs-show display-type-icon">
+            <div class="xs-icon">
+                <span></span>
+                <span class="view-icon-content"> 
+                    <a class="list {{DISPLAYLIST}}" ng-click="Table_Display_List()">
+                        <span class="icon-view-grid">
+                            <span class="icon-view-label">Grid View</span>
+                            <span class="material-icons-outlined icon-view">view_module</span>
+                        </span>
+                    </a>
+                    <a class="grid {{DISPLAYGRID}}" ng-click="Table_Display_Grid()">
+                        <span class="icon-view-grid">
+                            <span class="icon-view-label">List View</span>
+                            <span class="material-icons-outlined icon-view">segment</span>
+                        </span>
+                    </a>
+                </span>
+            </div> 
+        </div>
+      
+        <!-- desktop -->
+        <div class="{{XSHIDE}} table-contents" id="set-increase-size">
+            <table class="adjust-space mdl-js-data-table mdl-shadow--2dp">
+                <thead>
+                    <tr> 
+                        <th>INVOICE NO</th>
+                        <th>CUSTOMERS</th>
+                        <th>INVOICE DATE</th>
+                        <th>DUE DATE</th>
+                        <th>AGE DAY</th>
+                        <th>INVOICE AMOUNT</th>
+                        <th>EXCLUDE/INCLUDE</th>
+                    </tr> 
+                </thead>  
+                <tbody>
+                    <tr ng-repeat="(key,A) in dataSource">
+                        <td>
+                            <span ng-bind="A.CSINO"></span>
+                        </td>
+                        <td>
+                            <span ng-bind="A.CUSTOMERNAME"></span>
+                        </td>
+                        <td>
+                            <span ng-bind="A.DELIVERYDATE"></span>
+                        </td>
+                        <td>
+                            <span ng-bind="A.DUEDATE"></span>
+                        </td>
+                        <td>
+                            <span ng-bind="A.AGEDAY"></span>
+                        </td>
+                        <td>
+                            <span ng-bind="A.TOTALAMOUNT | number:2"></span>
+                        </td>
+                        <td layout-align="end center">
+                            <md-checkbox ng-if="search.CUSTOMERID != 0" ng-model="A.PRINT" ng-change="Calculate_Items()" aria-label="Check Print"></md-checkbox>
+                        </td>
+                    </tr>
+                    <tr ng-if="dataSource.length == 0">
+                        <td colspan="12" style="text-align: center!important;">
+                            <span ng-if="search.name.length == 0">No Data</span>
+                            <span ng-if="search.name.length > 0">Search not found</span> 
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- mobile --> 
+        <div class="{{XSSHOW}} table-contents" id="set-xs-size">
+            <table class="adjust-space mdl-js-data-table mdl-shadow--2dp">  
+                <tbody>
+                    <tr class="xs-grid-tr" ng-repeat="(key,A) in dataSource">
+                        <td class="xs-grid-td">
+                            <span class="xs-span-label">ID</span>
+                            <span class="xs-span-data" ng-bind="A.ID"></span>
+                        </td>
+                        <td class="xs-grid-td">
+                            <span class="xs-span-label">Delivery Date</span>
+                            <span class="xs-span-data" ng-bind="A.DELIVERYDATE"></span>
+                        </td>
+                        <td class="xs-grid-td">
+                            <span class="xs-span-label">Customer</span>
+                            <span class="xs-span-data" ng-bind="A.CUSTOMERNAME"></span>
+                        </td>
+                        <td class="xs-grid-td">
+                            <span class="xs-span-label">Stock No</span>
+                            <span class="xs-span-data" ng-bind="A.STOCKOUTID"></span>
+                        </td>
+                        <td class="xs-grid-td">
+                            <span class="xs-span-label">Amount</span>
+                            <span class="xs-span-data" ng-bind="A.TOTALAMOUNT | number:2"></span>
+                        </td>
+                        <td class="xs-grid-td">
+                            <span class="xs-span-label">Posted</span>
+                            <span>
+                                <span><md-icons ng-show="A.POSTED" class="material-icons">check</md-icons></span>
+                                <span><md-icons ng-hide="A.POSTED" class="material-icons">close</md-icons></span>
+                            </span>
+                        </td>
+                        <td class="action xs-grid-edit">
+                            <span>
+                                <a class="xs-edit-button" href="#!/billing/{{A.ID}}">Edit</a>
+                            </span>   
+                        </td>
+                    </tr>
+                    <tr ng-if="dataSource.length == 0">
+                        <td colspan="12" style="text-align: center!important;">
+                            <span ng-if="search.name.length == 0">No Data</span>
+                            <span ng-if="search.name.length > 0">Search not found</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- desktop total amount -->
+        <table class="xs-hide mdl-data-table entry-content mdl-js-data-table mdl-shadow--2dp total-footer">
+            <tbody class="summation">
+                <tr>
+                    <td class="total-price">
+                        <span class="column-total-grid">
+                            <span class="align-left"> 
+                                <span class="lg-total-label">Count(s)</span> 
+                                <span>{{FORM.COUNT}}</span>
+                            </span>
+                            <span class="align-right"> 
+                                <span class="lg-total-label">Total Amount</span> 
+                                <span>{{FORM.TOTAL | number:2}}</span>
+                            </span>
+                        </span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- mobile total quantity -->
+        <div class="xs-show xs-footer">
+            <table class="mdl-data-table entry-content mdl-js-data-table mdl-shadow--2dp">
+                <tbody>
+                    <tr> 
+                        <td>
+                            <span class="xs-total-grid"> 
+                                <span class="xs-total-label">Count(s)</span> 
+                                <span class="align-right">{{FORM.COUNT}}</span>
+                            </span>
+                        </td>
+                    </tr>
+                    <tr> 
+                        <td>
+                            <span class="xs-total-grid"> 
+                                <span class="xs-total-label">Total Amount</span> 
+                                <span class="align-right">{{FORM.TOTAL | number:2}}</span>
+                            </span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table> 
+        </div>
+
+    </div>
+
+    <!-- cover print --> 
+    <div class="print-cover"></div>
+
+    <!-- print file -->
+    <div id="printThisBilling">
+       
+        <img class="image-header" ng-src="https://sales.cerebrodiagnostics.com/sms_files/header.jpg">
+
+        <div class="print-view"> 
+            <h4 class="soa">Statement of Account</h4>
+            <div style="display: grid; grid-template-columns: auto 232px; margin-bottom: -10px!important;">
+                <div class="company-details">
+                    <p class="label-weight">Cerebro Diagnostic System</p><br>
+                    <p>Alwana Business Park, Z4, Cugman</p><br>
+                    <p>Cagayan de Oro City 9000</p>
+                </div>
+                <div class="datetoday">
+                    <h6 class="label-weight">DATE: {{DATETODAY}}</h6>
+                </div>
+            </div>
+            <h6 class="client-label">Client:</h6>
+            <md-select class="view hide-underline" ng-model="search.CUSTOMERID" aria-label="Customer Name">
+                <md-option ng-repeat="customers in Customers_List()" ng-value="{{customers.ID}}">
+                  {{customers.REPRESENTATIVE}}
+                </md-option>
+            </md-select>
+            
+            <md-select class="view hide-underline" ng-model="search.CUSTOMERID" aria-label="Customer Name">
+                <md-option ng-repeat="customers in Customers_List()" ng-value="{{customers.ID}}">
+                  {{customers.DESIGNATION}}
+                </md-option>
+            </md-select>
+            
+            <md-select class="view hide-underline" ng-model="search.CUSTOMERID" aria-label="Customer Name">
+                <md-option ng-repeat="customers in Customers_List()" ng-value="{{customers.ID}}">
+                  {{customers.ADDRESS}}
+                </md-option>
+            </md-select>
+
+            <div class="container-s-d">
+                <h5>Statement Details</h5>
+            </div>
+
+            <!-- print items -->
+            <table class="adjust-space mdl-data-table mdl-js-data-table mdl-shadow--2dp b-print-table">
+                <thead>
+                    <tr style="display:grid; grid-template-columns:20% 20% 20% 20% 20%;">
+                        <th class="th-title-left"   style="height: 25px;">INVOICE NO</th>
+                        <th class="th-title-middle" style="height: 25px;">INVOICE DATE</th>
+                        <th class="th-title-middle" style="height: 25px;">DUE DATE</th>
+                        <th class="th-title-middle" style="height: 25px;">AGE DAY</th>
+                        <th class="th-title-right"  style="height: 25px;">INVOICE AMOUNT</th>
+                    </tr>
+                </thead>
+                <tbody> 
+                    <tr ng-repeat="(key,A) in dataSource" ng-if="A.PRINT == true" style="display:grid; grid-template-columns:20% 20% 20% 20% 20%; height: 25px!important; border-color: #fff!important;">
+
+                        <td class="terms data-row">
+                            <span ng-bind="A.CSINO"></span>
+                        </td>
+
+                        <td class="amount data-row">
+                            <span ng-bind="A.DELIVERYDATE"></span>
+                        </td>
+
+                        <td class="paid data-row">
+                            <span ng-bind="A.DUEDATE"></span>
+                        </td>
+
+                        <td class="pay data-row">
+                            <span ng-bind="A.AGEDAY"></span>
+                        </td>
+
+                        <td class="vat-amount data-row" style="text-align:right!important;">
+                            <span ng-bind="A.TOTALAMOUNT | number:2"></span>                            
+                        </td>
+
+                    </tr>
+                </tbody>
+            </table><br>
+            
+            <!-- print total -->
+            <div class="overdue-total">
+                <h6 class="label-weight">TOTAL: <span class="total-digits">{{FORM.TOTAL | number:2}}</span></h6>
+            </div>
+
+            <!-- overdues  -->
+            <div id="overdue-card" style="display:grid; grid-template-columns:70px auto 70px auto 80px auto;">
+                <div class="overdue-right">
+                    <p class="overdue-label overdue-label-space">31-60</p>
+                    <p class="overdue-label overdue-label-space">Days</p>
+                </div>
+                <div class="overdue-right overdue-amount">
+                    <p>{{FORM.TOTALTHIRTY | number:2}}</p>
+                </div>
+                <div class="overdue-right">
+                    <p class="overdue-label overdue-label-space">61-90</p>
+                    <p class="overdue-label overdue-label-space">Days</p>
+                </div>
+                <div class="overdue-right overdue-amount">
+                    <p>{{FORM.TOTALSIXTY | number:2}}</p>
+                </div>
+                <div class="overdue-right overdue-right-padding">
+                    <p class="overdue-red"><span class="todle">~</span>Overdue</p>
+                </div>
+                <div class="overdue-right-padding">
+                    <p class="overdue-red"><span class="todle">~</span>{{FORM.TOTALNINETY | number:2}}</p> 
+                </div>
+            </div><br>
+
+            <p>Thank you for continued patronage on our Company's products and sevices. For inquiries regarding this SOA (Statement of Acount), you can reach us through these contact numbers, 0926 023 5049/0975 780 5418.</p>
+            
+            <p class="remove-margin-bottom">Respectfully,</p>
+            <p class="user">{{USER}}</p>
+            <p>{{DESIGNATION}}</p><br>
+           
+            <div style="display:grid; grid-template-columns: auto 200px;">
+                <div>
+                    <p>Received by:</p>
+                    <br>
+                    <br>
+                    <p class="underline-top">Signature Over Printed Name</p>
+                </div>
+                <div style="text-align:right!important;">
+                    <br>
+                    <br>
+                    <p class="underline-top">Date Received</p>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="print-footer">
+            <img class="image-footer" ng-src="https://sales.cerebrodiagnostics.com/sms_files/footer.jpg">
+        </div>    
+        <!-- next close div for print --> 
+    </div>
+
+</section>

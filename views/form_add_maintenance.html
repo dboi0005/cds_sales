@@ -1,0 +1,177 @@
+<section ng-app="MyApp" ng-controller="FormMaintenanceController" ng-init="Init();" layout="row" layout-align="center center" class="main-section" ng-cloak>
+
+   <md-card class="entry-content">
+        <md-card-title>
+            <md-card-title-text>
+
+                <div layout="row" layoutwrap>
+                    <div layout="column" flex="95">
+                        <p class="md-title remove-margin">
+                            <span>Maintenance Details</span> 
+                            <span class="material-icons-outlined breadcrumbs-arrow" ng-if='Edit_Me() > 0'>keyboard_arrow_right</span> 
+                            <span ng-if='Edit_Me() > 0' style="font-style: italic; margin-left: 25px;">{{FORM.ID}}</span>
+                        </p>
+                    </div>
+                </div>
+                
+            </md-card-title-text>       
+        </md-card-title>
+
+        <form name="fform" action="maintenance/submit-maintenance" enctype="multipart/form-data" ng-submit="Submit_Form_Payment($event)">
+            <md-card-content layout="column">
+
+                    <!-- customer and item --> 
+                    <div layout="column" layout-gt-xs="row">
+
+                        <div layout="column" flex="45">
+                            <md-input-container>
+                                <label>Hospital</label>
+                                <md-select ng-model="FORM.CUSTOMERID" md-on-close="ClearSearchCustomer()" md-container-class="SelectHeader" ng-disabled="FORM.POSTED || FORM.isSubmit" required>
+                                  <md-select-header class="demo-select-header">
+                                    <input id="customer" ng-model="SearchCustomer" aria-label="Customer" type="search" force-select-focus placeholder="Search" class="demo-header-searchbox md-text">
+                                  </md-select-header>
+                                  <md-optgroup class="dd-search" label="customer">
+                                    <md-option><em>None</em></md-option>
+                                    <md-option ng-repeat="customers in Customers_List() | filter:SearchCustomer" ng-value="{{customers.ID}}">
+                                      {{customers.CUSTOMERNAME}}
+                                    </md-option>
+                                  </md-optgroup>
+                                </md-select>
+                            </md-input-container>  
+                        </div>   
+
+                        <div layout="column" flex="45">
+                            <md-input-container>
+                                <input type="text" ng-model="FORM.MACHINE" placeholder="Machine" ng-disabled="FORM.POSTED || FORM.isSubmit" required>
+                                <div ng-messages="fform.MACHINE.$error" role="alert" md-auto-hide="false">
+                                    <div ng-message="required">Required</div>
+                                </div>
+                            </md-input-container>
+                        </div>
+                        
+                        <div layout="row" layout-align="end center" class="xs-hide">
+                            <md-input-container class="xs-remove-margin">
+                                <md-checkbox class="posted" ng-model="FORM.POSTED" ng-change="Posted_Date()" style="width: 165px;" ng-disabled="FORM.readOnly" aria-label="Check Posted">
+                                     <span>Posted</span>
+                                     <span style="padding-left: 10px;">{{FORM.POSTEDDATETIME | date:'M/d/y'}}</span>
+                                </md-checkbox>
+                            </md-input-container>
+                        </div>
+                        
+                    </div>
+
+                    <!-- status, maintenance date, posted --> 
+                    <div layout="column" layout-gt-xs="row">
+
+                        <div layout="column" flex="50">
+                            <md-input-container>  
+                              <label>Status</label>
+                              <md-select ng-model="FORM.STATUSID" ng-disabled="FORM.POSTED || FORM.isSubmit" required>
+                                <md-option><em>None</em></md-option>
+                                <md-option ng-repeat="S in Maintenance_Status_List()" ng-value="{{S.ID}}">
+                                  {{S.STATUS}} 
+                                </md-option>
+                              </md-select>
+                            </md-input-container>
+                        </div> 
+                        
+                        <div layout="column" flex="50">
+                            <md-input-container>
+                                <input type="date" ng-model="FORM.MAINTENANCEDATE" ng-disabled="FORM.POSTED || FORM.isSubmit" placeholder="Maintenance Date" aria-label="Maintenance Date" required>
+                                <div ng-messages="fform.MAINTENANCEDATE.$error" role="alert" md-auto-hide="false">
+                                    <div ng-message="required">Required</div> 
+                                </div>
+                            </md-input-container>
+                        </div>
+                        
+                    </div>
+
+                    <div layout="row" layout-wrap> 
+                        <div layout="column" flex="100">
+                            <md-input-container class="remove-margin-bottom">
+                                <label>Description</label>
+                                <textarea ng-model="FORM.DESCRIPTION" ng-disabled="FORM.POSTED || FORM.isSubmit" md-maxlength="1000" rows="3" md-select-on-focus required></textarea>
+                            </md-input-container>
+                        </div>
+                    </div>
+
+                    <div layout="row" flex="100" class="xs-show">
+                        <md-input-container class="remove-margin">
+                            <md-checkbox class="posted" ng-model="FORM.POSTED" ng-change="Posted_Date()" ng-disabled="FORM.readOnly" aria-label="Check Posted" style="margin-left: -4px;">
+                                 <span>Posted</span>
+                                 <span style="padding-left: 10px;">{{FORM.POSTEDDATETIME | date:'M/d/y'}}</span>
+                            </md-checkbox>
+                        </md-input-container>
+                    </div>
+
+                    <div style="display: grid; margin:0;">
+                        
+                        <!-- new -->
+                        <div class="preview" ng-if="PreviewImage != null && !Edit_Me() > 0">
+                            <a href="{{FORM.UPLOAD}}" download ng-if="Edit_Me() > 0" ng-show="FORM.UPLOAD != null" style="text-decoration: auto; color: #000; margin-bottom: 10px; text-align: center;">
+                                <span style="margin: auto; display: block;">
+                                    <span style="padding-top: 3px;">Download Attached File</span>  
+                                    <span class="material-icons-outlined" style="margin-top: -5px; position: absolute;">download</span>
+                                </span>    
+                            </a> 
+
+                            <!-- image preview CHANGE TO  -->
+                            <img class="item-image" ng-src="{{PreviewImage}}" ng-show="PreviewImage != null" alt="changeto" style="width: 150px; margin: auto; display: block;">
+
+                            <!-- image display CURRENT -->
+                            <img onerror="this.style.display='none'" ng-click="Zoom_Maintenance_Image($event, FORM)" ng-src="{{FORM.UPLOAD}}" style="width: 150px; cursor: pointer; margin: auto; display: block;"> 
+                        </div>
+
+                        <!-- edit -->
+                        <div class="preview" ng-if="FORM.UPLOAD == null || Edit_Me() > 0" ng-show="FORM.UPLOAD != null">
+                            <a href="{{FORM.UPLOAD}}" download ng-if="Edit_Me() > 0 && FORM.readUpload != 0" ng-show="FORM.UPLOAD != null" style="text-decoration: auto; color: #000; margin-bottom: 10px; text-align: center;">
+                                <span style="margin: auto; display: block;">
+                                    <span style="padding-top: 3px;">Download Attached File</span>  
+                                    <span class="material-icons-outlined" style="margin-top: -5px; position: absolute;">download</span>
+                                </span>    
+                            </a> 
+
+                            <!-- image preview CHANGE TO  -->
+                            <img class="item-image" ng-src="{{PreviewImage}}" ng-show="PreviewImage != null" alt="changeto" style="width: 150px; margin: auto; display: block;">
+
+                            <!-- image display CURRENT -->
+                            <img onerror="this.style.display='none'" ng-click="Zoom_Maintenance_Image($event, FORM)" ng-src="{{FORM.UPLOAD}}" style="width: 150px; cursor: pointer; margin: auto; display: block;"> 
+                        </div>
+
+                    </div>
+
+                    <div layout="row" layout-align="space-between center">
+                        <div layout="column" style="margin: 0; width: 100%;">
+                            <label style="margin-bottom: 8px; color: rgba(0,0,0,0.54);">File Upload(image)</label>                
+                            <input type="file" onchange="angular.element(this).scope().SelectFile(event)" file-model="FORM.UPLOAD" name="UPLOAD" ng-model="FORM.UPLOAD" ng-accept=".jpg,.jpeg,.png,.tif,.raw,.svg,.jfif,.pdf,.xlsx">
+                        </div>
+                        <md-button ng-show="FORM.readOnly" style="margin:0; width:70px;" action="maintenance/submit-file-upload" enctype="multipart/form-data" ng-click="Submit_File_Upload($event)" class="md-primary md-raised" layout="row" layout-align="center center">
+                            <span ng-hide="FORM.isSubmit">Upload</span>
+                            <md-progress-circular ng-show="FORM.isSubmit" md-mode="indeterminate" md-diameter="20" class="mx-auto"></md-progress-circular>
+                        </md-button>
+                    </div>
+
+            </md-card-content>
+
+            <!-- footer -->
+            <div class="form-footer" layout="column" layout-gt-xs="row">
+
+                <md-input-container class="md-padding" style="margin: 0; width: 100%;">
+                    <md-switch ng-model="FORM.CANCELLED" ng-if="Edit_Me() > 0 && Session_Me().isAdmin" ng-disabled="FORM.POSTED" style="margin: 0;">Delete</md-switch>
+                </md-input-container>
+
+                <md-dialog-actions layout="column" layout-gt-xs="row" layout-align-gt-xs="end center">
+                    <md-button type="submit" class="md-primary md-raised" ng-disabled="FORM.readOnly || FORM.isSubmit || fform.$invalid" layout="row" layout-align="center center">
+                        <span ng-hide="FORM.isSubmit">Save</span>
+                        <md-progress-circular ng-show="FORM.isSubmit" md-mode="indeterminate" md-diameter="20" class="mx-auto"></md-progress-circular>
+                    </md-button>
+                    <md-button href="#!/maintenance" type="button" ng-disabled="FORM.isSubmit">Cancel</md-button>
+                </md-dialog-actions>
+                
+            </div>
+
+        </form>
+    </md-card>
+
+</section>
+

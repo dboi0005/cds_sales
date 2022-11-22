@@ -1,0 +1,338 @@
+<style type="text/css">
+    @media print{
+        @page {size: landscape}
+    }
+</style>
+<section ng-controller="PageActivityReportController" ng-init="Init();"> 
+ 
+    <div class="primary-loading" ng-show="isLoading">
+        <md-progress-circular class="circular-loading" md-mode="query"></md-progress-circular>
+    </div>
+
+    <div class="page-content main-page-padding">
+        <div layout="row" layout-align="space-between center"> 
+
+            <div class="xs-full-width" layout-align="start center" layout="column" layout-gt-xs="row">
+
+                <div layout="row" class="xs-full-width" layout-align="start">
+                    <md-input-container class="xs-full-width search-items date-search">
+                        <input type="date" ng-model="search.datefrom" ng-model-options="{debounce:500}" placeholder="Date From" aria-label="Date From">
+                        <div ng-messages="fform.datefrom.$error" role="alert" md-auto-hide="false">
+                            <div ng-message="required">Required</div>
+                        </div>
+                    </md-input-container>
+                    <md-input-container class="xs-full-width search-items date-search">
+                        <input type="date" ng-model="search.dateto" ng-model-options="{debounce:500}" placeholder="Date To" aria-label="Date To">
+                        <div ng-messages="fform.dateto.$error" role="alert" md-auto-hide="false">
+                            <div ng-message="required">Required</div>
+                        </div>
+                    </md-input-container>
+                </div>  
+
+                <div class="xs-full-width xs-search-margin" layout="row">
+                    <md-input-container class="xs-full-width lg-remove-margin">  
+                        <form class="xs-full-width" ng-submit="Get_Activity_Report()">
+                            <md-input-container class="xs-full-width xs-remove-margin" style="min-width: 200px;">  
+                               <label>Name</label>
+                               <md-select ng-model="search.REPID" md-on-close="ClearSearchRep()" md-container-class="SelectHeader"  aria-label="name">
+                                  <md-select-header class="demo-select-header">
+                                    <input ng-model="SearchRep" ng-keydown="$event.stopPropagation()" aria-label="Representative" type="search" force-select-focus placeholder="Search" class="demo-header-searchbox md-text">
+                                  </md-select-header>
+                                  <md-optgroup class="dd-search" label="item">
+                                    <md-option><em>None</em></md-option>
+                                    <md-option ng-repeat="S in SalesRepresentativeList() | filter:SearchRep" ng-value="{{S.ID}}">
+                                      {{S.NAME}}
+                                    </md-option> 
+                                  </md-optgroup>
+                                </md-select> 
+                            </md-input-container>
+                        </form> 
+                    </md-input-container> 
+                </div>
+
+                <div class="xs-full-width" layout="row">
+                    <md-input-container class="xs-full-width search-items xs-remove-margin"> 
+                        <form class="xs-full-width" ng-submit="Get_Activity_Report()">
+                            <div class="search-section">
+                                <md-input-container class="xs-full-width">
+                                    <input type="search" ng-model="search.name" ng-model-options="{debounce:500}" placeholder="Search">
+                                </md-input-container>
+                                <md-button ng-click="Get_Activity_Report()" class="md-icon-button md-primary" aria-label="search">
+                                    <md-icon class="material-icons-outlined pointer">search</md-icon>
+                                </md-button>
+                            </div>
+                        </form>
+                    </md-input-container>
+                </div>
+
+            </div>
+
+            <md-button ng-print print-element-id="printThisActivity" aria-label="print" class="md-primary md-hue-2 xs-hide add-button">
+                <md-icon class="material-icons-outlined pointer">print</md-icon>
+            </md-button>
+        </div>
+
+        <div class="table-contents">
+            <table class="adjust-space entry-content mdl-js-data-table mdl-shadow--2dp">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>CREATED DATE</th>
+                        <th>SALES REP</th>
+                        <th>TYPE OF VISIT</th>
+                        <th>TERRITORY</th>
+                        <th>HOSPITAL</th>
+                        <th>CLIENT</th>
+                        <th>POSITION</th>
+                        <th>SIGNATURE</th>
+                        <th>REMARKS</th>
+                        <th>REVIEW</th>
+                    </tr>  
+                </thead> 
+                <tbody>
+                    <tr ng-repeat="(key,A) in dataSource">
+                        <td class="data-disable">
+                            <span ng-bind="A.ID"></span>
+                        </td>
+                        <td class="data-disable">
+                            <span ng-bind="A.CREATEDDATETIME | date:'MM/dd/yyyy h:mm:ss a'"></span> 
+                        </td>
+                        <td class="data-disable">
+                            <span ng-bind="A.NAME"></span>
+                        </td>
+                        <td class="data-disable">
+                            <span ng-bind="A.VISIT"></span>
+                        </td>
+                        <td class="data-disable">
+                            <span ng-bind="A.TERRITORY"></span>
+                        </td>
+                        <td class="data-disable">
+                            <span ng-bind="A.HOSPITALNAME"></span>
+                        </td>
+                        <td class="data-disable">
+                            <span ng-bind="A.CLIENTNAME"></span>
+                        </td>
+                        <td class="data-disable">
+                            <span ng-bind="A.CLIENTPOSITION"></span>
+                        </td>
+                        <td class="data-disable">
+                            <img class="signature-report" ng-show="A.SIGNATURE != null" src="{{A.SIGNATURE}}">
+                        </td>
+                        <td class="data-disable">
+                            <div>
+                                <span ng-bind="A.REMARKS"></span>
+                            </div>
+                        </td> 
+                        <td class="data-disable">
+                            <span><md-icons ng-show="A.REVIEW" class="material-icons">check</md-icons></span>
+                            <span><md-icons ng-hide="A.REVIEW" class="material-icons">close</md-icons></span>
+                        </td> 
+
+                    </tr>
+                    <tr ng-if="dataSource.length == 0">
+                        <td colspan="12" style="text-align: center !important;">
+                            <span ng-if="search.name.length == 0">No Data</span>
+                            <span ng-if="search.name.length > 0">Search not found</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- desktop total quantity -->
+        <table class="xs-hide mdl-data-table entry-content mdl-js-data-table mdl-shadow--2dp total-footer">
+            <tbody class="summation">
+                <tr>
+                    <td class="total-price">
+                        <span class="column-total-grid">
+                            <span class="align-left" style="display: grid; grid-template-columns: 190px auto;"> 
+                                <span class="lg-total-label">Total Daily Activity</span>
+                                <span>{{FORM.DAR}}</span>
+                            </span>
+                            <span class="align-right" style="display: grid; grid-template-columns: auto 50px;"> 
+                                <span class="lg-total-label">Sales & Collection</span> 
+                                <span>{{FORM.SALESCOLLECTION}}</span>
+                            </span>
+                        </span>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="total-price">
+                        <span class="column-total-grid">
+                            <span class="align-left" style="display: grid; grid-template-columns: 190px auto;"> 
+                                <span class="lg-total-label">Client Visit</span> 
+                                <span>{{FORM.CLIENTVISIT}}</span>
+                            </span>
+                            <span class="align-right" style="display: grid; grid-template-columns: auto 50px;"> 
+                                <span class="lg-total-label">Assessment</span> 
+                                <span>{{FORM.ASSESSMENT}}</span>
+                            </span>
+                        </span>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="total-price">
+                        <span class="column-total-grid">
+                            <span class="align-left" style="display: grid; grid-template-columns: 190px auto;"> 
+                                <span class="lg-total-label">Proposal and Presentation</span> 
+                                <span>{{FORM.PROPOSAL}}</span>
+                            </span>
+                            <span class="align-right" style="display: grid; grid-template-columns: auto 50px;"> 
+                                <span class="lg-total-label">Maintenance Support</span> 
+                                <span>{{FORM.MAINTENANCE}}</span>
+                            </span>
+                        </span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- mobile total quantity -->
+        <div class="xs-show xs-footer">
+            <table class="mdl-data-table entry-content mdl-js-data-table mdl-shadow--2dp">
+                <tbody>
+                    <tr> 
+                        <td>
+                            <span class="xs-total-grid"> 
+                                <span class="xs-total-label">Daily Activity Report</span> 
+                                <span class="align-right">{{FORM.DAR}}</span>
+                            </span>
+                        </td>
+                    </tr>
+                    <tr> 
+                        <td>
+                            <span class="xs-total-grid"> 
+                                <span class="xs-total-label">Sales & Collection</span> 
+                                <span class="align-right">{{FORM.SALESCOLLECTION}}</span>
+                            </span>
+                        </td>
+                    </tr>
+                    <tr> 
+                        <td>
+                            <span class="xs-total-grid"> 
+                                <span class="xs-total-label">Client Visit</span> 
+                                <span class="align-right">{{FORM.CLIENTVISIT}}</span>
+                            </span>
+                        </td>
+                    </tr>
+                    <tr> 
+                        <td>
+                            <span class="xs-total-grid"> 
+                                <span class="xs-total-label">Proposal and Presentation</span> 
+                                <span class="align-right">{{FORM.PROPOSAL}}</span>
+                            </span>
+                        </td>
+                    </tr>
+                    <tr> 
+                        <td>
+                            <span class="xs-total-grid"> 
+                                <span class="xs-total-label">Maintenance Support</span> 
+                                <span class="align-right">{{FORM.MAINTENANCE}}</span>
+                            </span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table> 
+        </div>   
+        
+    </div>
+
+    <!-- cover print --> 
+    <div class="print-cover"></div>
+
+    <!-- print file -->
+    <div id="printThisActivity">
+       
+        <img style="width:auto!important;" ng-src="https://sales.cerebrodiagnostics.com/sms_files/header-landscape.jpg">
+
+        <div class="print-view"> 
+
+            <div style="display:grid; grid-template-columns:auto auto;">
+                <div style="display:grid;">
+                    <div>
+                        <br>
+                        <p class="label-weight" style="margin-bottom:0!important">Name:</p>
+                        <md-select class="view hide-underline" ng-model="search.REPID" aria-label="name">
+                            <md-option ng-repeat="S in SalesRepresentativeList()" ng-value="{{S.ID}}">{{S.NAME}}</md-option> 
+                        </md-select>
+                    </div>
+
+                    <div>
+                        <p class="label-weight" style="margin-bottom:0!important">Position:</p>
+                        <md-select class="view hide-underline" ng-model="search.REPID" aria-label="category name">
+                            <md-option ng-repeat="S in SalesRepresentativeList()" ng-value="{{S.ID}}">{{S.CATEGORYNAME}}</md-option> 
+                        </md-select>
+                    </div> 
+
+                </div>
+                <div style="text-align: right;">
+                    <br>
+                    <p class="label-weight" style="margin-bottom:0!important">Date Covered: <span style="font-weight:400!important;">{{DATERESULT}}</span></p>
+                    
+                </div>
+            </div><br>
+
+            <div class="container-s-d">
+                <h5>Daily Activity Report</h5>
+            </div>
+
+            <table class="adjust-space mdl-data-table mdl-js-data-table mdl-shadow--2dp b-print-table">
+                <thead>
+                    <tr style="display:grid; grid-template-columns: 14% 10% 30% 10% 8% 8% 20%;">
+                        <th class="th-title-left"   style="height: 25px;">TYPE OF VISIT</th>
+                        <th class="th-title-middle" style="height: 25px;">TERRITORY</th>
+                        <th class="th-title-middle" style="height: 25px;">HOSPITAL</th>
+                        <th class="th-title-middle" style="height: 25px;">CLIENT</th>
+                        <th class="th-title-middle" style="height: 25px;">POSITION</th>
+                        <th class="th-title-middle" style="height: 25px;">SIGNATURE</th>
+                        <th class="th-title-right"  style="height: 25px;">REMARKS</th>
+                    </tr>
+                </thead> 
+                <tbody>
+                    <tr ng-repeat="(key,A) in dataSource" style="display:grid; grid-template-columns: 14% 10% 30% 10% 8% 8% 20%; height: 25px!important; border-color: #fff!important;">
+                        <td class="data-disable data-row">
+                            <span ng-bind="A.VISIT"></span>
+                        </td>
+                        <td class="data-disable data-row">
+                            <span ng-bind="A.TERRITORY"></span>
+                        </td>
+                        <td class="data-disable data-row">
+                            <span ng-bind="A.HOSPITALNAME"></span>
+                        </td>
+                        <td class="data-disable data-row">
+                            <span ng-bind="A.CLIENTNAME"></span>
+                        </td>
+                        <td class="data-disable data-row">
+                            <span ng-bind="A.CLIENTPOSITION"></span>
+                        </td>
+                        <td class="data-disable data-row">
+                            <img class="signature-report" ng-show="A.SIGNATURE != null" src="{{A.SIGNATURE}}">
+                        </td>
+                        <td class="data-disable data-row">
+                            <span class="report-remarks" ng-bind="A.REMARKS"></span>
+                        </td>
+                    </tr>
+                    <tr ng-if="dataSource.length == 0">
+                        <td colspan="12" style="text-align: center !important;">
+                            <span ng-if="search.name.length > 0">Search not found</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div style="margin-top: 25px; padding-top: 20px; border-top: 1px solid #000; border-style: dashed!important; border-bottom:0!important; border-left:0!important; border-right:0!important;">
+                <p class="label-weight" style="margin-bottom:0!important">Checked By: <span style="font-weight:400;">{{CHECKEDBY}}</span></p>
+            </div>
+            <div>
+                <p class="label-weight" style="margin-bottom:0!important">Date Release: <span style="font-weight:400;">{{DATERELEASE}}</span></p>
+            </div>
+                
+        </div>
+
+        <div class="print-footer">
+            <img class="image-footer" ng-src="https://sales.cerebrodiagnostics.com/sms_files/footer-landscape.jpg">
+        </div>    
+        <!-- next close div for print -->
+    </div>
+
+</section>

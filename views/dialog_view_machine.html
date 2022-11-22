@@ -1,0 +1,38 @@
+<md-dialog aria-label="Classification Info">
+  <section class="dialog-section" layout="row" layout-align="center center"> 
+    <form name="fform" ng-cloak>
+      <md-toolbar>
+        <div class="md-toolbar-tools">
+          <h2>Classification Info</h2>
+          <span flex></span>
+          <md-button class="md-icon-button" ng-click="cancel()" aria-label="Pop Up Cancel">
+            <md-icon>close</md-icon>
+          </md-button>
+        </div>
+      </md-toolbar>
+  
+      <md-dialog-content>
+        <div class="md-dialog-content"> 
+         
+            <md-card-content class="dialog-entry" layout="column">
+
+              <md-input-container>
+                  <input type="text" ng-model="PASS.MACHINE_NAME" placeholder="Classification" >
+                  <div ng-messages="fform.MACHINE_NAME.$error" role="alert" md-auto-hide="false">
+                      <div ng-message="required">Required</div>
+                  </div>
+              </md-input-container>
+
+              <md-input-container>
+                <label>Description</label>
+                <textarea ng-model="PASS.DESCRIPTION" md-maxlength="1000" rows="3" md-select-on-focus></textarea>
+              </md-input-container>
+
+            </md-card-content>
+          
+        </div>
+      </md-dialog-content>
+
+    </form>
+  </section>
+</md-dialog> 

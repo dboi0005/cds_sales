@@ -1,0 +1,275 @@
+<section class="dashboard-section" ng-controller="PageDashboardController" ng-init="Init();" layout="row" layout-align="center center">
+
+  <div class="primary-loading" ng-show="isLoading">
+      <md-progress-circular class="circular-loading" md-mode="query"></md-progress-circular>
+  </div>
+
+  <!-- row 1 -->
+  <div class="dashboard-entry" layout="column" layout-gt-xs="row" layoutwrap>
+
+    <!--row 1, col 1 -->
+    <div layout="column" flex="70">
+      <div class="dashboard-cards">
+
+        <div layout="row" layoutwrap>
+          <div layout="column" flex="85">
+              <h5 class="card-title">Counts</h5>
+              <p class="card-sub-title">total amount for today</p>
+          </div>
+        </div>
+
+        <div class="counts-content">
+          <canvas id="counts"></canvas>
+        </div>
+
+        <div class="large-detail-content">
+          <div class="detail-column">
+            <span class="detail-label">Sales Order:</span> 
+            <span class="detail-amount" ng-bind="TOTAL_ORDER | currency:'₱'"></span>
+          </div>
+          <div class="detail-column">
+            <span class="detail-label">Stockout:</span> 
+            <span class="detail-amount" ng-bind="TOTAL_STOCKOUT | currency:'₱'"></span>
+          </div>
+          <div class="detail-column">
+            <span class="detail-label">Invoice:</span> 
+            <span class="detail-amount" ng-bind="TOTAL_INVOICE | currency:'₱'"></span>
+          </div>
+        </div>
+
+      </div>
+    </div> 
+
+    <!-- row 1, col 2 -->
+    <div layout="column" flex="30">
+      <div class="dashboard-cards collection">
+
+        <div layout="row" layoutwrap>
+          <div layout="column" flex="85">
+              <h5 class="card-title">Invoice Today</h5>
+              <p class="card-sub-title">total of quantity per classification</p>
+          </div>
+        </div> 
+
+        <div class="table-contents">
+          <div class="invoice-today">
+            <table class="mdl-data-table mdl-js-data-table">
+                <tbody>
+                    <tr ng-repeat="(key,A) in dataSource">
+                        <td class="left">
+                          <div class="countdot"><span class="dot">.</span></div>
+                        </td>
+                        <td class="middle">
+                            <span ng-bind="A.MACHINE_NAME"></span>
+                        </td>
+                        <td class="right">
+                            <span class="quantitycount" ng-bind="A.QUANTITYCOUNT"></span>
+                        </td>
+                    </tr>
+                    <tr ng-if="dataSource.length == 0" class="unclick noinvoice">
+                        <td colspan="12">
+                            <span ng-if="search.name.length == 0">
+                               <img class="noinvoice-img" src="sms_files/no-invoice.svg">
+                            </span>
+                            <span ng-if="search.name.length > 0">Search not found</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- row 2 -->
+  <div class="dashboard-entry dashboard-cards-row" layout="column" layout-gt-xs="row" layoutwrap>
+
+    <!--row 2, col 1 -->
+    <div layout="column" flex="70">
+      <div class="dashboard-cards">
+
+        <div layout="row" layoutwrap>
+          <div layout="column" flex="85">
+              <h5 class="card-title">Invoice Monthly</h5>
+              <p class="card-sub-title">total amount per month</p>
+          </div>
+        </div>
+
+        <div class="chart-inv-monthly">
+          <canvas id="invoice-monthly"></canvas>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- row 2, col 2 -->
+    <div layout="column" flex="30">
+      <div class="dashboard-cards collection">
+
+        <div layout="row" layoutwrap>
+          <div layout="column" flex="85">
+              <h5 class="card-title">Invoice Yearly</h5>
+              <p class="card-sub-title">total amount per year</p>
+          </div>
+        </div>
+
+        <div class="inv-yearly-content">
+           <canvas id="invoice-yearly"></canvas>
+        </div>
+
+        <div class="large-detail-content">
+          <div class="detail-column">
+            <span class="detail-label">Year 2022:</span> 
+            <span class="detail-amount" ng-bind="YEAR_2022 | currency:'₱'"></span>
+          </div>
+          <div class="detail-column">
+            <span class="detail-label">Year 2023:</span> 
+            <span class="detail-amount">₱0</span>
+          </div>
+          <div class="detail-column">
+            <span class="detail-label">Year 2024:</span> 
+            <span class="detail-amount">₱0</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- row 4 -->
+  <div class="dashboard-entry dashboard-cards-row" layout="column" layout-gt-xs="row" layoutwrap>
+
+    <!--row 2, col 1 -->
+    <div layout="column" flex="70">
+      <div class="dashboard-cards">
+
+        <div layout="row" layoutwrap>
+          <div layout="column" flex="85">
+              <h5 class="card-title">Collection Today</h5>
+              <p class="card-sub-title">total of collections for today</p>
+          </div>
+        </div>
+
+        <div class="set-collection">
+          <div class="collection-today-content">
+            <canvas id="collection-today"></canvas>
+          </div>
+          <div class="collect-today-col">
+            <div class="collect-col-parent">
+              <h4 class="collect-today-amount" ng-bind="COLLECT_TODAY | currency:'₱'"></h4>
+              <h6 class="colect-detail"><span ng-bind="TOTAL_COUNT"></span> count(s) of collection</h6>
+              <h6 class="colect-detail"><span ng-bind="SALES_CONTRIBUTE_COUNT"></span> sales contribute</h6>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- row 2, col 2 -->
+    <div layout="column" flex="30">
+      <div class="dashboard-cards collection">
+
+          <div layout="row" layoutwrap>
+            <div layout="column" flex="85">
+                <h5 class="card-title">Collection Monthly</h5>
+                <p class="card-sub-title">total of collections per month</p>
+            </div>
+          </div> 
+
+          <div class="chart-container">
+            <canvas id="line-chart"></canvas>
+          </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- row 3 -->
+  <div class="dashboard-entry row-three dashboard-cards-row" layout="column" layout-gt-xs="row">
+
+    <!-- col 1 -->
+    <div layout="column" flex="50"> 
+      <div class="dashboard-cards">
+          
+        <div layout="row" layoutwrap>
+          <div layout="column" flex="85">
+              <h5 class="card-title">Collection Yearly</h5>
+              <p class="card-sub-title">total of collections per year</p>
+          </div>
+        </div> 
+
+        <div class="collection-yearly">
+          <canvas id="collectyearly"></canvas>
+        </div>
+
+        <div class="large-detail-content">
+          <div class="detail-column">
+            <span class="detail-label">Year 2021:</span> 
+            <span class="detail-amount">₱0</span>
+          </div>
+          <div class="detail-column">
+            <span class="detail-label">Year 2022:</span> 
+            <span class="detail-amount" ng-bind="YEAR2022 | currency:'₱'"></span>
+          </div>
+          <div class="detail-column">
+            <span class="detail-label">Year 2024:</span> 
+            <span class="detail-amount">₱0</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- col 2 -->
+    <div layout="column" flex="25">
+
+      <div class="set-cards">
+        <div class="dashboard-cards full-width announcements">
+          <div layout="row" layoutwrap>
+              <div class="announce-header">
+                   <h5 class="announce-title">Announcements</h5>
+                   <md-button class="md-icon-button md-primary announce" ng-click="Submit_Announcement()" ng-hide="CATEGORYVALUE !=1">
+                    <md-icon ng-hide="A.isDeleting" class="material-icons">add</md-icon>
+                  </md-button>
+              </div>
+          </div>
+          <p class="card-sub-title" style="margin-top: -10px;">advisory and updates</p>
+          <md-input-container class="full-width">
+            <textarea ng-model="FORM.ANNOUNCEMENT" aria-label="ANNOUNCEMENT" ng-disabled="FORM.isSubmit || CATEGORYVALUE !=1" md-maxlength="2000" rows="7" md-select-on-focus></textarea>
+          </md-input-container>
+        </div>
+
+        <div class="dashboard-cards full-width">
+          <div layout="row" layoutwrap>
+            <div layout="column" flex="85">
+                <h5 class="card-title">Files</h5>
+                <p class="card-sub-title">download printable files</p>
+            </div>
+          </div>
+
+          <div>
+            <div class="set-links">
+              <a class="download-link" href="file_download/Brochures.pdf" download>Brochures</a>
+              <a class="download-link" href="file_download/Chemistry_Hematology.pdf" download>Chem and Hema</a>
+              <a class="download-link" href="file_download/Electrolytes.pdf" download>Electrolytes</a>
+              <a class="download-link" href="file_download/Healthcare_System.pdf" download>Healthcare System</a>
+              <a class="download-link" href="file_download/Immuno.pdf" download>Immuno</a>
+              <a class="download-link" href="file_download/Document.doc" download>Document</a>
+            </div>
+          </div>
+
+        </div> 
+
+      </div>  
+
+    </div> 
+
+  </div>
+
+</section> 

@@ -1,0 +1,52 @@
+<md-dialog aria-label="User Info">
+  <section class="dialog-section" layout="row" layout-align="center center"> 
+    <form name="fform" ng-cloak>
+      <md-toolbar>
+        <div class="md-toolbar-tools">
+          <h2>User Info</h2>
+          <span flex></span>
+          <md-button class="md-icon-button" ng-click="cancel()" aria-label="Pop Up Cancel">
+            <md-icon>close</md-icon>
+          </md-button>
+        </div>
+      </md-toolbar>
+ 
+      <md-dialog-content>
+        <div class="md-dialog-content">
+       
+            <md-card-content class="dialog-entry" layout="column">
+             
+                <md-input-container>
+                    <input type="text" ng-model="PASS.NAME" placeholder="Name">
+                    <div ng-messages="fform.NAME.$error" role="alert" md-auto-hide="false">
+                        <div ng-message="required">Required</div>
+                    </div>
+                </md-input-container> 
+
+                <md-input-container>
+                    <input type="text" ng-model="PASS.USERNAME" placeholder="User Name">
+                    <div ng-messages="fform.USERNAME.$error" role="alert" md-auto-hide="false">
+                        <div ng-message="required">Required</div>
+                    </div>
+                </md-input-container>
+
+                <md-input-container>
+                    <input type="text" ng-model="PASS.CATEGORYNAME" placeholder="User Level">
+                    <div ng-messages="fform.USERNAME.$error" role="alert" md-auto-hide="false">
+                        <div ng-message="required">Required</div>
+                    </div>
+                </md-input-container>
+
+                <md-input-container>
+                  <label>Remarks</label>
+                  <textarea ng-model="PASS.REMARKS" md-maxlength="1000" rows="2" md-select-on-focus></textarea>
+                </md-input-container>
+
+            </md-card-content>
+        
+        </div>
+      </md-dialog-content>
+
+    </form>
+  </section>
+</md-dialog>

@@ -1,0 +1,57 @@
+<md-dialog aria-label="Item Info">
+  <section class="dialog-section" layout="row" layout-align="center center"> 
+    <form name="fform" ng-cloak>
+      <md-toolbar>
+        <div class="md-toolbar-tools">  
+          <h2>{{PASS.ITEM_NAME}}</h2>
+          <span flex></span>
+          <md-button class="md-icon-button" ng-click="cancel()" aria-label="Pop Up Cancel">
+            <md-icon>close</md-icon>
+          </md-button>
+        </div>
+      </md-toolbar>
+ 
+      <md-dialog-content>
+        <div class="md-dialog-content">
+        
+            <md-card-content class="dialog-entry" layout="column">
+
+                <md-input-container>
+                    <img onerror="this.style.display='none'" ng-src="{{PASS.IMAGE}}" style="width: 370px; margin: auto; display: block;"> 
+                </md-input-container> 
+             
+                <div layout="column" layout-gt-xs="row">
+
+                  <div layout="column" flex="50"> 
+                      <md-input-container >
+                          <input type="text" ng-model="PASS.ITEM_NAME" placeholder="Item Name" >
+                          <div ng-messages="fform.ITEM_NAME.$error" role="alert" md-auto-hide="false">
+                              <div ng-message="required">Required</div>
+                          </div>
+                      </md-input-container>  
+                  </div>
+
+                  <div layout="column" flex="50">
+                      <md-input-container>
+                        <input type="text" ng-model="PASS.MACHINE_NAME" placeholder="Category">
+                        <div ng-messages="fform.UNIT.$error" role="alert" md-auto-hide="false">
+                            <div ng-message="required">Required</div>
+                        </div>
+                      </md-input-container>
+                  </div>
+
+                </div>
+
+                <md-input-container>
+                  <label>Description</label>
+                  <textarea ng-model="PASS.DESCRIPTION" md-maxlength="1000" rows="3" md-select-on-focus></textarea>
+                </md-input-container>
+
+            </md-card-content>
+     
+        </div>
+      </md-dialog-content>
+
+    </form>
+  </section>
+</md-dialog>

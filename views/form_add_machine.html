@@ -1,0 +1,52 @@
+<section ng-controller="FormMachineController" ng-init="Init();" layout="row" layout-align="center center" class="main-section">
+    
+    <md-card class="entry-content">
+        <md-card-title> 
+            <md-card-title-text>
+                <p class="md-title remove-margin">
+                    <span>Classification Details</span> 
+                    <span class="material-icons-outlined breadcrumbs-arrow" ng-if='Edit_Me() > 0'>keyboard_arrow_right</span>
+                    <span ng-if='Edit_Me() > 0' style="font-style: italic; margin-left: 25px;">{{FORM.ID}}</span>
+                </p>
+            </md-card-title-text>
+        </md-card-title>
+        <form name="fform" ng-submit="Submit_Form_Machine()">
+            <md-card-content layout="column">
+
+                <md-input-container>
+                    <input type="text" ng-model="FORM.MACHINE_NAME" placeholder="Classification" ng-disabled="FORM.isSubmit" required>
+                    <div ng-messages="fform.MACHINE_NAME.$error" role="alert" md-auto-hide="false">
+                        <div ng-message="required">Required</div>
+                    </div>
+                </md-input-container> 
+ 
+                <md-input-container class="remove-margin-bottom">
+                  <label>Description</label> 
+                  <textarea ng-model="FORM.DESCRIPTION" ng-disabled="FORM.isSubmit" md-maxlength="1000" rows="3" md-select-on-focus required></textarea>
+                </md-input-container>
+
+            </md-card-content>
+
+            <!-- footer -->
+            <div class="form-footer" layout="column" layout-gt-xs="row" >
+
+                <md-input-container class="md-padding" style="margin: 0; width: 100%;">
+                    <md-switch ng-model="FORM.CANCELLED" ng-if="Edit_Me() > 0 && Session_Me().isAdmin" style="margin: 0;">Delete</md-switch>
+                </md-input-container>
+
+                <md-dialog-actions layout="column" layout-gt-xs="row" layout-align-gt-xs="end center">
+
+                    <md-button ng-disabled="FORM.isSubmit || fform.$invalid" type="submit" class="md-primary md-raised" layout="row" layout-align="center center">
+                        <span ng-hide="FORM.isSubmit">Save</span>
+                        <md-progress-circular ng-show="FORM.isSubmit" md-mode="indeterminate" md-diameter="20" class="mx-auto"></md-progress-circular>
+                    </md-button>
+
+                    <md-button href="#!/machine" type="button" ng-disabled="FORM.isSubmit">Cancel</md-button>
+                </md-dialog-actions>
+                
+            </div>
+
+        </form>
+    </md-card>
+
+</section> 

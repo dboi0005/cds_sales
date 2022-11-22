@@ -1,0 +1,111 @@
+<md-dialog ng-controller="DialogSalesOrderInventoryController" ng-init="Init();" aria-label="Sales Order Quantity">
+  <section layout="row" layout-align="center center"> 
+    <form name="fform" ng-cloak>
+      <md-toolbar>
+        <div class="md-toolbar-tools">
+          <h2>Sales Order</h2>
+          <span flex></span>
+          <md-button class="md-icon-button" ng-click="cancel()" aria-label="Pop Up Cancel">
+            <md-icon>close</md-icon>
+          </md-button>
+        </div>
+      </md-toolbar>
+ 
+      <md-dialog-content>
+        <div class="md-dialog-content">
+
+            <md-card-content layout="column" style="min-width: 900px; max-width: 350px; pointer-events: none;">
+              
+              <span style="opacity:0!important; position:absolute;">{{PASS.ITEMID}}</span>
+
+              <div layout="row" layout-wrap>
+
+                  <div layout="column" flex="100">
+                      <md-input-container style="margin-top: 0px;">
+                          <span class="material-icons-outlined" style="position: absolute; left: -24px; top: -1px; font-size: 31px;">arrow_right</span>
+                          <span style="font-size: 18px; font-weight: 500;">
+                              
+                              {{PASS.ITEM_NAME}}
+                          </span>
+                      </md-input-container>
+                  </div>
+
+              </div>
+
+              <table class="mdl-data-table mdl-js-data-table mdl-shadow--2dp customer-order-items">
+                  <thead>
+                      <tr class="fed">
+                          <th>INVOICE NO</th>
+                          <th>DATE</th>
+                          <th>CUSTOMERS</th>
+                          <th>SO NO</th>
+                          <th>SALES REP</th>
+                          <th>SALES ORDER QTY</th>
+                      </tr>
+                  </thead>
+                  <tbody >                            
+                      <tr ng-repeat="(key,I) in dataSource">
+
+                          <td class="id data-disable">
+                              <span ng-bind="I.ID"></span>
+                          </td>
+
+                          <td class="invoice-date data-disable">
+
+                              <span ng-bind="I.INVOICEDATE"></span>
+                          </td>
+
+                          <td class="customer-name data-disable">
+
+                              <span ng-bind="I.CUSTOMERNAME"></span>
+                          </td>
+
+                          <td class="pono data-disable">
+
+                              <span ng-bind="I.PONO"></span>
+                          </td>
+
+                          <td class="sales-rep data-disable">
+
+                              <span ng-bind="I.ORDEREDBY" style="opacity:0!important"></span>
+                              <span ng-bind="I.NAME"></span>
+                          </td>                             
+
+                          <td class="po-quantity data-disable">
+
+                              <span ng-bind="I.QUANTITY"></span>
+                          </td>
+                      </tr>
+
+                      <tr ng-if="FORM.DETAILS.length == 0">
+                          <td colspan="12" style="text-align: center !important;">
+                              <span ng-if="search.name.length == 0">No Items</span>
+                              <span ng-if="search.name.length > 0">Search not found</span>
+                          </td>
+                      </tr>
+                  
+                  </tbody>
+              </table>
+
+              <!-- total quantity -->
+              <table  class="mdl-data-table mdl-js-data-table mdl-shadow--2dp total-footer">
+                  <tbody>
+                      <tr>
+                          <td class="total-price">
+                              <span style="font-weight: 500; font-size: 16px; display: grid; grid-template-columns: auto 40px;">
+                                  <span>Total</span>
+                                  <span>{{FORM.TOTALQUANTITY}}</span>
+                              </span>
+                          </td>
+                      </tr>
+                  </tbody>
+              </table>
+
+            </md-card-content>
+
+        </div>
+      </md-dialog-content>
+
+    </form>
+  </section>
+</md-dialog>
