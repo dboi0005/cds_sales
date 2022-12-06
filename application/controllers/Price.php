@@ -25,7 +25,16 @@ class Price extends CI_Controller {
 	}
 
 	private function Client($i1, $i2, $i3, $i4, $i5){ 
-		if( $i1 == 'price-list' ){
+
+
+		if( $i1 == 'list' ){
+			$this->load->model('m_price');
+            echo json_encode($this->m_price->List()); 
+		}
+
+		// ============ BELOW IS DEPRECATED
+		
+		else if( $i1 == 'price-list' ){
 			$this->load->model('m_price');
             echo json_encode($this->m_price->Price_List()); 
 		}

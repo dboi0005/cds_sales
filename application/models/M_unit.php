@@ -13,6 +13,34 @@ class M_unit extends CI_Model{
         }
     }
 
+    public function Search(){
+
+    }
+
+    public function List(){
+
+        $sql = $this->db->query("SELECT ID, UNIT, CODE 
+            FROM unit 
+            WHERE CANCELLED=0  
+            ORDER BY UNIT ASC")->result();
+
+        return $sql; 
+    }
+
+
+    public function Submit_Form(){
+
+    }
+
+
+    public function Submit_Cancel(){
+
+    }
+
+
+    // ========== below is DEPRECATED
+
+
     public function Submit_Unit(){ 
 
         $data = array('ERROR' => '', 'SUCCESS'=> array()); 

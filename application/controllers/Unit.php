@@ -25,7 +25,15 @@ class Unit extends CI_Controller {
 	}
  
 	private function Client($i1, $i2, $i3, $i4, $i5){
-		if( $i1 == 'unit-list' ){
+
+
+		if( $i1 == 'list' ){ 
+			$this->load->model('m_unit');
+            echo json_encode($this->m_unit->List());
+		}
+		
+		// ==== BELOW IS DEPCREATED
+		else if( $i1 == 'unit-list' ){
 			$this->load->model('m_unit');
             echo json_encode($this->m_unit->Unit_List());
 		}

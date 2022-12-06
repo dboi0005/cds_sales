@@ -13,6 +13,35 @@ class M_users extends CI_Model{
         }
     }
 
+    public function Search(){
+
+    }
+
+    public function List(){
+
+        $sql = $this->db->query("SELECT U.ID, U.NAME,
+                C.CATEGORYNAME
+            FROM users U
+            LEFT JOIN usercategories C ON C.ID = U.USERCATEGORIESID
+            WHERE U.CANCELLED=0
+            ORDER BY U.NAME")->result();
+
+        return $sql;
+    }
+
+
+    public function Submit_Form(){
+
+    }
+
+
+    public function Submit_Cancel(){
+
+    }
+
+
+    // ========== below is DEPRECATED
+
     private function isBoolean($value){
         return $value == true ? 1 : 0;
     }

@@ -24,23 +24,41 @@
         <link rel="stylesheet" type="text/css" href="<?php echo base_url('assets/mdl/material.min.css'); ?>">
         <link rel="stylesheet" type="text/css" href="<?php echo base_url('assets/angularjsmaterial/angular-material.min.css'); ?>">
         <link rel="stylesheet" type="text/css" href="<?php echo base_url('assets/angularjsmaterial/material_icons/mi_style.css'); ?>">
+        <link rel="stylesheet" type="text/css" href="<?php echo base_url('assets/dropzone/min/dropzone.min.css'); ?>">
         <link rel="stylesheet" type="text/css" href="<?php echo base_url('assets/style.css'); ?>">
         <link rel="stylesheet" type="text/css" href="<?php echo base_url('assets/dashboard.css'); ?>">
         <link rel="stylesheet" type="text/css" href="<?php echo base_url('assets/reports.css'); ?>">
 
-        <script src="<?php echo base_url('assets/mdl/material.min.js'); ?>"></script> 
         <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-        <script src="https://html2canvas.hertzen.com/dist/html2canvas.js"></script>
 
+        <script src="<?php echo base_url('assets/dropzone/filereader.js'); ?>"></script>
+        <script src="<?php echo base_url('assets/dropzone/min/dropzone.min.js'); ?>"></script>
+
+        <script src="<?php echo base_url('assets/mdl/material.min.js'); ?>"></script> 
+        
+        <script src="https://html2canvas.hertzen.com/dist/html2canvas.js"></script>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/signature_pad/1.3.4/signature_pad.js" integrity="sha512-j36pYCzm3upwGd6JGq6xpdthtxcUtSf5yQJSsgnqjAsXtFT84WH8NQy9vqkv4qTV9hK782TwuHUTSwo2hRF+/A==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-  
+          <!-- Firebase -->
+        <script src="https://www.gstatic.com/firebasejs/7.14.6/firebase-app.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/7.14.6/firebase-messaging.js"></script>
+        <script src="<?php echo base_url('views/js/firebase.js').$v; ?>"></script>
+        <!-- firebase-messaging-sw.js file located at https://sales.cerebrodiagnostics.com/firebase-messaging-sw.js and not call to another file -->
+        <!-- Chartjs -->
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@3.0.0-beta/dist/chart.min.js"></script>
+
+
         <!-- MAIN URL -->
         <script>
             var GLOBAL_BASEURL         = '<?php echo base_url(); ?>';
             var GLOBAL_USER_ID         = '<?php echo $this->session->ID;?>';
-            var GLOBAL_USER_CATEGORIES = '<?php echo $this->session->USER_CATEGORIES;?>';
-            var GLOBAL_USER_NAME       = '<?php echo $this->session->USER_NAME;?>'; 
             var GLOBAL_NAME            = '<?php echo $this->session->NAME;?>';
+            var GLOBAL_USER_NAME       = '<?php echo $this->session->USER_NAME;?>'; 
+            var GLOBAL_USER_CATEGORIES = '<?php echo $this->session->USER_CATEGORIES;?>';
+            var GLOBAL_Is_Sales        = '<?php echo $this->session->isSales;?>'; 
+            var GLOBAL_Is_Accounting   = '<?php echo $this->session->isAccounting;?>'; 
+            var GLOBAL_Is_Admin        = '<?php echo $this->session->isAdmin;?>'; 
+            var GLOBAL_Is_Engineer     = '<?php echo $this->session->isEngineer;?>'; 
+
             var GLOBAL_FIREBASE_TOKEN  = ''; 
         </script> 
 
@@ -52,37 +70,35 @@
         <script src="<?php echo base_url('assets/angularjs/angular-sanitize.min.js'); ?>"></script>
         <script src="<?php echo base_url('assets/angularjs/angular-route.min.js'); ?>"></script>
 
-        <!-- Firebase -->
-        <script src="https://www.gstatic.com/firebasejs/7.14.6/firebase-app.js"></script>
-        <script src="https://www.gstatic.com/firebasejs/7.14.6/firebase-messaging.js"></script>
-        <script src="<?php echo base_url('views/js/firebase.js').$v; ?>"></script>
-        <!-- firebase-messaging-sw.js file located at https://sales.cerebrodiagnostics.com/firebase-messaging-sw.js and not call to another file -->
-
-        <!-- Chartjs -->
-        <script src="https://cdn.jsdelivr.net/npm/chart.js@3.0.0-beta/dist/chart.min.js"></script>
         
         <!-- Angularjs Material CSS Framework -->
         <script src="<?php echo base_url('assets/angularjsmaterial/angular-material.min.js'); ?>"></script>
+        <!-- dropzone -->
+        <script src="<?php echo base_url('assets/dropzone/angularjs/ng-dropzone.min.js'); ?>"></script>
 
         <!-- Your angularjs script and routes -->
         <script src="<?php echo base_url('views/js/app.main.js').$v; ?>"></script>
-        <script src="<?php echo base_url('views/js/masterlist.services.js').$v; ?>"></script>
-
         <script src="<?php echo base_url('views/js/global.js').$v; ?>"></script>
-        <script src="<?php echo base_url('views/js/login.page.controller.js').$v; ?>"></script>
+        <script src="<?php echo base_url('views/js/file.services.js').$v; ?>"></script>
 
+        <script src="<?php echo base_url('views/js/masterlist.services.js').$v; ?>"></script>
+        
+        <script src="<?php echo base_url('views/js/login.page.controller.js').$v; ?>"></script>
         <script src="<?php echo base_url('views/js/dashboard.page.controller.js').$v; ?>"></script>
 
         <script src="<?php echo base_url('views/js/machines.page.controller.js').$v; ?>"></script>
         <script src="<?php echo base_url('views/js/machines.form.controller.js').$v; ?>"></script>
 
+        <script src="<?php echo base_url('views/js/items.services.js').$v; ?>"></script>
         <script src="<?php echo base_url('views/js/items.page.controller.js').$v; ?>"></script>
         <script src="<?php echo base_url('views/js/items.form.controller.js').$v; ?>"></script>
 
+        <script src="<?php echo base_url('views/js/customers.services.js').$v; ?>"></script>
         <script src="<?php echo base_url('views/js/customers.page.controller.js').$v; ?>"></script>
         <script src="<?php echo base_url('views/js/customers.form.controller.js').$v; ?>"></script>
         <script src="<?php echo base_url('views/js/assessment.dialog.controller.js').$v; ?>"></script>
 
+        <script src="<?php echo base_url('views/js/prices.services.js').$v; ?>"></script>
         <script src="<?php echo base_url('views/js/prices.page.controller.js').$v; ?>"></script>
         <script src="<?php echo base_url('views/js/prices.form.controller.js').$v; ?>"></script>
 
@@ -94,8 +110,10 @@
         <script src="<?php echo base_url('views/js/stock.out.page.controller.js').$v; ?>"></script>
         <script src="<?php echo base_url('views/js/stock.out.form.controller.js').$v; ?>"></script> 
 
+        <script src="<?php echo base_url('views/js/invoicing.services.js').$v; ?>"></script>
         <script src="<?php echo base_url('views/js/invoicing.page.controller.js').$v; ?>"></script>
         <script src="<?php echo base_url('views/js/invoicing.form.controller.js').$v; ?>"></script>
+
         <script src="<?php echo base_url('views/js/direct.invoicing.form.controller.js').$v; ?>"></script> 
 
         <script src="<?php echo base_url('views/js/billing.page.controller.js').$v; ?>"></script>
@@ -125,9 +143,11 @@
         <script src="<?php echo base_url('views/js/usercategories.page.controller.js').$v; ?>"></script>
         <script src="<?php echo base_url('views/js/usercategories.form.controller.js').$v; ?>"></script>
 
+        <script src="<?php echo base_url('views/js/users.services.js').$v; ?>"></script>
         <script src="<?php echo base_url('views/js/users.page.controller.js').$v; ?>"></script>
         <script src="<?php echo base_url('views/js/users.form.controller.js').$v; ?>"></script>
 
+        <script src="<?php echo base_url('views/js/unit.services.js').$v; ?>"></script>
         <script src="<?php echo base_url('views/js/unit.page.controller.js').$v; ?>"></script>
         <script src="<?php echo base_url('views/js/unit.form.controller.js').$v; ?>"></script>
 
@@ -184,52 +204,40 @@
                     <h3 class="logo-text">SMS</h3>             
                 </div>
  
-                <nav class="mdl-navigation">
-    
+                <nav class="mdl-navigation">    
                     <a href="#!/" class="mdl-navigation__link menu-press" ng-class="{'active' : FORM.H_DASHBOARD}" ng-model="FORM.H_DASHBOARD" ng-click="Dashboard()">
                         <span class="material-icons-outlined set-icon">dashboard</span>Dashboard 
-                    </a>
-               
+                    </a>               
                     <a href="#!/price" class="mdl-navigation__link menu-press" ng-class="{'active' : FORM.H_PRICE}" ng-model="FORM.H_PRICE" ng-click="Price()">
                         <span class="material-icons-outlined set-icon">credit_score</span>Prices
                     </a>
-
                     <a href="#!/orders" class="mdl-navigation__link menu-press" ng-class="{'active' : FORM.H_ORDERS}" ng-model="FORM.H_ORDERS" ng-click="Orders()">
                         <span class="material-icons-outlined set-icon">assignment</span>Sales Order
                     </a>
-
                     <a href="#!/stockout" ng-if="CATEGORYVALUE ==1" class="mdl-navigation__link menu-press" ng-class="{'active' : FORM.H_STOCKOUT}" ng-model="FORM.H_STOCKOUT" ng-click="Stockout()">
                         <span class="material-icons-outlined set-icon">inventory_2</span>Stock Out
                     </a>
-
                     <a href="#!/invoicing" class="mdl-navigation__link menu-press" ng-class="{'active' : FORM.H_INVOICING}" ng-model="FORM.H_INVOICING" ng-click="Invoicing()">
                         <span class="material-icons-outlined set-icon">production_quantity_limits</span>Invoicing
                     </a>
-
                     <a href="#!/billing" ng-if="CATEGORYVALUE ==1" class="mdl-navigation__link menu-press" ng-class="{'active' : FORM.H_BILLING}" ng-model="FORM.H_BILLING" ng-click="Billing()">
                         <span class="material-icons-outlined set-icon">receipt_long</span>Billing 
                     </a>
-
                     <a href="#!/receipt" class="mdl-navigation__link menu-press" ng-class="{'active' : FORM.H_RECEIPT}" ng-model="FORM.H_RECEIPT" ng-click="Receipt()">
                         <span class="material-icons-outlined set-icon">receipt</span>Official Receipt
                     </a>
-
                     <a href="#!/payment" ng-if="CATEGORYVALUE ==1" class="mdl-navigation__link menu-press" ng-class="{'active' : FORM.H_PAYMENT}" ng-model="FORM.H_PAYMENT" ng-click="Payment()">
                         <span class="material-icons-outlined set-icon">payment</span>Payment
                     </a>
-
                     <a href="#!/deposit" ng-if="CATEGORYVALUE ==1" class="mdl-navigation__link menu-press" ng-class="{'active' : FORM.H_DEPOSIT}" ng-model="FORM.H_DEPOSIT" ng-click="Deposit()">
                         <span class="material-icons-outlined set-icon">account_balance</span>Deposit
                     </a>
-
                     <a href="#!/maintenance" ng-if="CATEGORYVALUE ==1" class="mdl-navigation__link menu-press" ng-class="{'active' : FORM.H_MAINTENANCE}" ng-model="FORM.H_MAINTENANCE" ng-click="Maintenance()">
                         <span class="material-icons-outlined set-icon">handyman</span>Maintenance
                     </a>
-
                     <a href="#!/activity" class="mdl-navigation__link menu-press" ng-class="{'active' : FORM.H_ACTIVITY}" ng-model="FORM.H_ACTIVITY" ng-click="Activity()">
                         <span class="material-icons-outlined set-icon">fact_check</span>DAR
                     </a>
-
                     <div class='reports menu-press with-dropdown' ng-if="CATEGORYVALUE ==1">
                         <ul>    
                             <li class='sub-menu-dropdown'>
@@ -331,8 +339,7 @@
                         </ul>
                     </div>
 
-                    <a href="<?php echo base_url('logout')?>" class="mdl-navigation__link menu-press"><span class="material-icons-outlined" style="margin-right: 10px;">logout</span>Logout
-                    </a>     
+                    <a href="<?php echo base_url('logout')?>" class="mdl-navigation__link menu-press"><span class="material-icons-outlined" style="margin-right: 10px;">logout</span>Logout</a>     
 
                 </nav>
             </div>

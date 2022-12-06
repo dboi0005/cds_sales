@@ -24,8 +24,15 @@ class Users extends CI_Controller {
 
 	}
 
+
 	private function Client($i1, $i2, $i3, $i4, $i5){
-		if( $i1 == 'users-list' ){
+
+
+		if( $i1 == 'list' ){
+			$this->load->model('m_users');
+            echo json_encode($this->m_users->List());
+		}
+		else if( $i1 == 'users-list' ){
 			$this->load->model('m_users');
             echo json_encode($this->m_users->Users_List());
 		}

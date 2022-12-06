@@ -13,6 +13,316 @@ class M_invoicing extends CI_Model{
         }
     }
 
+    public function Search(){
+
+        $arrayData = array(
+            date('Y-m-d',strtotime($_POST['dateFrom'])),  
+            date('Y-m-d',strtotime($_POST['dateTo'])),
+            '%'.$_POST['name'].'%',  
+            '%'.$_POST['name'].'%',  
+            '%'.$_POST['name'].'%'
+        );
+
+        if( $this->session->isSales ){
+            $arrayData[] = $this->session->ID;
+            $salesRep = " AND I.INVOICESALESREP=? ";
+        }
+        else{ $salesRep = ""; }
+        
+        if( $_POST['paidStatus'] == 'ALL' ){ $paidStatus = ""; }
+        else { 
+            $arrayData[] = $_POST['paidStatus'] == 'PAID' ? 1 : 0;
+            $paidStatus = " AND I.ISPAID=? "; 
+        }
+
+
+        $sql = $this->db->query("SELECT I.ID, I.CSINO, I.DELIVERYDATE, I.TOTALVATAMOUNT, I.TOTALNETOFVAT, I.TOTALAMOUNT, I.ISPAID, I.POSTED, I.POSTEDDATETIME, I.UPLOAD,
+                C.CUSTOMERNAME,
+                U.NAME AS SALESREPNAME
+            FROM invoicing I
+            INNER JOIN customers C ON C.ID = I.CUSTOMERID
+            INNER JOIN users U ON U.ID = I.INVOICESALESREP 
+            WHERE  I.DELIVERYDATE BETWEEN ? AND ? 
+            AND (I.CSINO LIKE ? OR C.CUSTOMERNAME LIKE ? OR U.NAME LIKE ?) 
+            AND I.CANCELLED=0
+            $salesRep
+            $paidStatus
+            ORDER BY I.ID DESC", $arrayData)->result();
+
+        foreach ($sql as $key => $value) {
+
+            if( $value->POSTED==1 && $value->ISPAID == 0 ){
+                $diff = date_diff( date_create(date('Y-m-d',strtotime($value->DELIVERYDATE))), date_create(date('Y-m-d', time())) );
+                $value->AGE = $diff->format("%a");
+            }
+            else{
+                $value->AGE = NULL;
+            }
+        }
+
+        return $sql;
+    }
+
+    public function List(){
+
+    }
+
+
+    public function List_Customer_SO(){
+
+        $sql = $this->db->query("SELECT O.PONO, O.PODATE, O.POSTEDDATETIME,
+                D.ID, D.HEADERID, D.ITEMID, D.UNITID, D.QUANTITY, D.PRICE, D.VAT,
+                I.ITEM_NAME,
+                U.UNIT, U.CODE,
+                (select SUM(ID.QUANTITY) FROM invoicingdetails ID WHERE ID.SOID=O.ID AND ID.ITEMID=D.ITEMID AND ID.UNITID=D.UNITID AND ID.CANCELLED=0 LIMIT 1) AS INVOICE_QTY
+
+            FROM orders O 
+            INNER JOIN orderdetails D ON D.HEADERID = O.ID
+            INNER JOIN items I ON I.ID = D.ITEMID
+            INNER JOIN unit U ON U.ID = D.UNITID 
+            WHERE O.CUSTOMERID=? AND O.POSTED=1 AND D.CANCELLED=0
+            ORDER BY  O.ID DESC 
+            LIMIT ? OFFSET ?", array(
+                $_POST['CUSTOMERID'],
+                $_POST['LIMIT'],
+                $_POST['ROW']
+            ))->result();
+
+        return $sql;
+    }
+
+
+    public function Form($ID){
+
+        $sql = $this->db->query("SELECT * FROM invoicing WHERE ID=? AND CANCELLED=0", array($ID))->row();
+
+        if( $sql ){
+
+            $sql->DETAILS = $this->db->query("SELECT D.ID, D.INVOICEID, D.SOID, D.STOCKOUTID, D.PONO, D.ITEMID, D.UNITID, D.QUANTITY, D.STOCKOUTQUANTITY, D.PRICE, D.VAT, D.NETOFVAT, D.VATAMOUNT, D.AMOUNT ,
+                    I.ITEM_NAME,
+                    U.UNIT, U.CODE,
+                    (select SUM(ID.QUANTITY) FROM invoicingdetails ID WHERE ID.ID!= D.ID AND ID.SOID=D.SOID AND ID.ITEMID=D.ITEMID AND ID.UNITID=D.UNITID AND ID.CANCELLED=0 LIMIT 1) AS INVOICEQUANTITY
+
+                FROM invoicingdetails D 
+                LEFT JOIN items I ON I.ID = D.ITEMID
+                LEFT JOIN unit U ON U.ID = D.UNITID
+                WHERE D.INVOICEID=? AND D.CANCELLED=0",array($sql->ID))->result();
+
+            $sql->REMOVE_DETAILS = array();
+        }
+        
+        return $sql;
+    }
+
+
+    public function Submit_Form(){
+
+        $data = array('ERROR' => '', 'SUCCESS'=> array());    
+ 
+        $this->load->library('form_validation'); 
+        $this->form_validation->set_rules('ID','ID','trim');
+        $this->form_validation->set_rules('CUSTOMERID','Customer ID','trim|required');
+        $this->form_validation->set_rules('INVOICESALESREP','Invoice Sales Rep','trim|required');
+        $this->form_validation->set_rules('SOURCETYPE','Source Type','trim|required');
+        $this->form_validation->set_rules('CSINO','CSI No','trim|required');
+        $this->form_validation->set_rules('DELIVERYDATE','Delivery Date','trim|required');
+        $this->form_validation->set_rules('TERMS','Terms','trim|required');
+        $this->form_validation->set_rules('TOTALVATAMOUNT','Total VAT Amount','trim');
+        $this->form_validation->set_rules('TOTALNETOFVAT','Total Net of Vat','trim');
+        $this->form_validation->set_rules('TOTALAMOUNT','Total Amount','trim');
+        $this->form_validation->set_rules('REMARKS','Remarks','trim');
+        $this->form_validation->set_rules('POSTED','Posted','trim');
+        $this->form_validation->set_rules('POSTEDBY','Posted By','trim');
+        $this->form_validation->set_rules('POSTEDDATETIME','Posted','trim');
+        $this->form_validation->set_rules('DETAILS[]','DETAILS','trim');
+        $this->form_validation->set_rules('REMOVE_DETAILS[]','REMOVED DETAILS','trim');
+
+
+        if ( $this->form_validation->run() ) {   
+
+            $FORM = array(
+                'CUSTOMERID'        => $this->input->post('CUSTOMERID'),
+                'INVOICESALESREP'   => $this->input->post('INVOICESALESREP'),
+                'SOURCETYPE'        => $this->input->post('SOURCETYPE'),
+                'CSINO'             => $this->input->post('CSINO'),
+                'DELIVERYDATE'      =>  date('Y-m-d H:i:s',strtotime($this->input->post('DELIVERYDATE'))),
+                'TERMS'             => $this->input->post('TERMS'),
+                'TOTALVATAMOUNT'    => $this->input->post('TOTALVATAMOUNT'),
+                'TOTALNETOFVAT'     => $this->input->post('TOTALNETOFVAT'),
+                'TOTALAMOUNT'       => $this->input->post('TOTALAMOUNT'),
+                'REMARKS'           => $this->input->post('REMARKS'),
+                'POSTED'            => (Boolean)$this->input->post('POSTED'),
+                'POSTEDBY'          => (Boolean)$this->input->post('POSTEDBY'),
+                'POSTEDDATETIME'    => (Boolean)$this->input->post('POSTED') ? date('Y-m-d H:i:s',strtotime($this->input->post('POSTEDDATETIME'))) : NULL,
+            );
+
+
+            $sql = $this->db->query("SELECT ID, CSINO FROM invoicing WHERE ID!=? AND CSINO=? AND CANCELLED=0",array($this->input->post('ID'),$this->input->post('CSINO')))->row();
+
+            if( $sql ){
+                $data['ERROR'] = 'Sales Invoice No.'.$sql->CSINO.' is already used by Invoice No. '.$sql->ID;
+            }
+            else{
+
+                if( $this->input->post('ID') > 0 ){
+                    $FORM['ID'] = $this->input->post('ID');
+                    $this->db->update('invoicing', $FORM, array('ID' => $FORM['ID']));
+                }
+                else{
+                    
+                    $FORM['ISPAID'] = 0;
+                    $FORM['CANCELLED'] = 0;
+                    $FORM['CREATEDBY'] = $this->session->ID;
+                    $FORM['CREATEDDATETIME'] = date('Y-m-d H:i:s',time());
+    
+                    $this->db->insert('invoicing', $FORM);
+    
+                    $FORM['ID'] = $this->db->insert_id();
+                }
+    
+                foreach ($this->input->post('REMOVE_DETAILS[]') as $key => $value) {
+                    $this->db->update('invoicingdetails', array(
+                        'CANCELLED' => 1,
+                        'CANCELLEDBY' => $this->session->ID,
+                        'CANCELLEDDATETIME' => date('Y-m-d H:i:s',time())
+                    ),array('ID' => $value['ID'], 'CANCELLED' => 0));
+                }
+    
+                foreach ($this->input->post('DETAILS[]') as $key => $value) {
+    
+                    $DETAIL = array(
+                        'INVOICEID'     => $FORM['ID'],
+    
+                        'SOID'          => $value['SOID'],
+                        'STOCKOUTID'    => $value['STOCKOUTID'],
+                        'PONO'          => $value['PONO'],
+                        'ITEMID'        => $value['ITEMID'],
+                        'UNITID'        => $value['UNITID'],
+                        'STOCKOUTQUANTITY'  => $value['STOCKOUTQUANTITY'],
+                        'INVOICEQUANTITY'   => $value['INVOICEQUANTITY'],
+                        'QUANTITY'      => $value['QUANTITY'],
+                        'PRICE'         => $value['PRICE'],
+                        'VAT'           => (Boolean)$value['VAT'],
+                        'NETOFVAT'      => $value['NETOFVAT'],
+                        'VATAMOUNT'     => $value['VATAMOUNT'],
+                        'AMOUNT'        => $value['AMOUNT'],
+                        'CANCELLED'     => (Boolean)$value['CANCELLED'] ? 1 : 0,
+                    );
+                    
+                    if( $value['ID'] > 0){
+                        $this->db->update('invoicingdetails', $DETAIL, array('ID' => $value['ID']));
+                    }
+                    else{
+                        $this->db->insert('invoicingdetails', $DETAIL);
+                    }
+                }
+    
+                $data['SUCCESS']['ID'] = $FORM['ID'];
+            }
+            
+
+        }
+
+        $data['ERROR'] .= validation_errors();
+        return $data;
+    }
+
+
+
+    public function Upload_File($INVOICEID){
+
+        $response = '';
+
+        $webPath = 'uploads/'.$INVOICEID;
+        
+        if ( !is_dir($webPath) ) {
+
+            $mkdirErrorArray = array();
+
+            if(! @mkdir($webPath, 0777, $recursive = true)){
+                $mkdirErrorArray = error_get_last();
+                var_dump($mkdirErrorArray);
+            }
+        }
+
+        $webPath = $webPath.'/';
+
+        $config['upload_path'] = $webPath;
+        $config['allowed_types'] = '*';
+        $config['overwrite'] = FALSE;
+        $config['remove_spaces'] = TRUE;
+        $config['max_size'] = 6000;
+
+        $fileName = str_replace(array('Ñ','ñ',),'N', $_FILES["file"]['name']);
+
+        $config['file_name'] = $fileName;
+
+
+        $this->load->library('upload', $config);
+        $this->upload->initialize($config);
+
+        if ( ! $this->upload->do_upload('file')) {
+            $response = $this->upload->display_errors(' ',' ');
+        }
+        else {
+
+            $data = $this->upload->data();
+
+            $webPath = $webPath.$data['file_name'];
+
+            $this->db->update('invoicing', array('UPLOAD' => $webPath), array('ID'=> $INVOICEID));
+            
+            clearstatcache();
+
+            $response = $webPath;          
+        }
+
+        return $response;
+    }
+
+    public function Submit_Delete(){
+
+        $data = array('ERROR' => '', 'SUCCESS'=> array());    
+ 
+        $this->load->library('form_validation'); 
+        $this->form_validation->set_rules('ID','ID','trim');
+
+        if ( $this->form_validation->run() ) {   
+
+            $sql = $this->db->query("SELECT ID, POSTED FROM invoicing WHERE ID=? AND CANCELLED=0", array($this->input->post('ID')))->row();
+
+            if( $sql ){
+                if( $sql->POSTED  == 1){
+                    $data['ERROR'] = 'Sorry, transaction is already posted.';
+                }
+                else{
+
+                    $this->db->update('invoicingdetails',array(
+                        'CANCELLED' => 1,
+                        'CANCELLEDBY' => $this->session->ID,
+                        'CANCELLEDDATETIME' => date('Y-m-d H:i:s',time())
+                    ), array('INVOICEID'=> $this->input->post('ID'), 'CANCELLED' => 0));
+
+                    $this->db->update('invoicing',array(
+                        'CANCELLED' => 1,
+                        'CANCELLEDBY' => $this->session->ID,
+                        'CANCELLEDDATETIME' => date('Y-m-d H:i:s',time())
+                    ), array('ID'=> $this->input->post('ID')));
+                }
+            }
+            else{
+                $data['ERROR'] = 'Invalid Data.';
+            }
+        }
+
+        $data['ERROR'] .= validation_errors();
+        return $data;
+    }
+
+
+    // ============== BELOW IS DEPRECATED
+
+
     // invoice saving
     public function Submit_Invoicing(){  
             
@@ -197,10 +507,12 @@ class M_invoicing extends CI_Model{
             } 
             
             $arr_orderid = array();
+
             foreach($this->input->post('CURRENTDETAILS[]') as $key => $currentdetails){
 
                 $arr_orderid[] = $currentdetails['ORDERID'];
             }
+
             foreach($arr_orderid as $per_orderid){
                 if (!in_array($per_orderid, $this->input->post('ORDERID') )){
 
@@ -458,7 +770,7 @@ class M_invoicing extends CI_Model{
 
                                 $result = curl_exec($ch);
                                 if ($result === FALSE) {
-                                die('Problem occurred: ' . curl_error($ch));
+                                    die('Problem occurred: ' . curl_error($ch));
                                 }
 
                                 curl_close($ch);
@@ -500,8 +812,7 @@ class M_invoicing extends CI_Model{
             $fields  = array(
                 "to" => $value->TOKEN,
                 "notification" => array(
-                    "body"         => 'You have received a new Invoice from ' . $customer_name[0]->CUSTOMERNAME .
-                                      ' with SI NO ' . $SINO . '.',
+                    "body"         => 'You have received a new Invoice from ' . $customer_name[0]->CUSTOMERNAME . ' with SI NO ' . $SINO . '.',
                     "title"        => 'Sales Management System',
                     "icon"         => 'https://sales.cerebrodiagnostics.com/sms_files/firebase-notify.png',
                     "click_action" => "https://sales.cerebrodiagnostics.com/#!/invoicing/" . $NEWID
@@ -1010,6 +1321,8 @@ class M_invoicing extends CI_Model{
 
         return $sql;
     }
+
+
     public function Change_Order_No_Items(){ 
 
         if($_POST['FORM']['ID'] == 0){

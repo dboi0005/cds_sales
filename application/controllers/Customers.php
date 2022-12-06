@@ -26,7 +26,15 @@ class Customers extends CI_Controller {
 	}
 
 	private function Client($i1, $i2, $i3, $i4, $i5){
-		if( $i1 == 'customers-list' ){
+
+
+		if( $i1 == 'list' ){
+			$this->load->model('m_customers');
+            echo json_encode($this->m_customers->List());
+		}
+
+		// ============ BELOW IS DEPRECATED
+		else if( $i1 == 'customers-list' ){
 			$this->load->model('m_customers');
             echo json_encode($this->m_customers->Customers_List());
 		}

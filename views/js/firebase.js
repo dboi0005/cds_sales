@@ -8,61 +8,61 @@ const firebaseConfig = {
   measurementId: "G-BYY7GNXNXR"
 };
 
-firebase.initializeApp(firebaseConfig);
-const messaging=firebase.messaging();
+// firebase.initializeApp(firebaseConfig);
+// const messaging=firebase.messaging();
 
-function IntitalizeFireBaseMessaging(){
-    messaging
-        .requestPermission()
-        .then(function () {
-            // console.log("Notification Permission");
-            return messaging.getToken();
-        })
-        .then(function (token) {
-            console.log("Token : " + token);
+// function IntitalizeFireBaseMessaging(){
+//     messaging
+//         .requestPermission()
+//         .then(function () {
+//             // console.log("Notification Permission");
+//             return messaging.getToken();
+//         })
+//         .then(function (token) {
+//             console.log("Token : " + token);
 
-            // use to global
-            GLOBAL_FIREBASE_TOKEN = token;
-            document.getElementById("token").innerHTML=token;
-        })
-        .catch(function (reason) {
-            // console.log(reason);
-        });
-}
+//             // use to global
+//             GLOBAL_FIREBASE_TOKEN = token;
+//             document.getElementById("token").innerHTML=token;
+//         })
+//         .catch(function (reason) {
+//             // console.log(reason);
+//         });
+// }
 
-messaging.onMessage(function (payload){
+// messaging.onMessage(function (payload){
 
-    if( $(window).width() < 1020){ 
-        alert(`${payload.notification.body}`);
-    }
+//     if( $(window).width() < 1020){ 
+//         alert(`${payload.notification.body}`);
+//     }
 
-    // console.log(payload);
-    const notificationOption = {
-        body:payload.notification.body,
-        icon:payload.notification.icon
-    };
+//     // console.log(payload);
+//     const notificationOption = {
+//         body:payload.notification.body,
+//         icon:payload.notification.icon
+//     };
 
-    if(Notification.permission === "granted"){
+//     if(Notification.permission === "granted"){
 
-        var notification = new Notification(payload.notification.title,notificationOption);
-        notification.onclick = function (ev) {
-            ev.preventDefault();
-            window.open(payload.notification.click_action,'_blank');
-            notification.close();
-        }
-    }
+//         var notification = new Notification(payload.notification.title,notificationOption);
+//         notification.onclick = function (ev) {
+//             ev.preventDefault();
+//             window.open(payload.notification.click_action,'_blank');
+//             notification.close();
+//         }
+//     }
 
-});
+// });
 
-messaging.onTokenRefresh(function (){
-    messaging.getToken()
-        .then(function (newtoken) {
-            console.log("New Token : " + newtoken);
-        })
-        .catch(function (reason) {
-            // console.log(reason);
-            //alert(reason);
-        })
-})
+// messaging.onTokenRefresh(function (){
+//     messaging.getToken()
+//         .then(function (newtoken) {
+//             console.log("New Token : " + newtoken);
+//         })
+//         .catch(function (reason) {
+//             // console.log(reason);
+//             //alert(reason);
+//         })
+// })
 
-IntitalizeFireBaseMessaging();
+// IntitalizeFireBaseMessaging();

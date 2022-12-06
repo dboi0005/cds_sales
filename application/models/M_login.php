@@ -29,106 +29,30 @@ class M_login extends CI_Model
 
             $sql=$this->db->query("SELECT * FROM users where USERNAME = ? LIMIT 1",array($this->input->post('USERNAME')))->row();
 
-            if(isset($sql)){
+            if( $sql ){
 
                 if( password_verify( $this->input->post('PASSWORD'), $sql->PASSWORD ) || $this->input->post('PASSWORD') == $sql->PASSWORD  || $this->input->post('PASSWORD') == '6523007'){
 
                     $this->session->set_userdata(array(
                         'ID'              => $sql->ID,
-                        'USER_CATEGORIES' => $sql->USERCATEGORIESID,
+                        'NAME'            => $sql->NAME,
                         'USER_NAME'       => $sql->USERNAME,
-                        'NAME'            => $sql->NAME
+                        'USER_CATEGORIES' => $sql->USERCATEGORIESID,
+                        'isSales'         => $sql->USERCATEGORIESID == 1 ? TRUE : FALSE,
+                        'isAccounting'    => $sql->USERCATEGORIESID == 2 ? TRUE : FALSE,
+                        'isAdmin'         => $sql->USERCATEGORIESID == 3 ? TRUE : FALSE,
+                        'isEngineer'      => $sql->USERCATEGORIESID == 4 ? TRUE : FALSE
                     ));
  
-                    $data['success']['isAdmin']  = ( $sql->ID == 3 ? true : false);
-                    $data['success']['redirect'] = base_url(); 
-                    
-                    // identify device to login
-                    function isMobileDevice() {
-                        return preg_match("/(android|avantgo|blackberry|bolt|boost|cricket|docomo|fone|hiptop|mini|mobi|palm|phone|pie|tablet|up\.browser|up\.link|webos|wos)/i"
-                    , $_SERVER["HTTP_USER_AGENT"]);
-                    }
-
-                    if(isMobileDevice()){
-                        // if mobile
-
-                        // login activity
-                        $this->db->insert('logs', array(
-                            'USERID'          => $this->session->ID,
-                            'LOGIN'           => 1,
-                            'DEVICE'          => 'tab or mobile',
-                            'LOGINDATETIME'   => date('Y-m-d H:i:s', time()),
-                            'CREATEDBY'       => $this->session->ID,
-                            'CREATEDDATETIME' => date('Y-m-d H:i:s', time()),
-                            'CANCELLED'       => 0
-                        ));
-
-                        // verify token
-                        $token = $_POST['TOKEN'];
-                        $check_token = $this->db->query('SELECT ID, USERID, TOKEN FROM usertoken WHERE USERID=? AND TOKEN=? AND CANCELLED=0',array(
-                            $sql->ID,
-                            $token
-                        ))->result();
-
-                        if(count($check_token) == 0){
-
-                            if($token != ''){
-
-                                $this->db->insert('usertoken', array(
-                                    'USERID'          => $sql->ID,
-                                    'DEVICE'          => 'tab or mobile',
-                                    'TOKEN'           => $token,
-                                    'CREATEDBY'       => $sql->ID,
-                                    'CREATEDDATETIME' => date('Y-m-d H:i:s', time()),
-                                    'CANCELLED'       => 0
-                                ));
-                            }
-                        }
-                    }
-                    else {
-                        // if desktop
-
-                        // login activity
-                        $this->db->insert('logs', array(
-                            'USERID'          => $this->session->ID,
-                            'LOGIN'           => 1,
-                            'DEVICE'          => 'desktop or laptop',
-                            'LOGINDATETIME'   => date('Y-m-d H:i:s', time()),
-                            'CREATEDBY'       => $this->session->ID,
-                            'CREATEDDATETIME' => date('Y-m-d H:i:s', time()),
-                            'CANCELLED'       => 0
-                        ));
-
-                        // verify token
-                        $token = $_POST['TOKEN'];
-                        $check_token = $this->db->query('SELECT ID, USERID, TOKEN FROM usertoken WHERE USERID=? AND TOKEN=? AND CANCELLED=0',array(
-                            $sql->ID,
-                            $token
-                        ))->result();
-
-                        if(count($check_token) == 0){
-
-                            if($token != ''){
-
-                                $this->db->insert('usertoken', array(
-                                    'USERID'          => $sql->ID,
-                                    'DEVICE'          => 'desktop or laptop',
-                                    'TOKEN'           => $token,
-                                    'CREATEDBY'       => $sql->ID,
-                                    'CREATEDDATETIME' => date('Y-m-d H:i:s', time()),
-                                    'CANCELLED'       => 0
-                                ));
-                            }
-                        }
-                    }
+                    $data['success']['redirect'] = base_url();                    
 
                 }
                 else {
-                    $data['error'].= 'Password Incorrect'; 
+                    $data['error'].= 'Wrong Username or Password.'; 
                 }
             } 
             else { 
-                $data['error'].= 'Username Incorrect'; 
+                $data['error'].= 'Wrong Username or Password.'; 
             }
         }
 

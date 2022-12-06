@@ -12,6 +12,7 @@ class M_machine extends CI_Model{
             $_POST = array_merge($_POST, (array) json_decode(trim(file_get_contents('php://input')), true));
         }
     }
+    
 
     public function Submit_Machine(){ 
 

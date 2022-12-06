@@ -1,0 +1,76 @@
+<md-dialog aria-label="Item Info" ng-init="Init()" class="dialog-md">
+    <md-toolbar>
+        <div class="md-toolbar-tools">  
+            <h2> SOURCE {{SOURCETYPE == 'SO' ? 'SALES ORDER': 'STOCK-OUT'}}</h2>
+        </div>
+    </md-toolbar>
+
+    <md-dialog-content>
+        <div class="primary-loading" ng-show="isLoading">
+            <md-progress-circular class="circular-loading" md-mode="query"></md-progress-circular>
+        </div>
+
+        <md-tabs md-dynamic-height md-border-bottom>
+            <md-tab ng-if="SOURCETYPE == 'SO'" label="DETAILS">
+                <div class="table-responsive">
+                    <table class="mdl-data-table inputs">
+                        <thead>
+                            <tr>
+                                <th>SO NO</th>
+                                <th>Post Date</th>
+                                <th>PO NO</th>
+                                <th>PO Date</th>
+                                <th>ITEM</th>
+                                <th>UNIT</th>
+                                <th>VAT</th>
+                                <th>PRICE</th>
+                                <th>Req. QTY</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr ng-repeat="(key, A) in data">
+                                <td>{{A.HEADERID}}</td>
+                                <td>{{A.POSTEDDATETIME|date:'M/d/y'}}</td>
+                                <td>{{A.PONO}}</td>
+                                <td>{{A.PODATE|date:'M/d/y'}}</td>
+                                <td>{{A.ITEM_NAME}}</td>
+                                <td>({{A.CODE}}) {{A.UNIT}}</td>
+                                <td>
+                                    <div class="text-center">
+                                        <md-icon ng-show="A.VAT" class="material-icons">check</md-icon>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="text-right">{{A.PRICE|number:2}}</div>
+                                </td>
+                                <td>
+                                    <div layout="row" layout-align="center center">
+                                        <span>{{A.INVOICE_QTY|number:0}}</span>
+                                        <span>/</span>
+                                        <span>{{A.QUANTITY|number:0}}</span>
+                                    </div>
+                                </td>
+                                <td class="actions">
+                                    <md-checkbox ng-if="A.INVOICE_QTY < A.QUANTITY" ng-model="A.isSelect" aria-label="selected item"></md-checkbox>
+                                </td>
+                            </tr>
+                            <tr ng-if="data.length == 0">
+                                <td colspan="20" class="text-center">No Data</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </md-tab>
+        </md-tabs>
+    </md-dialog-content>
+    <md-dialog-actions layout="row" layout-align="space-between center">
+        <div>
+            <md-button ng-show="isMore" ng-click="Search_More()" ng-disabled="data.length == 0">Load More</md-button>
+        </div>
+        <div>
+            <md-button ng-click="Add()" ng-disabled="data.length == 0" class="md-raised md-primary">Add</md-button>
+            <md-button ng-click="cancel()">Cancel</md-button>
+        </div>
+    </md-dialog-actions>
+  </md-dialog>

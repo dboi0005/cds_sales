@@ -1,5 +1,27 @@
-var app = angular.module('my-app', ['ngMaterial', 'ngMessages', 'ngSanitize', 'ngRoute','ngPrint']); 
+Object.defineProperty(Number.prototype, "decimal", {
+    get: function decimal() {
+        var f = Math.pow(10, 2);
+        return Math.round( this * f ) / f;
+    }
+});
 
+
+var app = angular.module('my-app', ['ngMaterial', 'ngMessages', 'ngSanitize', 'ngRoute', 'ngPrint', 'thatisuday.dropzone']); 
+
+
+// ================ Themes
+app.config(function($mdThemingProvider, $provide) {
+   
+    $mdThemingProvider.theme('default')
+    .primaryPalette('indigo')
+    .accentPalette('blue')
+    .warnPalette('red')
+    .backgroundPalette('grey');
+
+}); 
+
+
+// deprecated
 app.directive('forceSelectFocus', function() {
   return {
     restrict: 'A',
@@ -20,6 +42,7 @@ app.directive('forceSelectFocus', function() {
   }
 });
  
+// deprecated
 app.directive('fileModel', function ($parse) {
     return {
         restrict: 'A',
@@ -50,6 +73,7 @@ app.directive('ngFile', ['$parse', function ($parse) {
  };
 }]);
 
+// deprecated
 app.config(function ($routeProvider, $locationProvider) {
 
 	$routeProvider 
@@ -234,9 +258,17 @@ app.config(function ($routeProvider, $locationProvider) {
 
 });
 
-app.controller('NavigationController',function ($scope, $http, $mdDialog, Global, $routeParams, $location){
 
+
+app.controller('NavigationController',function ($scope, $mdDialog, Global){
+
+
+    Global.Set_Me();
+    
     $scope.isLoading = false; 
+
+
+
     $scope.FORM = {
         H_DASHBOARD:false,
         H_PRICE:false,

@@ -13,6 +13,46 @@ class M_price extends CI_Model{
         }
     }
 
+    public function Search(){
+
+    }
+
+    public function List(){
+
+        $sql = $this->db->query("SELECT P.ID, P.CUSTOMERID, P.ITEMID, P.UNITID, P.PRICE, P.COST, P.PERCENTMARKUP, P.VAT, P.VATVALUE,
+                    C.CUSTOMERNAME,
+                    I.ITEM_NAME,
+                    U.UNIT
+                FROM price P
+                INNER JOIN customers C ON C.ID = P.CUSTOMERID
+                INNER JOIN items I ON I.ID = P.ITEMID
+                INNER JOIN unit U ON U.ID = P.UNITID
+                WHERE P.CANCELLED=0  
+                ORDER BY C.CUSTOMERNAME, I.ITEM_NAME ")->result();
+
+        return $sql; 
+
+    }
+
+    public function Form($ID){
+
+    }
+
+
+    public function Submit_Form(){
+        
+    }
+
+
+    public function Submit_Cancel(){
+
+    }
+
+
+    // ============== BELOW IS DEPRECATED
+
+
+
     public function Submit_Price(){
 
         $data = array('ERROR' => '', 'SUCCESS'=> array()); 

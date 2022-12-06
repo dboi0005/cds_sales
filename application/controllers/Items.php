@@ -26,7 +26,14 @@ class Items extends CI_Controller {
 	} 
 
 	private function Client($i1, $i2, $i3, $i4, $i5){ 
-		if( $i1 == 'items-list' ){ 
+
+		if( $i1 == 'list' ){ 
+			$this->load->model('m_items');
+            echo json_encode($this->m_items->List());
+		}
+		
+		// ==== BELOW IS DEPCREATED
+		else if( $i1 == 'items-list' ){ 
 			$this->load->model('m_items');
             echo json_encode($this->m_items->Items_List());
 		}

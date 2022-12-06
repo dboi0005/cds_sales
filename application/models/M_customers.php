@@ -14,6 +14,49 @@ class M_customers extends CI_Model{
 
     }
 
+    public function Search(){
+
+    }
+
+    public function List(){
+
+        $sql = $this->db->query("SELECT C.ID, C.CUSTOMERNAME, C.TIN, C.SALESREPID
+            FROM customers C
+            WHERE C.CANCELLED=0
+            ORDER BY C.CUSTOMERNAME")->result();
+
+        return $sql;
+    }
+
+    public function Submit_Form(){
+
+    }
+
+    public function Submit_Cancel(){
+
+    }
+
+
+    // ============== BELOW IS DEPRECATED
+    
+    public function Customers_List(){
+
+        $sql = $this->db->query("SELECT C.*, (SELECT DISTINCT NAME FROM users WHERE ID=C.SALESREPID AND CANCELLED=0) AS SALESREP, CL.ID AS CLIENTID, CL.CLIENTTYPE
+            FROM customers C
+            INNER JOIN client CL ON C.CLIENTID = CL.ID
+            WHERE C.CANCELLED=0 AND (C.ID LIKE? or C.CUSTOMERNAME LIKE? or C.TIN LIKE? or C.REPRESENTATIVE LIKE? or C.DESIGNATION LIKE? or C.ADDRESS LIKE?) ORDER BY C.CUSTOMERNAME ASC",array(
+                '%'.$_POST['name'].'%',
+                '%'.$_POST['name'].'%',
+                '%'.$_POST['name'].'%',
+                '%'.$_POST['name'].'%',
+                '%'.$_POST['name'].'%',
+                '%'.$_POST['name'].'%'
+        ))->result();
+
+        return array('LIST'=>$sql);        
+    }
+
+
     private function isEmpty($value){
         return empty($value) ? NULL : $value;
     }
@@ -94,22 +137,6 @@ class M_customers extends CI_Model{
         return $data;
     }
 
-    public function Customers_List(){
-
-        $sql = $this->db->query("SELECT C.*, (SELECT DISTINCT NAME FROM users WHERE ID=C.SALESREPID AND CANCELLED=0) AS SALESREP, CL.ID AS CLIENTID, CL.CLIENTTYPE
-            FROM customers C
-            INNER JOIN client CL ON C.CLIENTID = CL.ID
-            WHERE C.CANCELLED=0 AND (C.ID LIKE? or C.CUSTOMERNAME LIKE? or C.TIN LIKE? or C.REPRESENTATIVE LIKE? or C.DESIGNATION LIKE? or C.ADDRESS LIKE?) ORDER BY C.CUSTOMERNAME ASC",array(
-                '%'.$_POST['name'].'%',
-                '%'.$_POST['name'].'%',
-                '%'.$_POST['name'].'%',
-                '%'.$_POST['name'].'%',
-                '%'.$_POST['name'].'%',
-                '%'.$_POST['name'].'%'
-        ))->result();
-
-        return array('LIST'=>$sql);        
-    }
  
     public function Submit_Customers_Cancel(){
 

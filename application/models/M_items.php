@@ -13,6 +13,37 @@ class M_items extends CI_Model{
         }
  
     } 
+
+    public function Search(){
+
+    }
+
+    public function List(){
+
+        $sql = $this->db->query("SELECT I.ID, I.IMAGE, I.ITEM_NAME, I.DESCRIPTION,  I.MACHINEID, M.MACHINE_NAME, I.ACTIVE 
+                FROM items I
+                INNER JOIN machines M ON I.MACHINEID = M.ID 
+                WHERE I.CANCELLED=0  
+                ORDER BY I.ITEM_NAME ")->result();
+
+        return $sql; 
+    }
+
+
+    public function Submit_Form(){
+
+    }
+
+
+    public function Submit_Cancel(){
+
+    }
+
+
+    // ========== below is DEPRECATED
+
+
+
   
     public function Submit_Items(){
 

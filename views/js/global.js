@@ -1,40 +1,29 @@
+
 app.factory('Global',function ($mdToast, $mdDialog, $log, $http, $rootScope ) {
 
     var baseUrl = GLOBAL_BASEURL;
+    var me = {};
     var httpConfig = {headers:{'X-Requested-With' :'XMLHttpRequest'}};
+    var page = {title:'', activebutton : ''}
     var pagetitle = '';
 
-    var page = {title:'', activebutton : ''}
-
+    //DEPRECATED
     var USER = {
         CATEGORIES: GLOBAL_USER_CATEGORIES = null?[]:JSON.parse(GLOBAL_USER_CATEGORIES),
         isAdmin: false
     };
 
+    
+
     var NID = 0;
 
     return{
         Page : function(){
-
             return page;
         },
-        
-        Session_Get_Me:function(){
-            return USER; 
-        },
-        Session_Set_Me:function(){
-            if(USER.CATEGORIES == 3){ 
-               USER.isAdmin = true; 
-            }
-        },
-        Edit_Get_Me:function(){
-            return NID;
-        },
-        Edit_Set_Me:function(ID){
-            NID = ID;
-        },
-        BaseUrl: function(){
-            return baseUrl;
+        BaseUrl: function(url){
+            if( url == undefined ) url = '';
+            return baseUrl + url;
         },
         AjaxConfig: function(){  
             return httpConfig;
@@ -57,6 +46,7 @@ app.factory('Global',function ($mdToast, $mdDialog, $log, $http, $rootScope ) {
             });
         },
         Alert: function(msg, title) {
+            if( title == undefined ) title = 'System';
 
             $mdDialog.show(
                 $mdDialog.alert()
@@ -71,6 +61,39 @@ app.factory('Global',function ($mdToast, $mdDialog, $log, $http, $rootScope ) {
 
             });
         },
+
+        Set_Me: function(){
+            me = {
+                ID: parseInt(GLOBAL_USER_ID),
+                NAME: GLOBAL_NAME,
+                USERNAME: GLOBAL_USER_NAME,
+                isSales: GLOBAL_Is_Sales == 1 ? true : false,
+                isAccounting: GLOBAL_Is_Accounting == 1 ? true : false,
+                isAdmin: GLOBAL_Is_Admin == 1 ? true : false,
+                isEngineer: GLOBAL_Is_Engineer == 1 ? true : false,
+            } 
+        },
+        Me: function(){
+            return me;
+        },
+
+        //deprecated
+        Session_Get_Me:function(){
+            return USER; 
+        },
+        Session_Set_Me:function(){
+            if(USER.CATEGORIES == 3){ 
+               USER.isAdmin = true; 
+            }
+        },
+        Edit_Get_Me:function(){
+            return NID;
+        },
+        Edit_Set_Me:function(ID){
+            NID = ID;
+        },
+
+        
         SignaturePad: function (ev, SIGN) { 
 
             let result = $mdDialog.show({

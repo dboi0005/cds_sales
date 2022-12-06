@@ -1,3 +1,26 @@
+
+app.factory('MasterList',function ($http, Global){
+	let machines = [];
+	return{
+		Load_Machines:function(){
+			if(machines.length > 0){
+				return false;
+			}
+			$http.post( Global.BaseUrl() +'items/get-form-dropdown-machine-info', ).then(function(response){
+    
+	            machines = response.data.MACHINES;
+
+	        }, function(err){
+	            Global.Alert(err.statusText,'System');
+	        })
+		},
+		Machine_List:function(){
+			return machines;
+		}	
+	};  
+})  
+
+
 app.factory('UnitMasterList',function ($http, Global){
 
 	let unit = [];
@@ -212,6 +235,7 @@ app.factory('OrderIDList',function ($http, Global){
 		
 	};
 }) 
+
 app.factory('OrderIDNoList',function ($http, Global){
 	let order = [];
 
@@ -312,29 +336,7 @@ app.factory('CustomerStockOutItemsList',function ($http, Global){
 	};
 })
 
-app.factory('MasterList',function ($http, Global){
-	let machines = [];
 
-	return{
-		Load_Machines:function(){
-			if(machines.length > 0){
-				return false;
-			}
-			$http.post( Global.BaseUrl() +'items/get-form-dropdown-machine-info', ).then(function(response){
-    
-	            machines = response.data.MACHINES;
-
-	        }, function(err){
-	            Global.Alert(err.statusText,'System');
-	        })
-		},
-		Machine_List:function(){
-			return machines;
-		}
- 
-	}; 
- 
-})  
  
 app.factory('MachineListRetrieve',function ($http, Global){
 	let machines_retrieve = [];

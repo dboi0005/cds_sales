@@ -13,6 +13,9 @@ class M_orders extends CI_Model{
         }
     } 
 
+
+    
+
     public function Submit_Orders(){ 
  
         $data = array('ERROR' => '', 'SUCCESS'=> array());
