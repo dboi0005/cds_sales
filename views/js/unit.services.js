@@ -1,22 +1,35 @@
 
 app.factory('UnitServices',function ($http, Global ) {
     
+    var searchData = null;
     var data = [];
     var list = [];
 
     function Format(detail){
         detail.ID  = parseInt(detail.ID);
+
+        if ( typeof detail.ACTIVE != 'boolean' ){ detail.ACTIVE = detail.ACTIVE == 1 ? true : false; }   
       
         return detail;
     }
 
     return{
-        Load: function(OPTION){
-            return $http.post( Global.BaseUrl('unit/search'), OPTION, Global.AjaxConfig()).then(function(response){
+        Search: function(OPTIONS){
+            searchData = OPTIONS;
+            
+            return $http.post(Global.BaseUrl('unit/search'), OPTIONS , Global.AjaxConfig()).then(function(response){      
+                if( OPTIONS.ROW == 0 ){ data = []; }
                 
+                if( response.data.length == OPTIONS.LIMIT ){
+                    OPTIONS.isMore = true;
+                }
+                else{
+                    OPTIONS.isMore = false;
+                }
+
                 response.data.forEach((v)=>{
-                    data.push(Format(v))
-                });
+                    data.push(Format(v));
+                })
 
                 return true;
 
@@ -30,7 +43,14 @@ app.factory('UnitServices',function ($http, Global ) {
                 list = [];
 
                 response.data.forEach((v)=>{
-                    list.push(Format(v))
+                    var tt = Format(v);
+
+                    if( !tt.ACTIVE ){ 
+                        tt.CODE = tt.CODE + ' (Not active)'; 
+                        tt.UNIT = tt.UNIT + ' (Not active)'; 
+                    }
+
+                    list.push(tt);
                 });
                 
                 return true;
@@ -40,13 +60,57 @@ app.factory('UnitServices',function ($http, Global ) {
             })
         },
         Load_Form: function(ID){
+            return $http.post(Global.BaseUrl('unit/form/'+ ID), Global.AjaxConfig()).then(function(response){      
+                
+                if( response.data.ID ){
+                    return Format(response.data);
+                }
+                else{
+                    return false;
+                }
 
+            }, function(err){
+                Global.Alert(err);
+                return false;
+            })
         },
         Data: function(){
             return data;
         },
         List: function(){
             return list;
+        },
+        Search_Data: function(){
+            return searchData;
+        },
+        Clear_Data: function(){
+            data = [];
+        },
+        Update_Data: function(temp){
+
+            var isFound = false;
+
+            data.forEach((v, k)=>{
+                if( v.ID == temp.ID){
+                    let dd = data[k];
+
+                    angular.forEach(v, function (v1, k1) {
+                        angular.forEach(temp, function (v2, k2) {
+                            if (k1 != 'ID' && k1 == k2) {
+                                dd[k2] = v2;
+                                isFound = true;
+                            }
+                        })
+                    })           
+                }
+            })
+
+            if( ! isFound && data.length > 0 ){
+                data.push(temp);
+            }
+        },
+        Delete: function(ID){
+            
         }
     }
 })

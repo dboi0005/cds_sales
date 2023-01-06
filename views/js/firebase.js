@@ -1,68 +1,56 @@
+
+
 const firebaseConfig = {
-  apiKey: "AIzaSyBG9x0azES4LJ64DANx4fqJfYyP01DmRQ0",
-  authDomain: "sales-9134a.firebaseapp.com",
-  projectId: "sales-9134a",
-  storageBucket: "sales-9134a.appspot.com",
-  messagingSenderId: "417198561430",
-  appId: "1:417198561430:web:610328251b5aeb70940ab7",
-  measurementId: "G-BYY7GNXNXR"
+  apiKey: "AIzaSyAyt-ZsY5P-UaSVGIgzUKDrVkGugvm3LoE",
+  authDomain: "sales-ba208.firebaseapp.com",
+  projectId: "sales-ba208",
+  storageBucket: "sales-ba208.appspot.com",
+  messagingSenderId: "677666605353",
+  appId: "1:677666605353:web:75e0034723ca1a67af4f38",
+  measurementId: "G-SP78P34Z2J"
 };
 
-// firebase.initializeApp(firebaseConfig);
-// const messaging=firebase.messaging();
+firebase.initializeApp(firebaseConfig);
+const messaging = firebase.messaging();
 
-// function IntitalizeFireBaseMessaging(){
-//     messaging
-//         .requestPermission()
-//         .then(function () {
-//             // console.log("Notification Permission");
-//             return messaging.getToken();
-//         })
-//         .then(function (token) {
-//             console.log("Token : " + token);
 
-//             // use to global
-//             GLOBAL_FIREBASE_TOKEN = token;
-//             document.getElementById("token").innerHTML=token;
-//         })
-//         .catch(function (reason) {
-//             // console.log(reason);
-//         });
-// }
+messaging.getToken().then((currentToken) => {  
+  if( currentToken ){
+    
+    GLOBAL_FIREBASE_TOKEN = currentToken;
+    localStorage.setItem('GLOBAL_FIREBASE_TOKEN', currentToken);
 
-// messaging.onMessage(function (payload){
+    $.ajax({
+      url: 'https://sales.cerebrodiagnostics.com/firebase/save-token',
+      type: 'POST',
+      data: {
+        TOKEN: currentToken,
+      },
+      success: function (response) {
+        console.log(response);
+      },
+      error: function (err) {
+        console.log(err);
+      }
+    });
+  }
+  else{
+    console.log('No token');
+  } 
+}).catch((err) => {
+    console.log('Error Token: ', err);
+});
 
-//     if( $(window).width() < 1020){ 
-//         alert(`${payload.notification.body}`);
-//     }
 
-//     // console.log(payload);
-//     const notificationOption = {
-//         body:payload.notification.body,
-//         icon:payload.notification.icon
-//     };
+messaging.onMessage((payload) => {
 
-//     if(Notification.permission === "granted"){
+  const notiContent = payload.notification;
+  console.log(notiContent);
 
-//         var notification = new Notification(payload.notification.title,notificationOption);
-//         notification.onclick = function (ev) {
-//             ev.preventDefault();
-//             window.open(payload.notification.click_action,'_blank');
-//             notification.close();
-//         }
-//     }
-
-// });
-
-// messaging.onTokenRefresh(function (){
-//     messaging.getToken()
-//         .then(function (newtoken) {
-//             console.log("New Token : " + newtoken);
-//         })
-//         .catch(function (reason) {
-//             // console.log(reason);
-//             //alert(reason);
-//         })
-// })
-
-// IntitalizeFireBaseMessaging();
+  const notification = new Notification( notiContent.title,{ 
+    body: notiContent.body, 
+    icon: notiContent.icon, 
+    click_action: notiContent.click_action
+  });
+  
+});

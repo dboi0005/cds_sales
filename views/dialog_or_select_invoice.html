@@ -1,0 +1,57 @@
+<md-dialog aria-label="Client Invoice" ng-init="Init()" class="dialog-md">
+    <md-toolbar>
+        <div class="md-toolbar-tools">  
+            <h2> Client Invoice(s)</h2>
+        </div>
+    </md-toolbar>
+
+    <md-dialog-content>
+        <div class="primary-loading" ng-show="isLoading">
+            <md-progress-circular class="circular-loading" md-mode="query"></md-progress-circular>
+        </div>
+
+        <div class="table-responsive dialog-full-table">
+            <table class="mdl-data-table fixed inputs">
+                <thead>
+                    <tr>
+                        <th>INVOICE DATE</th>
+                        <th>INVOICE NO</th>
+                        <th>AGING</th>
+                        <th>AMOUNT</th>
+                        <th>PAID</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="(key, A) in data">
+                        <td>{{A.DELIVERYDATE|date:'M/d/y'}}</td>
+                        <td>{{A.CSINO}}</td>
+                        <td>{{A.AGING}}</td>
+                        <td><div class="text-right">{{A.TOTALAMOUNT|number:2}}</div></td>
+                        <td><div class="text-right">{{A.PAIDAMOUNT|number:2}}</div></td>
+                        <td class="actions">
+                            <div class="py-1">
+                                <md-checkbox ng-if="A.PAIDAMOUNT < A.TOTALAMOUNT" ng-model="A.isSelect" aria-label="selected item"></md-checkbox>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr ng-if="data.length == 0">
+                        <td colspan="20" class="text-center">No Data</td>
+                    </tr>
+                    <tr>
+                        <td colspan="20" class="text-center">If not found, Please contact the accounting office for invoice data.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </md-dialog-content>
+    <md-dialog-actions layout="row" layout-align="space-between center">
+        <div>
+            <md-button ng-show="isMore" ng-click="Search_More()" ng-disabled="data.length == 0">Load More</md-button>
+        </div>
+        <div>
+            <md-button ng-click="Add()" ng-disabled="data.length == 0" class="md-primary">Add</md-button>
+            <md-button ng-click="cancel()">Cancel</md-button>
+        </div>
+    </md-dialog-actions>
+  </md-dialog>

@@ -1,7 +1,6 @@
-app.controller('PageInvoicingController',function ($scope, $location, $mdDialog, Global, FileServices, InvoicingServices){
+app.controller('PageInvoicingController',function ($scope, $location, $mdDialog, Global, FileServices, InvoicingServices, ReceiptServices){
 
-    Global.pagetitle = 'Invoicing';
-    $scope.isLoading = false; 
+    Global.Set_Page('Invoicing');
 
     $scope.Me = function(){
         return Global.Me();
@@ -15,32 +14,39 @@ app.controller('PageInvoicingController',function ($scope, $location, $mdDialog,
     $scope.search = { 
         dateFrom: new Date(curr.setDate(first)),
         dateTo: new Date(curr.setDate(last)),
-        paidStatus: 'ALL',
+        status: 'ALL',
         name: '',
     }
 
     $scope.summary = {
         count: 0,
         totalVat: 0,
-        totalAmount: 0
+        totalAmount: 0,
+        totalPaid: 0
     }
 
     $scope.Search_Form = function(){
-        $scope.isLoading = true;
+        Global.Page().isLoading = true;
 
         InvoicingServices.Search($scope.search).then((function(v){
-            $scope.isLoading = false;
+            Global.Page().isLoading = false;
 
-            $scope.summary.count = 0;
-            $scope.summary.totalVat = 0;
-            $scope.summary.totalAmount = 0;
-            
-            InvoicingServices.Data().forEach((v)=>{
-                $scope.summary.count += 1;
-                $scope.summary.totalVat += v.TOTALVATAMOUNT;
-                $scope.summary.totalAmount += v.TOTALAMOUNT;
-            })
+            $scope.Summary();
         }))
+    }
+
+    $scope.Summary = function(){
+        $scope.summary.count = 0;
+        $scope.summary.totalVat = 0;
+        $scope.summary.totalAmount = 0;
+        $scope.summary.totalPaid = 0;
+        
+        InvoicingServices.Data().forEach((v)=>{
+            $scope.summary.count += 1;
+            $scope.summary.totalVat += v.TOTALVATAMOUNT;
+            $scope.summary.totalAmount += v.TOTALAMOUNT;
+            $scope.summary.totalPaid += v.PAIDAMOUNT;
+        })
     }
 
     $scope.Data = function(){
@@ -57,11 +63,11 @@ app.controller('PageInvoicingController',function ($scope, $location, $mdDialog,
 
     $scope.Delete = function(key, INVOICE){
 
-        if( Global.Me().isAdmin ){
+        if( Global.Me().isAdmin || Global.Me().isAccounting ){
 
             var confirm = $mdDialog.confirm()
             .title('Confirmation')
-            .textContent('Are you sure to delete Invoice No. ' + INVOICE.ID +'?')
+            .textContent('Are you sure to delete Invoice ID ' + INVOICE.ID +'?')
             .ariaLabel('Delete')
             .ok('Yes')
             .cancel('No');
@@ -75,7 +81,10 @@ app.controller('PageInvoicingController',function ($scope, $location, $mdDialog,
                     if(result){
                         InvoicingServices.Data().splice(key, 1);
                     }            
+                    
+                    $scope.Summary();
                 })
+
     
             }, function () {
     
@@ -84,20 +93,36 @@ app.controller('PageInvoicingController',function ($scope, $location, $mdDialog,
         else{
             Global.Alert('Sorry, you dont have privilege to delete.');
         }
-
     }
 
 
     $scope.View_File = function(ID, URL){
-        FileServices.View_File(URL, 'INVOICE NO.'+ ID +' FILE');
+        FileServices.View_File(URL, '#'+ ID);
     }
 
+    $scope.View_OR_Logs = function(ID){
+        ReceiptServices.View_Invoice_OR_Logs(ID);
+    }
 
     $scope.Init = function(){
-        
-        if( InvoicingServices.Search_Data() ){ $scope.search = InvoicingServices.Search_Data();  }
 
+       
+        if( InvoicingServices.Search_Data() ){ $scope.search = InvoicingServices.Search_Data();  }
+        
         if( InvoicingServices.Data().length == 0){ $scope.Search_Form(); }
+        else{
+            $scope.Summary();
+        }
+
+        $scope.Privilege();
     }  
+
+    $scope.Privilege = function(){
+
+        if( Global.Me().isEngineer || Global.Me().isPurchasing || Global.Me().isLogistics ){
+            Global.Alert('Sorry, you dont have privilege');
+            $location.url('/dashboard');
+        }
+    }
 
 })

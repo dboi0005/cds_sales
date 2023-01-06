@@ -25,7 +25,27 @@ class Machine extends CI_Controller {
 	}
  
 	private function Client($i1, $i2, $i3, $i4, $i5){
-		if( $i1 == 'machine-list' ){
+
+		if( $i1 == 'search' ){ 
+			$this->load->model('m_machine');
+            echo json_encode($this->m_machine->Search());
+		}
+		else if( $i1 == 'list' ){ 
+			$this->load->model('m_machine');
+            echo json_encode($this->m_machine->List());
+		}
+		else if( $i1 == 'form' && is_numeric($i2)){
+			$this->load->model('m_machine');
+			echo json_encode($this->m_machine->Form($i2)); 
+		}
+		else if( $i1 == 'submit-form'){
+			$this->load->model('m_machine');
+			echo json_encode($this->m_machine->Submit_Form()); 
+		}
+
+		// ============ below is deprecated 
+
+		else if( $i1 == 'machine-list' ){
 			$this->load->model('m_machine');
             echo json_encode($this->m_machine->Machine_List());
 		}

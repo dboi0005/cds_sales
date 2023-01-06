@@ -1,88 +1,94 @@
-app.controller('PageSalesSummaryController',function ($scope, $element, $filter, $http, $mdDialog, Global, CustomersList, MasterList){
+app.controller('PageSalesSummaryController',function ($scope, $filter, $q, $http, Global, CustomerServices, MachinesServices){
 
-    Global.pagetitle  = 'Sales Summary';
-    $scope.FORM.H_SALESSUMMARY = true; 
+    Global.Set_Page('Sales Summary');
 
-    $scope.isLoading = false;
-    $scope.dataSource = [];  
 
-    $scope.FORM = {
-        INVOICEQUANTITY: 0,
-        PRICE: 0,
-        VAT: 0,
-        AMOUNT: 0,
-        COUNT: 0,
-        TOTAL:0
-    }
+    // set weekly date by default
+    var curr  = new Date();
+    var first = curr.getDate() - curr.getDay();
+    var last = first + 6;
 
-    let setdate = new Date();
-    let prevdate = $filter('date')( setdate.setDate(setdate.getDate() - 7), 'MM/dd/yyyy');
- 
     $scope.search = {
-        CUSTOMERID: 0,
-        MACHINEID: 0,
-        name: '', 
-        datefrom: new Date(prevdate), 
-        dateto: new Date(), 
-        limit: 10,
-        current: 1
+        dateFrom: new Date(curr.setDate(first)),
+        dateTo: new Date(curr.setDate(last)),
+        customerID: null,
+        machineID: null,
+        name: '',
+        customerName: '',
+        className: ''
     }
 
-    $scope.Customers_List = function(){  
-        return CustomersList.Customers_List();
+
+    $scope.data = [];
+
+    $scope.summary = {
+        total_Amt: 0
     }
 
-    $scope.Machine_List = function(){ 
-        return MasterList.Machine_List();
-    }
+    $scope.Search_Form = function(){
+   
+        Global.Page().isLoading = true;
+        
+        $http.post( Global.BaseUrl() + 'sales/sales-summary-report', $scope.search, Global.AjaxConfig()).then(function(response){
+            
+            $scope.data = [];
 
-    $scope.SearchCustomer = '';
-    $scope.SearchClassification = '';
-
-    $scope.ClearSearchCustomer = function () {
-        $scope.SearchCustomer = '';
-    }
-
-    $scope.ClearSearchClassification = function(){
-        $scope.SearchClassification = '';
-    }
-
-    $element.find('input.dpsearch').on('keydown', function (ev) {
-        ev.stopPropagation();
-    })  
-
-    $scope.Get_Sales_Summary = function(){ 
-
-        $scope.search.DATE_FROM = $filter('date')($scope.search.datefrom, 'yyyy-MM-dd');
-        $scope.search.DATE_TO   = $filter('date')($scope.search.dateto, 'yyyy-MM-dd');
-
-        $scope.isLoading = true;
-        $http.post( Global.BaseUrl() + 'salessummary/sales-summary-list', $scope.search, Global.AjaxConfig()).then(function(response){
-
-            $scope.dataSource = response.data.LIST;
-
-            $scope.FORM.COUNT = 0;
-            $scope.FORM.TOTAL = 0;
-            angular.forEach($scope.dataSource, function(v,k){ 
-                v.VAT    = v.VAT == 1? true: false;
-                v.AMOUNT = parseFloat( v.AMOUNT );      
-
-                $scope.FORM.COUNT  = $scope.dataSource.length;
-                $scope.FORM.TOTAL += parseFloat( v.AMOUNT );
+            response.data.forEach((v)=>{
+                v.AMOUNT = v.AMOUNT != null ? parseFloat(v.AMOUNT).decimal : 0;
+                v.AVATAR = Global.Avatar_Check(v.AVATAR);
+                
+                $scope.data.push(v);
             })
 
-            $scope.isLoading = false;
-
+            $scope.Init_Summary();
+            
+            Global.Page().isLoading = false;
+            
         }, function(err){ 
-            Global.Alert(err.statusText,'System');
-            $scope.isLoading = false;
+            Global.Alert(err.statusText);
+            Global.Page().isLoading = false;
         })
     }
     
+    $scope.Init_Summary = function(){
+
+        $scope.summary.total_Amt = 0;  
+        
+        $scope.data.forEach((v)=>{
+            $scope.summary.total_Amt += v.AMOUNT;
+        })
+    }
+    
+    $scope.CustomerServices_List = function(){
+        return CustomerServices.List();
+    }
+    
+    $scope.MachinesServices_List = function(){
+        return MachinesServices.List();
+    }
+
     $scope.Init = function(){
-        CustomersList.Load_Customers();
-        MasterList.Load_Machines();
-        $scope.Get_Sales_Summary();
+        
+        Global.Page().isLoading = true;
+        
+        $q.all([
+            CustomerServices.Load_List(),
+            MachinesServices.Load_List()
+        ]).then((function(result){
+            
+            Global.Page().isLoading = false;
+
+            $scope.Search_Form();
+            $scope.Privilege();
+        }))
     }  
+
+    $scope.Privilege = function(){
+
+        if( Global.Me().isEngineer || Global.Me().isPurchasing || Global.Me().isSales || Global.Me().isLogistics ){
+            Global.Alert('Sorry, you dont have privilege');
+            $location.url('/error');
+        }
+    }
 
 })

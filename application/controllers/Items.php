@@ -27,9 +27,21 @@ class Items extends CI_Controller {
 
 	private function Client($i1, $i2, $i3, $i4, $i5){ 
 
-		if( $i1 == 'list' ){ 
+		if( $i1 == 'search' ){ 
+			$this->load->model('m_items');
+            echo json_encode($this->m_items->Search());
+		}
+		else if( $i1 == 'list' ){ 
 			$this->load->model('m_items');
             echo json_encode($this->m_items->List());
+		}
+		else if( $i1 == 'form' && is_numeric($i2)){
+			$this->load->model('m_items');
+			echo json_encode($this->m_items->Form($i2)); 
+		}
+		else if( $i1 == 'submit-form'){
+			$this->load->model('m_items');
+			echo json_encode($this->m_items->Submit_Form()); 
 		}
 		
 		// ==== BELOW IS DEPCREATED

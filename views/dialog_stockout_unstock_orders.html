@@ -1,0 +1,59 @@
+<md-dialog aria-label="Unstock Orders" ng-init="Init()" class="dialog-md">
+    <md-toolbar>
+        <div class="md-toolbar-tools">  
+            <h2>Unstock Orders</h2>
+            <span flex></span>
+            <md-button class="md-icon-button" ng-click="Close()" aria-label="Pop Up Cancel">
+                <md-icon>close</md-icon>
+            </md-button>
+        </div>
+    </md-toolbar>
+
+    <md-dialog-content>
+        <div class="primary-loading" ng-show="isLoading">
+            <md-progress-circular class="circular-loading" md-mode="query"></md-progress-circular>
+        </div>
+
+        <div class="table-responsive dialog-full-table">
+            <table class="mdl-data-table fixed">
+                <thead>
+                    <tr>
+                        <th>SRep</th>
+                        <th>PO DATA</th>
+                        <th>PO NO</th>
+                        <th>CLIENT</th>
+                        <th>ITEM</th>
+                        <th>Qty</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="(key, A) in data">
+                        <td>
+                            <div class="avatar ava-sm"  ng-class="{'image-only': A.AVATAR.isValid, 'text-only': !A.AVATAR.isValid}">
+                                <img ng-src="{{A.AVATAR.url}}"  title="{{A.SALESREPNAME}}" alt="user avatar">
+                                <div class="info">
+                                    <span>{{A.SALESREPNAME}}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{A.PODATE|date:'M/d/y'}}</td>
+                        <td>{{A.PONO}}</td>
+                        <td>{{A.CUSTOMERNAME}}</td>
+                        <td>{{A.ITEM_NAME}}</td>
+                        <td>
+                            <div class="text-center">{{A.OUT_QUANTITY +'/'+ A.QUANTITY}}</div>
+                        </td>
+                    </tr>
+                    <tr ng-if="data.length == 0">
+                        <td colspan="20" class="text-center">No Data</td>
+                    </tr>
+                    <tfoot>
+                        <td colspan="3">{{data.length}}</td>
+                        <td><div class="text-right">{{summary.totalEwt|number:2}}</div></td>
+                        <td><div class="text-right">{{summary.totalNet|number:2}}</div></td>
+                    </tfoot>
+                </tbody>
+            </table>
+        </div>
+    </md-dialog-content>
+  </md-dialog>

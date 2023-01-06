@@ -1,125 +1,55 @@
-app.controller('PageCustomersController',function ($scope, $http, $mdDialog, Global){
+app.controller('PageCustomersController',function ($scope, $mdDialog, $location, Global, CustomerServices){
 
-    Global.pagetitle = 'Customers';
-    $scope.FORM.H_CUSTOMERS = true;
+    Global.Set_Page('Clients'); 
 
-    $scope.isLoading = false;
-    $scope.dataSource = [];
+    $scope.Me = function(){
+        return Global.Me();
+    }
 
-    $scope.search = {
+    $scope.search = { 
         name: '',
-        limit: 20, 
-        current: 1,
     }
 
-    // display table icon
-    $scope.Table_Display_Default = function(){
-        $scope.DISPLAYGRID = 'on-hide';
-    
-        $scope.XSHIDE      = 'xs-show';
-        $scope.XSSHOW      = 'xs-hide';
+
+    $scope.Search_Form = function(){
+        Global.Page().isLoading = true;
+
+        CustomerServices.Search($scope.search).then((function(v){
+            Global.Page().isLoading = false;
+
+        }))
     }
 
-    $scope.Table_Display_List = function(){
-        $scope.DISPLAYLIST = 'on-hide';
-        $scope.DISPLAYGRID = 'on-show';
-
-        $scope.XSHIDE      = 'xs-hide';
-        $scope.XSSHOW      = 'xs-show';
+    $scope.Data = function(){
+        return CustomerServices.Data();
     }
 
-    $scope.Table_Display_Grid = function(){
-        $scope.DISPLAYLIST = 'on-show';
-        $scope.DISPLAYGRID = 'on-hide';
-
-        $scope.XSHIDE      = 'xs-show';
-        $scope.XSSHOW      = 'xs-hide';
+    $scope.New = function(){
+        $location.url('/clients/new');
     }
 
-    $scope.View_Customer = function (ev, VIEW) { 
-
-        $mdDialog.show({ 
-            templateUrl: 'views/dialog_view_customer.html',
-            locals:{dataToPass : VIEW},
-            clickOutsideToClose: true,
-            fullscreen: true,
-            controller: function($scope,dataToPass){
-
-                $scope.PASS = dataToPass;
-                $scope.cancel = function () {
-                  $mdDialog.cancel(); 
-                };
-            },
-        });
-    };
-
-    $scope.Get_Customers = function(){
-
-        $scope.isLoading = true;
-        $http.post( Global.BaseUrl() + 'customers/customers-list', $scope.search, Global.AjaxConfig()).then(function(response){
-
-            $scope.dataSource = response.data.LIST;
-            $scope.FORM.HOSPITALS = 0;
-            $scope.FORM.IDENTIFIED = 0;
-            $scope.FORM.EXISTING = 0;
-            $scope.FORM.NEWACCOUNT = 0;
-            angular.forEach($scope.dataSource, function(v,k){
-                v.ACTIVE     = v.ACTIVE == 1? true: false;
-                v.CLIENTID   = v.CLIENTID;
-                v.isDeleting = false;
-
-                if(v.CLIENTID == 1){
-                    $scope.FORM.IDENTIFIED += 1;
-                }
-                else if(v.CLIENTID == 2){
-                    $scope.FORM.EXISTING += 1;
-                }
-                else if(v.CLIENTID == 3){
-                    $scope.FORM.NEWACCOUNT += 1;
-                }
-               
-                $scope.FORM.HOSPITALS = $scope.dataSource.length;
-            })
-
-            $scope.isLoading = false;
-
-        }, function(err){
-            Global.Alert(err.statusText,'System'); 
-            $scope.isLoading = false;
-        })
-    }
-
-    $scope.Delete_Customers = function(key, CUSTOMERS){
-
-        var confirm = $mdDialog.confirm()
-        .title('Confirmation')
-        .htmlContent('Are you sure to delete <strong>'+ CUSTOMERS.CUSTOMERNAME +'</strong> customer?')
-        .ariaLabel('Delete Customer')
-        .ok('Yes')
-        .cancel('No');
-
-        $mdDialog.show(confirm).then(function() {
-
-            CUSTOMERS.isDeleting = true;
-            $http.post( Global.BaseUrl() + 'customers/submit-customers-cancel',{ID: CUSTOMERS.ID}, Global.AjaxConfig()).then(function(response){
-                
-                CUSTOMERS.isDeleting = false;
-                $scope.dataSource.splice(key,1);
-                Global.Toast('DELETED');
-    
-            }, function(err){
-                Global.Alert(err.statusText,'System');
-                CUSTOMERS.isDeleting = false;
-            })
-        }, 
-        function(){ 
-            
-        });
+    $scope.Edit = function(INVOICE){
+        $location.url('/clients/'+ INVOICE.ID);
     }
 
     $scope.Init = function(){
-        $scope.Get_Customers();
-        $scope.Table_Display_Default();
+
+        if( CustomerServices.Search_Data() ){ $scope.search = CustomerServices.Search_Data();  }
+        
+        if( CustomerServices.Data().length == 0){ $scope.Search_Form(); }
+        else{
+            $scope.Summary();
+        }
+
+        $scope.Privilege();
+    }
+
+    $scope.Privilege = function(){
+
+        if( Global.Me().isEngineer || Global.Me().isLogistics ){
+            Global.Alert('Sorry, you dont have privilege');
+            $location.url('/dashboard');
+        }
     }
         
 })

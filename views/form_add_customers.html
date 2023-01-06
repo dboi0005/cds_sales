@@ -1,420 +1,196 @@
-<section ng-controller="FormCustomersController" ng-init="Init();" layout="row" layout-align="center center" class="main-section" ng-cloak>
-    
-    <md-card class="entry-content"> 
-        <md-card-title>
-            <md-card-title-text>
-                <p class="md-title remove-margin">
-                    <span>Customer Details</span> 
-                    <span class="material-icons-outlined breadcrumbs-arrow" ng-if='Edit_Me() > 0'>keyboard_arrow_right</span>
-                    <span ng-if='Edit_Me() > 0' style="font-style: italic; margin-left: 25px;">{{FORM.ID}}</span>
-                </p>
-            </md-card-title-text>
-        </md-card-title>
-        <form name="fform" ng-submit="Submit_Form_Customers()"> 
+<section ng-controller="FormCustomersController" ng-init="Init();" ng-cloak>    
+    <form name="fform" ng-submit="Submit_Form()">
+        
+        <div class="container-sm md-padding">
 
-            <md-card-content layout="column">
+            <md-card>
+                <md-card-title>
+                    <md-card-title-text>
+                        <span class="md-title">{{FORM.ID ? 'Client ID. '+ FORM.ID : 'New Client'}} <span ng-if="FORM.readOnly" class="pills" md-colors="{background: 'red-300'}">Read Only</span></span>
+                        <div class="card-options">    
+                       
+                        </div>
+                    </md-card-title-text>
+                </md-card-title>
+                <md-card-content>
 
-                <div layout="column" layout-gt-xs="row">
-                    <div layout="column" flex="50"> 
-                        <md-input-container>
-                            <label>Sales Representative</label>
-                            <md-select ng-model="FORM.SALESREPID" md-on-close="ClearSearchSales()" md-container-class="SelectHeader" ng-disabled="CATEGORYVALUE == 0">
-                              <md-select-header class="demo-select-header">
-                                <input ng-model="SearchSales" aria-label="SalesRepresentative" type="search" force-select-focus placeholder="Search" class="demo-header-searchbox md-text">
-                              </md-select-header>
-                              <md-optgroup class="dd-search" label="SalesRepresentative">
-                                <md-option><em>None</em></md-option>
-                                <md-option ng-repeat="S in Sales_Reprentative_List() | filter:SearchSales" ng-value="{{S.ID}}">
-                                  {{S.NAME}}
-                                </md-option> 
-                              </md-optgroup>
-                            </md-select>
-                        </md-input-container> 
-                    </div>
-                    <div layout="column" flex="50"> 
-                        <md-input-container>
-                            <input type="text" ng-model="FORM.DATEREGISTERED" placeholder="Date of Registration" ng-disabled="true">
-                            <div ng-messages="fform.DATEREGISTERED.$error" role="alert" md-auto-hide="false">
-                                <div ng-message="required">Required</div>
-                            </div>
-                        </md-input-container>
-                    </div>
-                </div> 
-
-                <div layout="column" layout-gt-xs="row">
-
-                    <div layout="column" flex="40"> 
-                        <md-input-container>
-                            <input type="text" ng-model="FORM.CUSTOMERNAME" placeholder="Customer Name" ng-model-options="{debounce:500}" ng-change="Get_Customer()" ng-disabled="FORM.isSubmit" required>
+                    <div layout="column" layout-gt-xs="row">
+                        <md-input-container flex>
+                            <input ng-model="FORM.CUSTOMERNAME" name="CUSTOMERNAME"  type="text" placeholder="Name" ng-disabled="FORM.readOnly" required autocomplete="doNotAutoComplete">
                             <div ng-messages="fform.CUSTOMERNAME.$error" role="alert" md-auto-hide="false">
                                 <div ng-message="required">Required</div>
                             </div>
                         </md-input-container>
-                    </div>
- 
-                    <div layout="column" flex="30">
                         <md-input-container>
-                            <input type="text" ng-model="FORM.TIN" placeholder="TIN" ng-disabled="FORM.isSubmit">
-                            <div ng-messages="fform.TIN.$error" role="alert" md-auto-hide="false">
+                            <input ng-model="FORM.ACRONYM" name="ACRONYM"  type="text" placeholder="Acronym" ng-disabled="FORM.readOnly" autocomplete="doNotAutoComplete">
+                            <div ng-messages="fform.ACRONYM.$error" role="alert" md-auto-hide="false">
                                 <div ng-message="required">Required</div>
                             </div>
                         </md-input-container>
                     </div>
 
-                    <div layout="column" flex="30">
-                        <md-input-container>
-                          <label>Client Type</label>
-                          <md-select ng-model="FORM.CLIENTID" ng-disabled="Edit_Me() == 0">
-                            <md-option ng-repeat="C in Client_List()" ng-value="{{C.ID}}">
-                              {{C.CLIENTTYPE}}
-                            </md-option>
-                          </md-select> 
-                        </md-input-container>
-                    </div> 
+                    <md-input-container  class="md-block">
+                        <textarea ng-model="FORM.ADDRESS" name="ADDRESS" placeholder="Address" ng-disabled="FORM.readOnly" required autocomplete="doNotAutoComplete"></textarea>
+                        <div ng-messages="fform.ADDRESS.$error" role="alert" md-auto-hide="false">
+                            <div ng-message="required">Required</div>
+                        </div>
+                    </md-input-container>
 
-                </div> 
- 
-                <div layout="column" layout-gt-xs="row">
+                    <md-input-container >
+                        <input type="text" ng-model="FORM.TIN" placeholder="TIN" ng-disabled="FORM.readOnly" autocomplete="doNotAutoComplete">
+                        <div ng-messages="fform.TIN.$error" role="alert" md-auto-hide="false">
+                            <div ng-message="required">Required</div>
+                        </div>
+                    </md-input-container>
 
-                    <div layout="column" flex="35"> 
-                        <md-input-container>
-                            <input type="text" ng-model="FORM.REPRESENTATIVE" placeholder="Representative" ng-disabled="FORM.isSubmit">
-                            <div ng-messages="fform.REPRESENTATIVE.$error" role="alert" md-auto-hide="false">
-                                <div ng-message="required">Required</div>
-                            </div>
-                        </md-input-container>
-                    </div> 
- 
-                    <div layout="column" flex="35">
-                        <md-input-container>
-                            <input type="text" ng-model="FORM.DESIGNATION" placeholder="Designation" ng-disabled="FORM.isSubmit">
-                            <div ng-messages="fform.DESIGNATION.$error" role="alert" md-auto-hide="false">
-                                <div ng-message="required">Required</div>
-                            </div>
-                        </md-input-container>
-                    </div>
 
-                    <div layout="column" flex="30"> 
-                        <md-input-container>
-                            <input type="text" ng-model="FORM.REPMOBILENO" placeholder="Mobile No(Ex. 09268374958)" ng-disabled="FORM.isSubmit">
-                            <div ng-messages="fform.REPMOBILENO.$error" role="alert" md-auto-hide="false">
-                                <div ng-message="required">Required</div>
-                            </div>
-                        </md-input-container> 
-                    </div>
+                </md-card-content>
 
-                </div>   
+                <md-subheader>Representative</md-subheader>
+                <md-card-content layout="column" layout-gt-xs="row">
+                    <md-input-container flex>
+                        <input ng-model="FORM.REPRESENTATIVE" name="REPRESENTATIVE"  type="text" placeholder="Name" ng-disabled="FORM.readOnly" autocomplete="doNotAutoComplete">
+                        <div ng-messages="fform.REPRESENTATIVE.$error" role="alert" md-auto-hide="false">
+                            <div ng-message="required">Required</div>
+                        </div>
+                    </md-input-container>
+                    <md-input-container flex>
+                        <input ng-model="FORM.DESIGNATION" name="DESIGNATION"  type="text" placeholder="Designation" ng-disabled="FORM.readOnly"  autocomplete="doNotAutoComplete">
+                        <div ng-messages="fform.DESIGNATION.$error" role="alert" md-auto-hide="false">
+                            <div ng-message="required">Required</div>
+                        </div>
+                    </md-input-container>
+                    <md-input-container>
+                        <input ng-model="FORM.REPMOBILENO" name="REPMOBILENO" ng-pattern="/^09[0-9]{9}$/" type="text" placeholder="Mobile No." ng-disabled="FORM.readOnly" autocomplete="doNotAutoComplete">
+                        <div ng-messages="fform.REPMOBILENO.$error" role="alert" md-auto-hide="false">
+                            <div ng-message="required">Required</div>
+                            <div ng-message="pattern">Invalid Mobile No. (Ex. 09#########)</div>
+                        </div>
+                    </md-input-container>
+                </md-card-content>
 
-                <md-input-container>
-                    <input type="text" ng-model="FORM.ADDRESS" placeholder="Address" ng-disabled="FORM.isSubmit">
-                    <div ng-messages="fform.ADDRESS.$error" role="alert" md-auto-hide="false">
-                        <div ng-message="required">Required</div>
-                    </div>
-                </md-input-container>
+                <md-subheader>Proposal</md-subheader>
+                <md-card-content layout="column" layout-gt-xs="row">
+                    <md-input-container flex>
+                        <input type="date" ng-model="FORM.DATEPRESENTATION" placeholder="Date Presentation" ng-disabled="FORM.readOnly" aria-label="Date Presentation" autocomplete="doNotAutoComplete">
+                        <div ng-messages="fform.DATEPRESENTATION.$error" role="alert" md-auto-hide="false">
+                            <div ng-message="required">Required</div>
+                        </div>
+                    </md-input-container>
 
-                <div layout="column" layout-gt-xs="row" ng-show="CATEGORYVALUE == 1">
-                    <div layout="column" flex="30">
-                        <md-input-container>
-                            <input type="date" ng-model="FORM.DATEPROPOSAL"  placeholder="Date Proposal" aria-label="Date Proposal">
-                            <div ng-messages="fform.DATEPROPOSAL.$error" role="alert" md-auto-hide="false">
-                                <div ng-message="required">Required</div>
-                            </div>
-                        </md-input-container>
-                    </div>
-                    <div layout="column" flex="30">
-                        <md-input-container>
-                            <input type="date" ng-model="FORM.DATEPRESENTATION" placeholder="Date Presentation" aria-label="Date Presentation">
-                            <div ng-messages="fform.DATEPRESENTATION.$error" role="alert" md-auto-hide="false">
-                                <div ng-message="required">Required</div>
-                            </div>
-                        </md-input-container>
-                    </div>
-                    <div layout="column" flex="30">
-                        <md-input-container>
-                            <input type="date" ng-model="FORM.DATEFIRSTINVOICE" ng-disabled="Edit_Me() == 0" placeholder="Date First Invoice" aria-label="Date First Invoice">
-                            <div ng-messages="fform.DATEPRESENTATION.$error" role="alert" md-auto-hide="false">
-                                <div ng-message="required">Required</div>
-                            </div>
-                        </md-input-container>
-                    </div>
-                </div>
+                    <md-input-container flex>
+                        <input ng-model="FORM.DATEPROPOSAL"  type="date"  placeholder="Date Proposal" ng-disabled="FORM.readOnly" aria-label="Date Proposal" autocomplete="doNotAutoComplete">
+                        <div ng-messages="fform.DATEPROPOSAL.$error" role="alert" md-auto-hide="false">
+                            <div ng-message="required">Required</div>
+                        </div>
+                    </md-input-container>
+                </md-card-content>
 
-                <div layout="column" layout-gt-xs="row">
-                    <div layout="column" flex="50">
-                        <h5 style="font-size: 18px; margin: 10px 0px 20px 0px;">Reference</h5>
-                        <md-input-container>
-                            <input type="text" ng-model="FORM.CONTACTPERSON" placeholder="Contact Person" ng-disabled="FORM.isSubmit">
-                            <div ng-messages="fform.CONTACTPERSON.$error" role="alert" md-auto-hide="false">
-                                <div ng-message="required">Required</div>
-                            </div>
-                        </md-input-container>
+                <md-subheader>Sales Representative</md-subheader>
+                <md-card-content layout="column" >
 
-                        <md-input-container>
-                            <input type="number" ng-model="FORM.MOBILENO" placeholder="Mobile No" ng-disabled="FORM.isSubmit">
-                            <div ng-messages="fform.MOBILENO.$error" role="alert" md-auto-hide="false">
-                                <div ng-message="required">Required</div>
-                            </div>
-                        </md-input-container>
+                    <md-input-container>
+                        <label for="">Name</label>
+                        <md-select ng-model="FORM.SALESREPID" name="SALESREPID" ng-blur="search_SALESREPID='';" ng-disabled="!Me().isAdmin && !Me().isAccounting">
+                            <md-select-header>
+                                <input ng-model="search_SALESREPID" type="search"  ng-keydown="$event.stopPropagation()"  placeholder="Search" class="md-text"  aria-label="Sales Representative"> 
+                              </md-select-header>
+                            <md-option ng-repeat="(key, A) in UsersServices_List() | filter: search_SALESREPID" ng-value="A.ID">{{A.NAME}}</md-option>
+                        </md-select>
+                        <div ng-messages="fform.SALESREPID.$error" role="alert" md-auto-hide="false">
+                            <div ng-message="required">This is required.</div>
+                        </div>
+                    </md-input-container>
 
-                        <md-input-container>
-                            <input type="text" ng-model="FORM.POSITION" placeholder="Position" ng-disabled="FORM.isSubmit">
-                            <div ng-messages="fform.POSITION.$error" role="alert" md-auto-hide="false">
-                                <div ng-message="required">Required</div>
-                            </div>
-                        </md-input-container>
+                    <span ng-if="Me().isSales && FORM.ID>0" md-colors="{color:'warn-500'}" >Please call the accounting department to change the sales representative</span>
 
-                        <md-input-container>
-                            <input type="text" ng-model="FORM.EMAIL" placeholder="Email" ng-disabled="FORM.isSubmit">
-                            <div ng-messages="fform.EMAIL.$error" role="alert" md-auto-hide="false">
-                                <div ng-message="required">Required</div>
-                            </div>
-                        </md-input-container>
-                    </div>
+                </md-card-content>
 
-                    <div layout="column" flex="50">
-                        <h5 style="font-size: 18px; margin: 10px 0px 20px 0px;">Other Reference</h5>
-                        <md-input-container>
-                            <input type="text" ng-model="FORM.OTHERCONTACTPERSON" placeholder="Contact Person">
-                            <div ng-messages="fform.OTHERCONTACTPERSON.$error" role="alert" md-auto-hide="false">
-                                <div ng-message="required">Required</div>
-                            </div>
-                        </md-input-container>
-
-                        <md-input-container>
-                            <input type="number" ng-model="FORM.OTHERMOBILENO" placeholder="Mobile No">
-                            <div ng-messages="fform.OTHERMOBILENO.$error" role="alert" md-auto-hide="false">
-                                <div ng-message="required">Required</div>
-                            </div>
-                        </md-input-container>
-
-                        <md-input-container>
-                            <input type="text" ng-model="FORM.OTHERPOSITION" placeholder="Position">
-                            <div ng-messages="fform.OTHERPOSITION.$error" role="alert" md-auto-hide="false">
-                                <div ng-message="required">Required</div>
-                            </div>
-                        </md-input-container>
-
-                        <md-input-container>
-                            <input type="text" ng-model="FORM.OTHEREMAIL" placeholder="Email">
-                            <div ng-messages="fform.OTHEREMAIL.$error" role="alert" md-auto-hide="false">
-                                <div ng-message="required">Required</div>
-                            </div>
-                        </md-input-container>
-                    </div>
-                </div>
-
-                <div layout="column" layout-gt-xs="row" layout-align="space-between center" ng-if="Edit_Me() > 0">
-
-                    <div>
-                        <h5>Sales Invoice Record</h5>
-                    </div>
-
-                    <div class="xs-full-width" layout-align="start center" layout="column" layout-gt-xs="row">
-                       
-                        <div layout="row">
-                            <div class="xs-date">
-                                <md-input-container class="xs-full-width search-items date-search">
-                                    <input type="date" ng-model="search.datefrom" ng-model-options="{debounce:500}" placeholder="Date From" aria-label="Date From">
-                                    <div ng-messages="fform.datefrom.$error" role="alert" md-auto-hide="false">
+                <md-tabs  md-dynamic-height md-border-bottom class="md-primary md-no-ink-bar-color">
+                    <md-tab label="Contact Person">
+                        <md-content class="md-padding" layout="column" layout-gt-xs="row" layout-align-gt-xs="start start">
+                            <div layout="column" flex>
+                                <md-input-container>
+                                    <input ng-model="FORM.CONTACTPERSON"  name="CONTACTPERSON"  type="text" placeholder="Name 1" ng-disabled="FORM.readOnly" autocomplete="doNotAutoComplete">
+                                    <div ng-messages="fform.CONTACTPERSON.$error" role="alert" md-auto-hide="false">
                                         <div ng-message="required">Required</div>
                                     </div>
                                 </md-input-container>
-                            </div> 
-         
-                            <div class="date-dash">
-                                <span class="material-icons-outlined">remove</span>
-                            </div> 
-
-                            <div class="xs-date">
-                                <md-input-container class="xs-full-width search-items date-search">
-                                    <input type="date" ng-model="search.dateto" ng-model-options="{debounce:500}" placeholder="Date To" aria-label="Date To">
-                                    <div ng-messages="fform.dateto.$error" role="alert" md-auto-hide="false">
+        
+                                <md-input-container>
+                                    <input ng-model="FORM.MOBILENO"  name="MOBILENO" ng-pattern="/^09[0-9]{9}$/" type="text" placeholder="Mobile No" ng-disabled="FORM.readOnly" autocomplete="doNotAutoComplete">
+                                    <div ng-messages="fform.MOBILENO.$error" role="alert" md-auto-hide="false">
+                                        <div ng-message="required">Required</div>
+                                        <div ng-message="pattern">Invalid Mobile No. (Ex. 09#########)</div>
+                                    </div>
+                                </md-input-container>
+        
+                                <md-input-container>
+                                    <input ng-model="FORM.POSITION"  name="POSITION" type="text" placeholder="Position" ng-disabled="FORM.readOnly" autocomplete="doNotAutoComplete">
+                                    <div ng-messages="fform.POSITION.$error" role="alert" md-auto-hide="false">
                                         <div ng-message="required">Required</div>
                                     </div>
-                                </md-input-container> 
-                            </div> 
-                        </div>
+                                </md-input-container>
+        
+                                <md-input-container>
+                                    <input ng-model="FORM.EMAIL" name="EMAIL" type="email" ng-pattern="/^[a-zA-Z]+[a-zA-Z0-9._]+@[a-zA-Z]+\.[a-zA-Z.]{2,7}$/" placeholder="Email" ng-disabled="FORM.readOnly" autocomplete="doNotAutoComplete">
+                                    <div ng-messages="fform.EMAIL.$error" role="alert" md-auto-hide="false">
+                                        <div ng-message="required">Required</div>
+                                        <div ng-message="pattern">Invalid email</div>
+                                    </div>
+                                </md-input-container>
+                            </div>
+        
+                            <div layout="column" flex>
+                                <md-input-container>
+                                    <input ng-model="FORM.OTHERCONTACTPERSON" name="OTHERCONTACTPERSON" type="text" placeholder="Name 2" ng-disabled="FORM.readOnly" autocomplete="doNotAutoComplete">
+                                    <div ng-messages="fform.OTHERCONTACTPERSON.$error" role="alert" md-auto-hide="false">
+                                        <div ng-message="required">Required</div>
+                                    </div>
+                                </md-input-container>
+        
+                                <md-input-container>
+                                    <input ng-model="FORM.OTHERMOBILENO" name="OTHERMOBILENO" ng-pattern="/^09[0-9]{9}$/" type="text"  placeholder="Mobile No" ng-disabled="FORM.readOnly" autocomplete="doNotAutoComplete">
+                                    <div ng-messages="fform.OTHERMOBILENO.$error" role="alert" md-auto-hide="false">
+                                        <div ng-message="required">Required</div>
+                                        <div ng-message="pattern">Invalid Mobile No. (Ex. 09#########)</div>
+                                    </div>
+                                </md-input-container>
+        
+                                <md-input-container>
+                                    <input ng-model="FORM.OTHERPOSITION" name="OTHERPOSITION" type="text" placeholder="Position" ng-disabled="FORM.readOnly" autocomplete="doNotAutoComplete">
+                                    <div ng-messages="fform.OTHERPOSITION.$error" role="alert" md-auto-hide="false">
+                                        <div ng-message="required">Required</div>
+                                    </div>
+                                </md-input-container>
+        
+                                <md-input-container>
+                                    <input ng-model="FORM.OTHEREMAIL" name="OTHEREMAIL" type="email" ng-pattern="/^[a-zA-Z]+[a-zA-Z0-9._]+@[a-zA-Z]+\.[a-zA-Z.]{2,7}$/" placeholder="Email" ng-disabled="FORM.readOnly" autocomplete="doNotAutoComplete">
+                                    <div ng-messages="fform.OTHEREMAIL.$error" role="alert" md-auto-hide="false">
+                                        <div ng-message="required">Required</div>
+                                        <div ng-message="pattern">Invalid email</div>
+                                    </div>
+                                </md-input-container>
+                            </div>
+                        </md-content>
+                    </md-tab>   
+                    
+                    <md-tab label="Assessment Logs">
+                        <md-content class="md-padding" >
+                            <div>Sorry, still in maintenance</div>                            
+                        </md-content>
+                    </md-tab>
+                </md-tabs>
 
-                        <div layout="row">
-                            <md-button ng-click="Customer_Invoice_List()" class="a md-fab md-primary md-hue-2 sir" aria-label="Get Invoice">
-                                <md-icon class="material-icons-outlined pointer">search</md-icon>
-                            </md-button>
-                        </div> 
-
-                    </div>
-
-                </div>
-
-                <div class="table-contents" ng-if="Edit_Me() > 0">
-                    <table class="adjust-space mdl-data-table mdl-js-data-table mdl-shadow--2dp">
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>INVOICE DATE</th>
-                                <th>SALES REP</th>
-                                <th>SI NO</th>
-                                <th>AGE DAY</th>
-                                <th>VAT AMOUNT</th>
-                                <th>AMOUNT</th>
-                                <th>PAYMENT</th>
-                                <th>BALANCE</th>
-                            </tr> 
-                        </thead>
-                        <tbody>                            
-                            <tr ng-repeat="(key,I) in LIST">
-                                <td>
-                                    <span ng-bind="I.ID"></span>
-                                </td>                                
-                                <td> 
-                                    <span ng-bind="I.DELIVERYDATE"></span>
-                                </td>
-                                <td> 
-                                    <span ng-bind="I.SALESREP"></span>
-                                </td>
-                                <td> 
-                                    <span ng-bind="I.CSINO"></span>
-                                </td>
-                                <td> 
-                                    <span ng-bind="I.AGEDAY"></span>
-                                </td>
-                                <td>
-                                    <span ng-bind="I.TOTALVATAMOUNT"></span>
-                                </td>                                
-                                <td> 
-                                    <span ng-bind="I.TOTALAMOUNT"></span>
-                                </td>
-                                <td> 
-                                    <span ng-bind="I.SUBTOTAL"></span>
-                                </td>
-                                <td> 
-                                    <span ng-bind="I.BALANCE"></span>
-                                </td>
-                                <td class="align-right">
-                                    <md-menu>
-                                        <md-button ng-click="$mdMenu.open()" ng-disabled="A.isDeleting" class="md-icon-button md-primary">
-                                            <md-icon ng-hide="A.isDeleting" class="material-icons">more_vert</md-icon>
-                                            <md-progress-circular ng-show="A.isDeleting" md-mode="indeterminate" md-diameter="20" class="mx-auto"></md-progress-circular>
-                                        </md-button>
-                                        <md-menu-content>
-                                            <md-menu-item>
-                                                <md-button ng-if="A.STOCKOUTID != 0" href="#!/invoicing/{{I.ID}}"><md-icon class="material-icons-outlined">view_list</md-icon>View More</md-button>
-
-                                                <md-button ng-if="A.STOCKOUTID == 0" href="#!/directinvoicing/{{I.ID}}"><md-icon class="material-icons-outlined">view_list</md-icon>View More</md-button>
-                                            </md-menu-item>
-                                        </md-menu-content>
-                                    </md-menu> 
-                                </td>
-                            </tr>
-
-                            <tr ng-if="FORM.DETAILS.length == 0">
-                                <td colspan="12" style="text-align: center !important;">
-                                    <span ng-if="search.name.length == 0">No Invoice Record</span>
-                                    <span ng-if="search.name.length > 0">Search not found</span>
-                                </td>
-                            </tr>
-                        
-                        </tbody>
-                    </table>
-                </div>
-
-                <!-- desktop total amount -->
-                <table class="xs-hide mdl-data-table mdl-js-data-table mdl-shadow--2dp total-footer" ng-if="Edit_Me() > 0">
-                    <tbody class="summation">
-                        <tr>
-                            <td class="total-price">
-                                <span class="inv-total-grid">
-                                    <span class="align-left"> 
-                                        <span class="lg-total-label">Count(s)</span> 
-                                        <span>{{FORM.COUNT}}</span>
-                                    </span>
-                                    <span class="lg-inv-amount"> 
-                                        <span class="lg-total-label">Total Amount</span> 
-                                        <span>{{FORM.TOTALAMOUNT | number:2}}</span>
-                                    </span>
-                                    <span class="lg-inv-payment"> 
-                                        <span class="lg-total-label">Total Payment</span> 
-                                        <span>{{FORM.TOTALPAYMENT | number:2}}</span>
-                                    </span>
-                                    <span class="align-right"> 
-                                        <span class="lg-total-label">Total Balance</span> 
-                                        <span>{{FORM.TOTALBALANCE | number:2}}</span>
-                                    </span>
-                                </span>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-
-                <!-- mobile total quantity -->
-                <div class="xs-show">
-                    <table class="mdl-data-table mdl-js-data-table mdl-shadow--2dp" ng-if="Edit_Me() > 0">
-                        <tbody>
-                            <tr> 
-                                <td>
-                                    <span class="xs-total-grid"> 
-                                        <span class="xs-total-label">Count(s)</span> 
-                                        <span class="align-right">{{FORM.COUNT}}</span>
-                                    </span>
-                                </td>
-                            </tr>
-                            <tr> 
-                                <td>
-                                    <span class="xs-total-grid"> 
-                                        <span class="xs-total-label">Total Amount</span> 
-                                        <span class="align-right">{{FORM.TOTALAMOUNT | number:2}}</span>
-                                    </span>
-                                </td>
-                            </tr> 
-                            <tr> 
-                                <td>
-                                    <span class="xs-total-grid"> 
-                                        <span class="xs-total-label">Total Payment</span> 
-                                        <span class="align-right">{{FORM.TOTALPAYMENT | number:2}}</span>
-                                    </span>
-                                </td>
-                            </tr>
-                            <tr> 
-                                <td>
-                                    <span class="xs-total-grid"> 
-                                        <span class="xs-total-label">Total Balance</span> 
-                                        <span class="align-right">{{FORM.TOTALBALANCE | number:2}}</span>
-                                    </span>
-                                </td>
-                            </tr>
-                        </tbody> 
-                    </table> 
-                </div>  
-
-                <div layout="row" style="margin-top: 2vh;" ng-if="Edit_Me() > 0">
-                    <md-button type="button" class="md-primary md-raised remove-margin" layout-align="center center" style="padding: 0 20px;" ng-click="Get_Assessment($event, FORM)">
-                        <span>Assesssment</span>
-                    </md-button>
-                    <div layout="row" class="checkassesment" ng-show="FORM.CHECKASSESSMENT > 0">
-                        <md-checkbox class="assessmentdate" ng-disabled="true" aria-label="Assesssment Date" ng-checked="true"></md-checkbox>
-                        <span class="assessmentlabel">{{FORM.ASSESSMENTDATE | date:'MM/dd/yyyy'}} ~ <span>({{FORM.ASSESSMENTDAYS}} days)</span></span>
-                    </div>
-                </div>
-
-            </md-card-content>
-
-            <!-- footer -->
-            <div class="form-footer" layout="column" layout-gt-xs="row" >
-
-                <md-input-container class="md-padding" style="margin: 0; width: 100%;">
-                    <md-switch ng-model="FORM.CANCELLED" ng-if="Edit_Me() > 0 && Session_Me().isAdmin" style="margin: 0;">Delete</md-switch>
-                </md-input-container>
-
-                <md-dialog-actions layout="column" layout-gt-xs="row" layout-align-gt-xs="end center">
-                    <md-button ng-disabled="FORM.isSubmit || fform.$invalid" type="submit" class="md-primary md-raised" layout="row" layout-align="center center">
+                <div layout="column" layout-gt-xs="row" layout-align-gt-xs="end center">
+                    <md-button  ng-disabled="FORM.isSubmit || fform.$invalid || FORM.readOnly" type="submit" class="md-primary md-raised" layout="row" layout-align="center center">
                         <span ng-hide="FORM.isSubmit">Save</span>
                         <md-progress-circular ng-show="FORM.isSubmit" md-mode="indeterminate" md-diameter="20" class="mx-auto"></md-progress-circular>
                     </md-button>
-                    <md-button href="#!/customers" type="button" ng-disabled="FORM.isSubmit">Cancel</md-button>
-                </md-dialog-actions>
-                
-            </div>
+                    <md-button href="#!/clients" type="button" ng-disabled="FORM.isSubmit">Cancel</md-button>
+                </div>
 
-        </form>
-    </md-card>
-
+            </md-card>
+        </div>
+    </form>
 </section>

@@ -1,6 +1,6 @@
 {
-    "name" : "App",
-    "short_name" : "Sales",
+    "name" : "Sales Management",
+    "short_name" : "CDS Sales",
     "id" : "https://sales.cerebrodiagnostics.com/",
     "start_url" : "https://sales.cerebrodiagnostics.com/",
     "scope" : "https://sales.cerebrodiagnostics.com/",

@@ -4,20 +4,18 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 class Inventory extends CI_Controller {
  
 	public function index($i1='', $i2='', $i3='', $i4='', $i5=''){ 
-		// already login with session
-		if( isset($this->session->USERID) ){ 
 
-			if( $this->session->POSITION == 'ADMINISTRATOR' ){
-				$this->Admin($i1, $i2, $i3, $i4, $i5);
+		if( isset($this->session->ID) ){ 
+
+			if( $i1 == 'stockout' && $i2 == 'search'){
+				$this->load->model('m_stockout');
+				echo json_encode($this->m_stockout->Search()); 
 			}
-			else{
-				$this->Client($i1, $i2, $i3, $i4, $i5); 
+			else if( $i1 == 'stockout' && $i2 == 'unstock-orders'){
+				$this->load->model('m_stockout');
+				echo json_encode($this->m_stockout->Unstock_Orders()); 
 			}
-		}	 
-		else{
-			// no session / sample			
-			$this->Client($i1, $i2, $i3, $i4, $i5); 
-		}
+		}	
 	}
 
 	private function Admin($i1, $i2, $i3, $i4, $i5){  

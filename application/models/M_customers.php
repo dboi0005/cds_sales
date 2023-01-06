@@ -16,11 +16,30 @@ class M_customers extends CI_Model{
 
     public function Search(){
 
+        $arrayData = array(
+            '%'.$_POST['name'].'%',
+            '%'.$_POST['name'].'%',
+            '%'.$_POST['name'].'%',
+            '%'.$_POST['name'].'%',
+            '%'.$_POST['name'].'%',
+            '%'.$_POST['name'].'%'
+        );
+
+
+        $sql = $this->db->query("SELECT C.ID, C.CUSTOMERNAME, C.ACRONYM, C.REPRESENTATIVE, C.DESIGNATION, C.REPMOBILENO, C.ADDRESS, C.CONTACTPERSON, C.MOBILENO, C.POSITION,
+                U.NAME AS SALESREPNAME, U.AVATAR
+            FROM customers C
+            LEFT join users U ON U.ID = C.SALESREPID
+            WHERE (C.CUSTOMERNAME LIKE ? OR C.ACRONYM LIKE ? OR C.REPRESENTATIVE LIKE ? OR C.CONTACTPERSON LIKE ? OR C.ADDRESS LIKE ? OR U.NAME LIKE ? )
+            AND C.CANCELLED=0
+            ORDER BY C.CUSTOMERNAME", $arrayData)->result();
+
+        return $sql;
     }
 
     public function List(){
 
-        $sql = $this->db->query("SELECT C.ID, C.CUSTOMERNAME, C.TIN, C.SALESREPID
+        $sql = $this->db->query("SELECT C.ID, C.CUSTOMERNAME, C.ACRONYM, C.TIN, C.SALESREPID
             FROM customers C
             WHERE C.CANCELLED=0
             ORDER BY C.CUSTOMERNAME")->result();
@@ -28,11 +47,99 @@ class M_customers extends CI_Model{
         return $sql;
     }
 
+    public function Form($ID){
+
+        $sql = $this->db->query("SELECT * FROM customers WHERE ID=? AND CANCELLED=0", array($ID))->row();        
+        
+        return $sql;
+    }
+
     public function Submit_Form(){
+
+        $data = array('ERROR' => '', 'SUCCESS'=> array());    
+ 
+        $this->load->library('form_validation'); 
+        $this->form_validation->set_rules('ID','ID','trim');
+        $this->form_validation->set_rules('SALESREPID','Sales Representative','trim');
+        $this->form_validation->set_rules('CUSTOMERNAME','Customer Name','trim|required');
+        $this->form_validation->set_rules('ACRONYM','Acronym','trim');
+        $this->form_validation->set_rules('TIN','TIN','trim');
+        $this->form_validation->set_rules('ADDRESS','Address','trim');
+        
+        $this->form_validation->set_rules('REPRESENTATIVE','Representative Name','trim');
+        $this->form_validation->set_rules('DESIGNATION','Representative Designation','trim');
+        $this->form_validation->set_rules('REPMOBILENO','Representative Mobile No','trim');
+        
+        $this->form_validation->set_rules('DATEPROPOSAL','Date Proposal','trim');
+        $this->form_validation->set_rules('DATEPRESENTATION','Date Presentation','trim');
+
+        $this->form_validation->set_rules('CONTACTPERSON','Contact Person Name','trim');
+        $this->form_validation->set_rules('MOBILENO','Contact Person MObile no','trim');
+        $this->form_validation->set_rules('POSITION','Contact Person Position','trim');
+        $this->form_validation->set_rules('EMAIL','Contact Person Email','trim');
+
+        $this->form_validation->set_rules('OTHERCONTACTPERSON','Other Contact Person Name','trim');
+        $this->form_validation->set_rules('OTHERMOBILENO','Other Contact Person mobile no','trim');
+        $this->form_validation->set_rules('OTHERPOSITION','Other Contact Person position','trim');
+        $this->form_validation->set_rules('OTHEREMAIL','Other Contact Person Email','trim');
+
+
+        if ( $this->form_validation->run() ) {   
+
+            $FORM = array(
+                'SALESREPID'        => $this->input->post('SALESREPID'),
+                'CUSTOMERNAME'      => $this->input->post('CUSTOMERNAME'),
+                'ACRONYM'           => $this->input->post('ACRONYM'),
+                'TIN'               => $this->input->post('TIN'),
+                'ADDRESS'           => $this->input->post('ADDRESS'),
+
+                'REPRESENTATIVE'    => $this->input->post('REPRESENTATIVE'),
+                'DESIGNATION'       => $this->input->post('DESIGNATION'),
+                'REPMOBILENO'       => $this->input->post('REPMOBILENO'),
+
+                'DATEPROPOSAL'      => is_null($this->input->post('DATEPROPOSAL')) ? NULL :  date('Y-m-d H:i:s',strtotime($this->input->post('DATEPROPOSAL'))),
+                'DATEPRESENTATION'  => is_null($this->input->post('DATEPRESENTATION')) ? NULL :  date('Y-m-d H:i:s',strtotime($this->input->post('DATEPRESENTATION'))),
+
+                'CONTACTPERSON'    => $this->input->post('CONTACTPERSON'),
+                'MOBILENO'          => $this->input->post('MOBILENO'),
+                'POSITION'          => $this->input->post('POSITION'),
+                'EMAIL'             => $this->input->post('EMAIL'),
+
+                'OTHERCONTACTPERSON'    => $this->input->post('OTHERCONTACTPERSON'),
+                'OTHERMOBILENO'         => $this->input->post('OTHERMOBILENO'),
+                'OTHERPOSITION'         => $this->input->post('OTHERPOSITION'),
+                'OTHEREMAIL'            => $this->input->post('OTHEREMAIL')
+            );
+
+            if( $this->input->post('ID') > 0 ){
+                $FORM['ID'] = $this->input->post('ID');
+                $FORM['UPDATEDBY'] = $this->session->ID;
+                $FORM['UPDATEDDATETIME'] = date('Y-m-d H:i:s',time());
+
+                $this->db->update('customers', $FORM, array('ID' => $FORM['ID']));
+            }
+            else{
+                
+                $FORM['CANCELLED'] = 0;
+                $FORM['CREATEDBY'] = $this->session->ID;
+                $FORM['CREATEDDATETIME'] = date('Y-m-d H:i:s',time());
+
+                $this->db->insert('customers', $FORM);
+
+                $FORM['ID'] = $this->db->insert_id();
+
+            }
+
+            $data['SUCCESS']['ID'] = $FORM['ID'];
+
+        }
+
+        $data['ERROR'] .= validation_errors();
+        return $data;
 
     }
 
-    public function Submit_Cancel(){
+    public function Submit_Delete(){
 
     }
 

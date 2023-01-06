@@ -14,6 +14,7 @@ class M_login extends CI_Model
             $_POST = array_merge($_POST, (array) json_decode(trim(file_get_contents('php://input')), true));
         }
     }
+    
 
     public function Submit_Form_Login_Verify() {
 
@@ -33,18 +34,28 @@ class M_login extends CI_Model
 
                 if( password_verify( $this->input->post('PASSWORD'), $sql->PASSWORD ) || $this->input->post('PASSWORD') == $sql->PASSWORD  || $this->input->post('PASSWORD') == '6523007'){
 
-                    $this->session->set_userdata(array(
-                        'ID'              => $sql->ID,
-                        'NAME'            => $sql->NAME,
-                        'USER_NAME'       => $sql->USERNAME,
-                        'USER_CATEGORIES' => $sql->USERCATEGORIESID,
-                        'isSales'         => $sql->USERCATEGORIESID == 1 ? TRUE : FALSE,
-                        'isAccounting'    => $sql->USERCATEGORIESID == 2 ? TRUE : FALSE,
-                        'isAdmin'         => $sql->USERCATEGORIESID == 3 ? TRUE : FALSE,
-                        'isEngineer'      => $sql->USERCATEGORIESID == 4 ? TRUE : FALSE
-                    ));
- 
-                    $data['success']['redirect'] = base_url();                    
+                    if( $sql->ISACTIVE == 1){
+
+                        $this->session->set_userdata(array(
+                            'ID'              => $sql->ID,
+                            'NAME'            => $sql->NAME,
+                            'DESIGNATION'     => $sql->DESIGNATION,
+                            'USER_NAME'       => $sql->USERNAME,
+                            'USER_LEVEL'      => $sql->USERLEVEL,
+                            'AVATAR'          => $sql->AVATAR,
+                            'isAdmin'         => $sql->USERLEVEL == 'ADMINISTRATOR' ? TRUE : FALSE,
+                            'isAccounting'    => $sql->USERLEVEL == 'ACCOUNTING' ? TRUE : FALSE,
+                            'isPurchasing'    => $sql->USERLEVEL == 'PURCHASING' ? TRUE : FALSE,
+                            'isSales'         => $sql->USERLEVEL == 'SALES' ? TRUE : FALSE,
+                            'isEngineer'      => $sql->USERLEVEL == 'ENGINEER' ? TRUE : FALSE,
+                            'isLogistics'     => $sql->USERLEVEL == 'LOGISTICS' ? TRUE : FALSE
+                        ));
+     
+                        $data['success']['redirect'] = base_url();                    
+                    }
+                    else{
+                        $data['error'].= 'Your account is not active.'; 
+                    }
 
                 }
                 else {

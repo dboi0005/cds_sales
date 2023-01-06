@@ -74,10 +74,10 @@ $active_group = 'default';
 $query_builder = TRUE;
 
 $db['default'] = array(
-	'dsn'	=> '',
-	'hostname' => 'localhost',
-	'username' => 'root',
-	'password' => '',
+	'dsn' => '',
+	'hostname' => 'DESKTOP-MPAIM93',
+	'username' => 'cdsadmin',
+	'password' => 'cds6523007',
 	'database' => 'cerebro_sales',
 	'dbdriver' => 'mysqli',
 	'dbprefix' => '',

@@ -4,20 +4,50 @@ app.factory('Global',function ($mdToast, $mdDialog, $log, $http, $rootScope ) {
     var baseUrl = GLOBAL_BASEURL;
     var me = {};
     var httpConfig = {headers:{'X-Requested-With' :'XMLHttpRequest'}};
-    var page = {title:'', activebutton : ''}
-    var pagetitle = '';
+    var page = {title:'', backUrl : null, isLoading: false}
 
+    
     //DEPRECATED
     var USER = {
-        CATEGORIES: GLOBAL_USER_CATEGORIES = null?[]:JSON.parse(GLOBAL_USER_CATEGORIES),
         isAdmin: false
     };
 
     
-
     var NID = 0;
 
     return{
+        Set_Me: function(){
+            me = {
+                ID: parseInt(GLOBAL_USER_ID),
+                NAME: GLOBAL_NAME,
+                DESIGNATION: GLOBAL_DESIGNATION,
+                USERNAME: GLOBAL_USER_NAME,
+                USERLEVEL: GLOBAL_USER_LEVEL,
+                AVATAR: GLOBAL_AVATAR ? (GLOBAL_BASEURL + GLOBAL_AVATAR) : (GLOBAL_BASEURL + '/uploads/avatar/default.jpg'),
+                UNFILTER_AVATAR: GLOBAL_AVATAR,
+
+                isAdmin: GLOBAL_Is_Admin == 1 ? true : false,
+                isAccounting: GLOBAL_Is_Accounting == 1 ? true : false,
+                isPurchasing: GLOBAL_Is_Purchasing == 1 ? true : false,
+                isSales: GLOBAL_Is_Sales == 1 ? true : false,
+                isEngineer: GLOBAL_Is_Engineer == 1 ? true : false,
+                isLogistics: GLOBAL_Is_Logistics == 1 ? true : false,
+            } 
+
+            me.AVATAR = me.AVATAR + '?v='+ (new Date()).toISOString() ;
+
+            if( ! me.DESIGNATION ){
+                me.DESIGNATION = me.USERLEVEL;
+            }
+        },
+        Me: function(){
+            return me;
+        }, 
+
+        Set_Page: function(title, backUrl){
+            page.title = title;
+            page.backUrl = backUrl ? backUrl : null
+        },
         Page : function(){
             return page;
         },
@@ -61,42 +91,18 @@ app.factory('Global',function ($mdToast, $mdDialog, $log, $http, $rootScope ) {
 
             });
         },
+        Avatar_Check: function(imageUrl){
 
-        Set_Me: function(){
-            me = {
-                ID: parseInt(GLOBAL_USER_ID),
-                NAME: GLOBAL_NAME,
-                USERNAME: GLOBAL_USER_NAME,
-                isSales: GLOBAL_Is_Sales == 1 ? true : false,
-                isAccounting: GLOBAL_Is_Accounting == 1 ? true : false,
-                isAdmin: GLOBAL_Is_Admin == 1 ? true : false,
-                isEngineer: GLOBAL_Is_Engineer == 1 ? true : false,
-            } 
-        },
-        Me: function(){
-            return me;
-        },
-
-        //deprecated
-        Session_Get_Me:function(){
-            return USER; 
-        },
-        Session_Set_Me:function(){
-            if(USER.CATEGORIES == 3){ 
-               USER.isAdmin = true; 
+            if( imageUrl != null){
+                return {isValid: true, url: GLOBAL_BASEURL + imageUrl}
+            }
+            else{
+                return {isValid: false, url: GLOBAL_BASEURL + '/uploads/avatar/default.jpg'}
             }
         },
-        Edit_Get_Me:function(){
-            return NID;
-        },
-        Edit_Set_Me:function(ID){
-            NID = ID;
-        },
-
-        
         SignaturePad: function (ev, SIGN) { 
 
-            let result = $mdDialog.show({
+            return $mdDialog.show({
 
                 templateUrl: 'views/dialog_signature_pad.html',
                 locals:{
@@ -107,46 +113,34 @@ app.factory('Global',function ($mdToast, $mdDialog, $log, $http, $rootScope ) {
                 multiple: true,
                 controller: function($scope, dataToPass, $mdDialog, $http, Global){
 
-                    $scope.PASS = dataToPass;
-                    $scope.SIGNATURE ='';
+                    $scope.signaturePad = null;
 
                     $scope.cancel = function(){
                         $mdDialog.cancel();
                     };
 
-                    $scope.hide = function(items){
-                        $mdDialog.hide(items);
-                    };
-
                     $scope.Set_Signature = function(){
+
                         var canvas = document.getElementById("dialog-signature-pad");
+
                         $scope.signaturePad = new SignaturePad(canvas,{
-                            penColor: '#000',
+                            penColor: 'rgb(0, 0, 0)',
                             width: 300,
-                            height: 190
+                            height: 180
                         });
-                  
-                        $scope.signaturePad.penColor = "#000";
-                        $scope.signaturePad.fromDataURL($scope.SIGNATURE);
                     }
 
-                    $scope.Capture_Signature = function(){     
+                    $scope.Capture_Signature = function(){  
 
-                        dataToPass.SIGNATURE = $scope.signaturePad.toDataURL()               
                         if( $scope.signaturePad.isEmpty() ){
-
-                            $scope.SIGNATURE = '';
+                            $mdDialog.hide(null);
                         }
                         else{
-
-                            $scope.SIGNATURE = $scope.signaturePad.toDataURL();
-                            $scope.hide(dataToPass);
+                            $mdDialog.hide($scope.signaturePad.toDataURL());
                         }
                     }
 
-                    $scope.Clear = function(){
-
-                        $scope.SIGNATURE = '';    
+                    $scope.Clear = function(){  
                         $scope.signaturePad.clear();   
                         $scope.signaturePad.penColor = $scope.colorSel ? $scope.colorSel : 'rgb(1,1,1)';    
                     }
@@ -154,19 +148,34 @@ app.factory('Global',function ($mdToast, $mdDialog, $log, $http, $rootScope ) {
                     $scope.Init = function(){
                         setTimeout( function(){
                             $scope.Set_Signature();
-                        }, 100 ) 
+                        }, 200 ) 
                     };
                 },
 
             })
             .then(function(answer) {
-              return answer;
+                return answer;
             },function(test){
-                
+                return false;
             });
+        },
 
-            return result;
-        }
+
+        // ==== == deprecated
+        Session_Get_Me:function(){
+            return USER; 
+        },
+        Session_Set_Me:function(){
+            if(USER.CATEGORIES == 3){ USER.isAdmin = true;  }
+        },
+        Edit_Get_Me:function(){
+            return NID;
+        },
+        Edit_Set_Me:function(ID){
+            NID = ID;
+        },
+       
+        
 
 
     }

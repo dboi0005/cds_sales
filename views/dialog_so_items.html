@@ -1,0 +1,50 @@
+<md-dialog aria-label="Client Items & Prices" ng-init="Init()" class="dialog-md">
+    <md-toolbar>
+        <div class="md-toolbar-tools">  
+            <h2>Client Items & Prices</h2>
+        </div>
+    </md-toolbar>
+    <md-dialog-content>
+        <div class="primary-loading" ng-show="isLoading">
+            <md-progress-circular class="circular-loading" md-mode="query"></md-progress-circular>
+        </div>
+
+        <div class="table-responsive dialog-full-table scroll">
+            <table class="mdl-data-table fixed inputs">
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Unit</th>
+                        <th>VAT</th>
+                        <th>Price</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="(key, A) in Data()">
+                        <td>{{A.ITEM_NAME}}</td>
+                        <td>{{A.UNIT}}</td>
+                        <td>
+                            <span md-colors="{background: A.VAT ? 'blue-200' : 'grey-200'}" class="pills">VAT</span>
+                        </td>
+                        <td>
+                            <div class="text-sm-right">{{A.PRICE|number:2}}</div>
+                        </td>
+                        <td class="actions">
+                            <div class="py-1">
+                                <md-checkbox ng-model="A.isSelect" aria-label="selected item"></md-checkbox>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr ng-if="Data().length == 0">
+                        <td colspan="20" ><div class="text-center p-3">No item found. Please add item and price at Prices page.</div></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </md-dialog-content>
+    <md-dialog-actions layout="row" layout-align="end center">
+        <md-button ng-click="Add()" ng-disabled="data.length == 0" class="md-primary">Add</md-button>
+        <md-button ng-click="Cancel()">Cancel</md-button>
+    </md-dialog-actions>
+  </md-dialog>

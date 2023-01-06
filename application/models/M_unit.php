@@ -7,19 +7,32 @@ class M_unit extends CI_Model{
 
         $this->load->database(); 
 
-        // Without this code, POST variables from angularjs ajax cant access
         if(isset($_SERVER["CONTENT_TYPE"]) && strpos($_SERVER["CONTENT_TYPE"], "application/json") !== false) {
             $_POST = array_merge($_POST, (array) json_decode(trim(file_get_contents('php://input')), true));
         }
     }
 
+
     public function Search(){
 
+        $sql = $this->db->query("SELECT  ID, CODE, UNIT, DESCRIPTION, ACTIVE
+                    
+            FROM unit 
+            WHERE  (CODE LIKE ? OR UNIT LIKE ?) AND CANCELLED=0
+            ORDER BY UNIT
+            LIMIT ? OFFSET ?", array(
+            '%'.$_POST['name'].'%',
+            '%'.$_POST['name'].'%',
+            $_POST['LIMIT'],
+            $_POST['ROW']
+        ))->result();
+
+        return $sql;
     }
 
     public function List(){
 
-        $sql = $this->db->query("SELECT ID, UNIT, CODE 
+        $sql = $this->db->query("SELECT ID, UNIT, CODE, ACTIVE
             FROM unit 
             WHERE CANCELLED=0  
             ORDER BY UNIT ASC")->result();
@@ -28,12 +41,65 @@ class M_unit extends CI_Model{
     }
 
 
+    public function Form($ID){
+
+        $sql = $this->db->query("SELECT * FROM unit WHERE ID=? AND CANCELLED=0", array($ID))->row();        
+        
+        return $sql;
+    }
+
+
     public function Submit_Form(){
+
+        $data = array('ERROR' => '', 'SUCCESS'=> array());    
+ 
+        $this->load->library('form_validation'); 
+        $this->form_validation->set_rules('ID','ID','trim');
+        $this->form_validation->set_rules('CODE','Code','trim|required');
+        $this->form_validation->set_rules('UNIT','Unit','trim|required');
+        $this->form_validation->set_rules('DESCRIPTION','Description','trim');
+        $this->form_validation->set_rules('ACTIVE','Active','trim');
+
+
+        if ( $this->form_validation->run() ) {   
+
+            $FORM = array(
+                'CODE'          => $this->input->post('CODE'),
+                'UNIT'          => $this->input->post('UNIT'),
+                'DESCRIPTION'   => $this->input->post('DESCRIPTION'),
+                'ACTIVE'        => (Boolean)$this->input->post('ACTIVE') ? 1 : 0
+            );
+
+            if( $this->input->post('ID') > 0 ){
+                $FORM['ID'] = $this->input->post('ID');
+                $FORM['UPDATEDBY'] = $this->session->ID;
+                $FORM['UPDATEDDATETIME'] = date('Y-m-d H:i:s',time());
+
+                $this->db->update('unit', $FORM, array('ID' => $FORM['ID']));
+            }
+            else{
+                
+                $FORM['CANCELLED'] = 0;
+                $FORM['CREATEDBY'] = $this->session->ID;
+                $FORM['CREATEDDATETIME'] = date('Y-m-d H:i:s',time());
+
+                $this->db->insert('unit', $FORM);
+
+                $FORM['ID'] = $this->db->insert_id();
+
+            }
+
+            $data['SUCCESS']['ID'] = $FORM['ID'];
+
+        }
+
+        $data['ERROR'] .= validation_errors();
+        return $data;
 
     }
 
 
-    public function Submit_Cancel(){
+    public function Submit_Delete(){
 
     }
 
@@ -216,4 +282,6 @@ class M_unit extends CI_Model{
         return array('FORM' => $sql);
     }
  
+
+    
 }

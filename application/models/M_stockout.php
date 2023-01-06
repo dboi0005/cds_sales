@@ -13,6 +13,63 @@ class M_stockout extends CI_Model{
         }
     }
 
+    public function Search(){
+
+        $arrayData = array(
+            date('Y-m-d',strtotime($_POST['dateFrom'])),  
+            date('Y-m-d',strtotime($_POST['dateTo'])),
+            $_POST['name'],  
+            $_POST['name'],    
+            '%'.$_POST['name'].'%',  
+            '%'.$_POST['name'].'%'
+        );
+     
+                
+        $sql = $this->db->query("SELECT S.ID, S.CREATEDBY, S.STOCKDATE, S.POSTED, S.POSTEDDATETIME,
+                C.CUSTOMERNAME,
+                U.NAME AS SALESREPNAME, U.AVATAR, U.DESIGNATION,            
+                U1.NAME AS STOCKNAME, U1.AVATAR AS AVATAR1, U1.DESIGNATION AS DESIGNATION1
+                    
+            FROM stockout S
+            INNER JOIN orders O ON O.ID = S.SOID
+            INNER JOIN customers C ON C.ID = O.CUSTOMERID
+            INNER JOIN users U ON U.ID = O.ORDEREDBY 
+            INNER JOIN users U1 ON U1.ID = S.STOCKBY 
+            WHERE  S.STOCKDATE BETWEEN ? AND ? 
+            AND (S.ID=? OR S.SOID = ? OR C.CUSTOMERNAME LIKE ? OR U.NAME LIKE ?) 
+            AND S.CANCELLED=0
+            ORDER BY S.STOCKDATE DESC, S.ID DESC ", $arrayData)->result();
+
+        return $sql;
+    }
+
+    public function Unstock_Orders(){
+
+        $sql = $this->db->query("SELECT O.ID, O.PONO, O.PODATE, 
+                C.CUSTOMERNAME,
+                U.NAME AS SALESREPNAME, U.AVATAR, U.DESIGNATION ,
+                I.ITEM_NAME,
+                OD.QUANTITY,
+                SUM(SOD.QUANTITY) AS OUT_QUANTITY
+
+            FROM orders O 
+            INNER JOIN customers C ON C.ID = O.CUSTOMERID
+            INNER JOIN users U ON U.ID = O.ORDEREDBY  
+
+            INNER JOIN orderdetails OD ON OD.HEADERID = O.ID
+            INNER JOIN items I ON I.ID = OD.ITEMID
+            LEFT JOIN stockoutdetails SOD ON SOD.SODID = OD.ID AND SOD.CANCELLED=0
+            WHERE O.POSTED=1 AND O.CANCELLED=0 AND OD.ISOUT=0 AND OD.CANCELLED=0
+            GROUP BY O.ID, OD.ID
+            ORDER BY O.PODATE DESC, C.CUSTOMERNAME")->result();
+
+        return $sql;
+    }
+
+
+
+    // ========================= BELOW IS DEPRECATED ======================================= //
+
     public function Submit_Stockout(){ 
  
         $data = array('ERROR' => '', 'SUCCESS'=> array());  

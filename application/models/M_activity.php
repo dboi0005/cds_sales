@@ -13,6 +13,275 @@ class M_activity extends CI_Model{
         }
     }
 
+
+
+    public function Search(){
+
+        $arrayData = array(
+            date('Y-m-d',strtotime($_POST['dateFrom'])),  
+            date('Y-m-d',strtotime($_POST['dateTo'])),
+            '%'.$_POST['name'].'%',  
+            '%'.$_POST['name'].'%',  
+            '%'.$_POST['name'].'%'
+        );
+
+        if( $this->session->isSales ){
+            $arrayData[] = $this->session->ID;
+            $salesRep = " AND A.SALESREPID=? ";
+        }
+        else{ $salesRep = ""; }
+        
+        
+
+        $sql = $this->db->query("SELECT A.ID, A.DATECOVERED, A.SALESREPID, A.TERRITORY, A.ACTIVITY, A.REMARKS, A.CLIENTNAME, A.CLIENTPOSITION, A.TELEPHONE, A.SIGNATURE, A.UPLOAD, A.POSTED, A.POSTEDDATETIME,
+                V.TYPEOFVISIT,
+                C.CUSTOMERNAME,
+                U.NAME AS SALESREPNAME, U.AVATAR, U.DESIGNATION
+                                    
+            FROM activity A
+            LEFT JOIN activityvisit V ON V.ID = A.ACTIVITYVISITID
+            LEFT JOIN customers C ON C.ID = A.HOSPITALID
+            INNER JOIN users U ON U.ID = A.SALESREPID 
+            WHERE  A.DATECOVERED BETWEEN ? AND ? 
+            AND (C.CUSTOMERNAME LIKE ? OR A.CLIENTNAME LIKE ? OR U.NAME LIKE ?) 
+            AND A.CANCELLED=0
+            $salesRep
+            ORDER BY A.DATECOVERED DESC, A.ID DESC ", $arrayData)->result();
+
+        foreach ($sql as $key => $value) {
+            $sql[$key]->FILES = $this->db->query("SELECT * FROM activityuploads A WHERE A.ACTIVITYID=? AND CANCELLED=0 ",array($value->ID))->result();
+        }
+
+        return $sql;
+    }
+
+
+    public function List(){
+
+    }
+
+
+    public function Form($ID){
+
+        $sql = $this->db->query("SELECT * FROM activity WHERE ID=? AND CANCELLED=0", array($ID))->row();   
+        
+        if( $sql ){
+            $sql->FILES = $this->db->query("SELECT * FROM activityuploads A WHERE A.ACTIVITYID=? AND CANCELLED=0 ",array($sql->ID))->result();
+        }
+        
+        return $sql;
+    }
+
+
+    public function Submit_Form(){
+
+        $data = array('ERROR' => '', 'SUCCESS'=> array());    
+ 
+        $this->load->library('form_validation'); 
+        $this->form_validation->set_rules('ID','ID','trim');
+        $this->form_validation->set_rules('SALESREPID','Rep ID','trim|required');
+        $this->form_validation->set_rules('DATECOVERED','Date Covered','trim|required');
+        $this->form_validation->set_rules('ACTIVITYVISITID','Activity Visit ID','trim|required');
+        $this->form_validation->set_rules('TERRITORY','Territory','trim|required');
+        $this->form_validation->set_rules('HOSPITALID','HospitalID','trim|required');
+        $this->form_validation->set_rules('CLIENTNAME','Client Name','trim|required');
+        $this->form_validation->set_rules('CLIENTPOSITION','Client Position','trim|required');
+        $this->form_validation->set_rules('TELEPHONE','Telephone','trim');
+        $this->form_validation->set_rules('ACTIVITY','Activity','trim|required');
+        $this->form_validation->set_rules('REMARKS','Remarks','trim');
+        $this->form_validation->set_rules('SIGNATURE','E-signature','trim');
+
+
+        if ( $this->form_validation->run() ) {   
+
+            $FORM = array(
+                'SALESREPID'      => $this->input->post('SALESREPID'),
+                'DATECOVERED'     => date('Y-m-d H:i:s',strtotime($this->input->post('DATECOVERED'))),
+                'ACTIVITYVISITID' => $this->input->post('ACTIVITYVISITID'),
+                'TERRITORY'       => $this->input->post('TERRITORY'),
+                'HOSPITALID'      => $this->input->post('HOSPITALID'),
+                'CLIENTNAME'      => $this->input->post('CLIENTNAME'),
+                'CLIENTPOSITION'  => $this->input->post('CLIENTPOSITION'),
+                'TELEPHONE'       => $this->input->post('TELEPHONE'),
+                'ACTIVITY'        => $this->input->post('ACTIVITY'),
+                'REMARKS'          => $this->input->post('REMARKS'),
+                'SIGNATURE'       => $this->input->post('SIGNATURE'),
+                'POSTED'          => (Boolean)$this->input->post('POSTED'),
+                'POSTEDBY'        => (Boolean)$this->input->post('POSTED') ? $this->session->ID : null,
+                'POSTEDDATETIME'  => (Boolean)$this->input->post('POSTED') ? date('Y-m-d H:i:s',strtotime($this->input->post('POSTEDDATETIME'))) : NULL,
+            );
+
+            if( $this->input->post('ID') > 0 ){
+                $FORM['ID'] = $this->input->post('ID');
+                $FORM['UPDATEDBY'] = $this->session->ID;
+                $FORM['UPDATEDDATETIME'] = date('Y-m-d H:i:s',time());
+
+                $this->db->update('activity', $FORM, array('ID' => $FORM['ID']));
+            }
+            else{
+                
+                $FORM['REVIEW'] = 0;
+                $FORM['CANCELLED'] = 0;
+                $FORM['CREATEDBY'] = $this->session->ID;
+                $FORM['CREATEDDATETIME'] = date('Y-m-d H:i:s',time());
+
+                $this->db->insert('activity', $FORM);
+
+                $FORM['ID'] = $this->db->insert_id();
+
+            }
+
+            $data['SUCCESS']['ID'] = $FORM['ID'];
+
+        }
+
+        $data['ERROR'] .= validation_errors();
+        return $data;
+    }
+
+
+    public function Upload_File($ACTIVITYID){
+
+        $response = '';
+
+        $webPath = 'uploads/activity';
+        if ( !is_dir($webPath) ) {
+
+            $mkdirErrorArray = array();
+
+            if(! @mkdir($webPath, 0777, $recursive = true)){
+                $mkdirErrorArray = error_get_last();
+                var_dump($mkdirErrorArray);
+            }
+        }
+
+        $webPath = $webPath.'/'.$ACTIVITYID;
+        
+        if ( !is_dir($webPath) ) {
+
+            $mkdirErrorArray = array();
+
+            if(! @mkdir($webPath, 0777, $recursive = true)){
+                $mkdirErrorArray = error_get_last();
+                var_dump($mkdirErrorArray);
+            }
+        }
+
+        $webPath = $webPath.'/';
+
+        $config['upload_path'] = $webPath;
+        $config['allowed_types'] = '*';
+        $config['overwrite'] = FALSE;
+        $config['remove_spaces'] = TRUE;
+        $config['max_size'] = 6000;
+
+        $fileName = str_replace(array('Ñ','ñ',),'N', $_FILES["file"]['name']);
+
+        $config['file_name'] = $fileName;
+
+
+        $this->load->library('upload', $config);
+        $this->upload->initialize($config);
+
+        if ( ! $this->upload->do_upload('file')) {
+            $response = $this->upload->display_errors(' ',' ');
+        }
+        else {
+
+            $data = $this->upload->data();
+
+            $webPath = $webPath.$data['file_name'];
+
+            $this->db->insert('activityuploads', array(
+                'ACTIVITYID' => $ACTIVITYID,
+                'UPLOAD' => $webPath,
+                'CANCELLED' => 0
+            ));
+
+            clearstatcache();
+
+            $ID = $this->db->insert_id();                        
+
+            $response = $this->db->query("SELECT * FROM activityuploads WHERE ID=?", array($ID))->row();          
+        }
+
+        return $response;
+    }
+
+
+    public function Delete_File($UPLOADID){
+
+        $sql = $this->db->query("SELECT * FROM activityuploads WHERE ID=?", array($UPLOADID))->row();  
+
+        if( $sql ){
+            if( is_file($sql->UPLOAD) ){
+                unlink($sql->UPLOAD);
+            }
+
+            $this->db->update('activityuploads',array(
+                'CANCELLED' => 1,
+                'CANCELLEDBY' => $this->session->ID,
+                'CANCELLEDDATETIME' => date('Y-m-d H:i:s',time())
+            ), array('ID'=> $UPLOADID));
+
+            return array('IS_DELETED'=> 1);
+        }
+        else{
+            return array('IS_DELETED'=> 0);
+        }
+        
+    }
+
+    public function Submit_Delete(){
+
+        $data = array('ERROR' => '', 'SUCCESS'=> array());    
+ 
+        $this->load->library('form_validation'); 
+        $this->form_validation->set_rules('ID','ID','trim');
+
+        if ( $this->form_validation->run() ) {   
+
+            $sql = $this->db->query("SELECT ID, POSTED FROM activity WHERE ID=? AND CANCELLED=0", array($this->input->post('ID')))->row();
+
+            if( $sql ){
+                if( $sql->POSTED  == 1){
+                    $data['ERROR'] = 'Sorry, transaction is already posted.';
+                }
+                else{
+
+                    $sql = $this->db->query("SELECT * FROM activityuploads WHERE ACTIVITYID=? AND CANCELLED=0", array($this->input->post('ID')))->result();  
+                    
+                    foreach ($sql as $key => $value) {
+                        if( is_file($value->UPLOAD) ){
+                            unlink($value->UPLOAD);
+                        }
+                    }
+
+                    $this->db->update('activityuploads',array(
+                        'CANCELLED' => 1,
+                        'CANCELLEDBY' => $this->session->ID,
+                        'CANCELLEDDATETIME' => date('Y-m-d H:i:s',time())
+                    ), array('ACTIVITYID'=> $this->input->post('ID'), 'CANCELLED'=> 0));
+
+                    $this->db->update('activity',array(
+                        'CANCELLED' => 1,
+                        'CANCELLEDBY' => $this->session->ID,
+                        'CANCELLEDDATETIME' => date('Y-m-d H:i:s',time())
+                    ), array('ID'=> $this->input->post('ID')));
+                }
+            }
+            else{
+                $data['ERROR'] = 'Invalid Data.';
+            }
+        }
+
+        $data['ERROR'] .= validation_errors();
+        return $data;
+    }
+
+    
+    // ================================ below is deprecated
+
     public function Submit_File_Upload($ACTIVITYID,$FILES){
 
         if(isset($FILES)){
@@ -68,7 +337,7 @@ class M_activity extends CI_Model{
 
         $this->load->library('form_validation');
         $this->form_validation->set_rules('ID','ID','trim');
-        $this->form_validation->set_rules('REPID','Rep ID','trim');
+        $this->form_validation->set_rules('SALESREPID','Rep ID','trim');
         $this->form_validation->set_rules('ACTIVITYVISITID','Activity Visit ID','trim');
         $this->form_validation->set_rules('TERRITORY','Territory','trim');
         $this->form_validation->set_rules('HOSPITALID','HospitalID','trim');
@@ -84,7 +353,7 @@ class M_activity extends CI_Model{
         if ( $this->form_validation->run() ) { 
 
             $FORM = array(
-                'REPID'           => $this->input->post('REPID'),
+                'SALESREPID'      => $this->input->post('SALESREPID'),
                 'ACTIVITYVISITID' => $this->input->post('ACTIVITYVISITID'),
                 'TERRITORY'       => $this->input->post('TERRITORY'),
                 'HOSPITALID'      => $this->input->post('HOSPITALID'),
@@ -114,7 +383,7 @@ class M_activity extends CI_Model{
                 $FORM['POSTEDDATETIME'] = date('Y-m-d H:i:s', time());
 
                 $this->Send_Message(
-                    $this->input->post('REPID'),
+                    $this->input->post('SALESREPID'),
                     $this->input->post('ACTIVITYVISITID'), 
                     $this->input->post('HOSPITALID')
                 );
@@ -165,7 +434,7 @@ class M_activity extends CI_Model{
 
                 if($this->input->post('POSTED') == "true"){ 
                     $this->Send_Push_Notification_Update(
-                        $this->input->post('REPID'),
+                        $this->input->post('SALESREPID'),
                         $this->input->post('ACTIVITYVISITID'), 
                         $this->input->post('HOSPITALID'),
                         $this->input->post('ID')
@@ -190,7 +459,7 @@ class M_activity extends CI_Model{
 
                 if($this->input->post('POSTED') == "true"){ 
                     $this->Send_Push_Notification_New(
-                        $this->input->post('REPID'),
+                        $this->input->post('SALESREPID'),
                         $this->input->post('ACTIVITYVISITID'), 
                         $this->input->post('HOSPITALID'),
                         $data['ID']
@@ -415,10 +684,10 @@ class M_activity extends CI_Model{
                 (SELECT CUSTOMERNAME FROM customers WHERE ID=A.HOSPITALID AND CANCELLED=0) AS HOSPITAL,
                 U.NAME, AC.CLASSIFICATION, AV.TYPEOFVISIT
                 FROM activity A
-                INNER JOIN users U ON A.REPID = U.ID
+                INNER JOIN users U ON A.SALESREPID = U.ID
                 LEFT JOIN activityvisit AV ON A.ACTIVITYVISITID = AV.ID 
                 LEFT JOIN activityclassification AC ON A.CLASSIFICATIONID = AC.ID  
-                WHERE A.CANCELLED=0 AND A.REPID=? AND
+                WHERE A.CANCELLED=0 AND A.SALESREPID=? AND
                 A.DATECOVERED IN ( SELECT DATECOVERED FROM activity WHERE DATECOVERED>=? and DATECOVERED<=? )
                 AND (A.ID LIKE? or U.NAME LIKE? or A.TERRITORY LIKE? or A.CLIENTNAME LIKE? or A.CLIENTPOSITION LIKE? or AC.CLASSIFICATION LIKE? or AV.TYPEOFVISIT LIKE?) ORDER BY A.ID DESC",array(
                     $userid,
@@ -440,7 +709,7 @@ class M_activity extends CI_Model{
                 (SELECT CUSTOMERNAME FROM customers WHERE ID=A.HOSPITALID AND CANCELLED=0) AS HOSPITAL,
                 U.NAME, AC.CLASSIFICATION, AV.TYPEOFVISIT 
                 FROM activity A
-                INNER JOIN users U ON A.REPID = U.ID
+                INNER JOIN users U ON A.SALESREPID = U.ID
                 LEFT JOIN activityvisit AV ON A.ACTIVITYVISITID = AV.ID 
                 LEFT JOIN activityclassification AC ON A.CLASSIFICATIONID = AC.ID  
                 WHERE A.CANCELLED=0 AND
@@ -469,7 +738,7 @@ class M_activity extends CI_Model{
             AC.CLASSIFICATION, AV.TYPEOFVISIT, count(AM.ASSESSMENTDATE) AS CHECKASSESSMENT, AM.ASSESSMENTDATE, 
             DATEDIFF(CURDATE(), AM.ASSESSMENTDATE) AS ASSESSMENTDAYS, AU.UPLOAD AS FILEUPLOAD
             FROM activity A
-            INNER JOIN users U ON A.REPID = U.ID
+            INNER JOIN users U ON A.SALESREPID = U.ID
             LEFT JOIN activityvisit AV ON A.ACTIVITYVISITID = AV.ID 
             LEFT JOIN activityclassification AC ON A.CLASSIFICATIONID = AC.ID
             LEFT JOIN assessment AM ON A.HOSPITALID = AM.CUSTOMERID 

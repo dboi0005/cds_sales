@@ -1,132 +1,124 @@
-app.controller('PageStockOutController',function ($scope, $filter, $http, $mdDialog, Global){
-
-    Global.pagetitle = 'Stock Out'; 
-    $scope.FORM.H_STOCKOUT = true;
-
-    $scope.isLoading = false;
-    $scope.dataSource = []; 
-
-    $scope.FORM = {
-        DATEFROM: new Date('2020-01-01'),
-        DATETO:   new Date() 
-    } 
-
-    let setdate = new Date();
-    let prevdate = $filter('date')( setdate.setDate(setdate.getDate() - 7), 'MM/dd/yyyy');
+app.controller('PageStockOutController',function ($scope, $filter, $http, $location, $mdDialog, Global, StockOutServices){
     
-    $scope.search = {
-        name: '', 
-        datefrom: new Date(prevdate),
-        dateto: new Date(),
-        limit: 20,
-        current: 1
-    } 
+    Global.Set_Page('Stock Out');
 
-    // display table icon
-    $scope.Table_Display_Default = function(){
-        $scope.DISPLAYGRID = 'on-hide';
-    
-        $scope.XSHIDE      = 'xs-show';
-        $scope.XSSHOW      = 'xs-hide';
-    }
- 
-    $scope.Table_Display_List = function(){
-        $scope.DISPLAYLIST = 'on-hide';
-        $scope.DISPLAYGRID = 'on-show';
-
-        $scope.XSHIDE      = 'xs-hide';
-        $scope.XSSHOW      = 'xs-show';
+    $scope.Me = function(){
+        return Global.Me();
     }
 
-    $scope.Table_Display_Grid = function(){
-        $scope.DISPLAYLIST = 'on-show';
-        $scope.DISPLAYGRID = 'on-hide';
+    // set weekly date by default
+    var curr  = new Date();
+    var first = curr.getDate() - curr.getDay();
+    var last = first + 6;
 
-        $scope.XSHIDE      = 'xs-show';
-        $scope.XSSHOW      = 'xs-hide';
-    }  
+    $scope.search = { 
+        dateFrom: new Date(curr.setDate(first)),
+        dateTo: new Date(curr.setDate(last)),
+        name: '',
+    }
 
-    $scope.Get_Stockout = function(){
+    $scope.summary = {
+        count: 0,
+        totalVat: 0,
+        totalAmount: 0
+    }
 
-        $scope.search.DATE_FROM = $filter('date')($scope.search.datefrom, 'yyyy-MM-dd');
-        $scope.search.DATE_TO   = $filter('date')($scope.search.dateto, 'yyyy-MM-dd');
+    $scope.Search_Form = function(){
+        Global.Page().isLoading = true;
 
-        $scope.isLoading = true;
-        $http.post( Global.BaseUrl() + 'stockout/stockout-list', $scope.search, Global.AjaxConfig()).then(function(response){
+        StockOutServices.Search($scope.search).then((function(v){
+            Global.Page().isLoading = false;
 
-            $scope.dataSource = response.data.LIST; 
+            $scope.Summary();
+        }))
+    }
 
-            $scope.FORM.COUNT = 0;
-            $scope.FORM.TOTALAMOUNT = 0;
-            angular.forEach($scope.dataSource, function(v,k){
-                v.ACTIVE          = v.ACTIVE == 1? true: false;
-                v.POSTED          = v.POSTED == 1? true: false;
-                v.PROCESSSTOCKOUT = parseInt(v.PROCESSSTOCKOUT);
-                v.STOCKOUTDATE    = $filter('date')(v.STOCKOUTDATE, 'MM/dd/yyyy');
-                v.ORDERID         = JSON.parse(v.ORDERID);
-                v.TOTALAMOUNT     = parseFloat(v.TOTALAMOUNT);
+    $scope.Summary = function(){
+        $scope.summary.count = 0;
+        $scope.summary.totalVat = 0;
+        $scope.summary.totalAmount = 0;
+        
+        StockOutServices.Data().forEach((v)=>{
+            $scope.summary.count += 1;
+            $scope.summary.totalVat += v.TOTALVATAMOUNT;
+            $scope.summary.totalAmount += v.TOTALAMOUNT;
+        })
+    }
 
-                $scope.FORM.COUNT = $scope.dataSource.length;
-                $scope.FORM.TOTALAMOUNT += parseFloat(v.TOTALAMOUNT); 
+    $scope.Data = function(){
+        return StockOutServices.Data();
+    }
 
-                angular.forEach(v,function(value,key,obj){
-                    if(key == 'ORDERID'){
-                        var i = 0;
-                        angular.forEach(value,function(item){
-                            if(i == 0){
-                                obj['ORDERID'] = item.toString();
-                            }else{
-                                obj['ORDERID'] = obj['ORDERID'] + ', ' + item.toString();
-                            }
-                            i++; 
-                        });
-                    }
+    $scope.View_Unstock_Orders = function(){
+        StockOutServices.View_Unstock_Orders();
+    }
 
+    $scope.New = function(){
+        $location.url('/sales-order/new');
+    }
+
+    $scope.Edit = function(INVOICE){
+        $location.url('/sales-order/'+ INVOICE.ID);
+    }
+
+    $scope.Delete = function(key, ORDER){
+
+        if( Global.Me().isAdmin || Global.Me().isSales ){
+
+            var confirm = $mdDialog.confirm()
+            .title('Confirmation')
+            .textContent('Are you sure to delete Sales Order ID ' + ORDER.ID +'?')
+            .ariaLabel('Delete')
+            .ok('Yes')
+            .cancel('No');
+    
+            $mdDialog.show(confirm).then(function () {
+                ORDER.isCancelling = true;
+            
+                StockOutServices.Delete(ORDER.ID).then(function(result){
+                    ORDER.isCancelling = false;
+                    
+                    if(result){
+                        StockOutServices.Data().splice(key, 1);
+                    }            
+                    
+                    $scope.Summary();
                 })
 
-            })
-
-            $scope.isLoading = false;
-
-        }, function(err){ 
-            Global.Alert(err.statusText,'System');
-            $scope.isLoading = false;
-        })
-    } 
-
-    $scope.Cancel_Stockout = function(key, CANCEL){
-
-        var confirm = $mdDialog.confirm()
-        .title('Confirmation')
-        .htmlContent('Are you sure to cancel Stockout ID #<strong>'+ CANCEL.ID +'</strong>?')
-        .ariaLabel('Cancel Item') 
-        .ok('Yes')
-        .cancel('No');
-
-        $mdDialog.show(confirm).then(function() {
-
-            CANCEL.isDeleting = true;
-            $http.post( Global.BaseUrl() + 'stockout/cancel-stockout',{ID: CANCEL.ID}, Global.AjaxConfig()).then(function(response){
-                
-                CANCEL.isDeleting = false;
-                Global.Toast('CANCEL SUCCESSFULLY');
-
-                location.reload();
-
-            }, function(err){
-                Global.Alert(err.statusText,'System');
-                CANCEL.isDeleting = false;
-            })
-
-        }, 
-        function(){ 
-            
-        });
-    }
     
+            }, function () {
+    
+            });        
+        }
+        else{
+            Global.Alert('Sorry, you dont have privilege to delete.');
+        }
+    }
+
+
+    $scope.View_File = function(ID, URL){
+        FileServices.View_File(URL, '#'+ ID );
+    }
+
+
+
     $scope.Init = function(){
-        $scope.Get_Stockout();
-        $scope.Table_Display_Default();
+       
+        if( StockOutServices.Search_Data() ){ $scope.search = StockOutServices.Search_Data();  }
+        
+        if( StockOutServices.Data().length == 0){ $scope.Search_Form(); }
+        else{
+            $scope.Summary();
+        }
+
+        $scope.Privilege();
     }  
 
+    $scope.Privilege = function(){
+
+        if( Global.Me().isSales || Global.Me().isEngineer || Global.Me().isLogistics ){
+            Global.Alert('Sorry, you dont have privilege');
+            $location.url('/dashboard');
+        }
+    } 
 })

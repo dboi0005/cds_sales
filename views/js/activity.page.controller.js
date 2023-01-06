@@ -1,164 +1,117 @@
-app.controller('PageActivityController',function ($scope, $filter, $http, $mdDialog, Global){
+app.controller('PageActivityController',function ($scope, $filter, $location, $mdDialog, Global, FileServices, ActivityServices){
 
-    Global.pagetitle = 'DAR';
-    $scope.FORM.H_ACTIVITY = true;
+    Global.Set_Page('Daily Activity');
+
+    $scope.Me = function(){
+        return Global.Me();
+    }
  
-    $scope.isLoading = false;
-    $scope.dataSource = [];
+    // set weekly date by default
+    var curr  = new Date();
+    var first = curr.getDate() - curr.getDay();
+    var last = first + 6;
 
-    let setdate = new Date();
-    let prevdate = $filter('date')( setdate.setDate(setdate.getDate() - 7), 'MM/dd/yyyy');
-
-    $scope.search = {
+    $scope.search = { 
+        dateFrom: new Date(curr.setDate(first)),
+        dateTo: new Date(curr.setDate(last)),
         name: '',
-        datefrom: new Date(prevdate),
-        dateto: new Date(),
-        limit: 20,
-        current: 1
+        LIMIT: 50,
+        ROW: 0,
+        isMore: true
     }
 
-    // display table icon
-    $scope.Table_Display_Default = function(){
-        $scope.DISPLAYGRID = 'on-hide';
-    
-        $scope.XSHIDE      = 'xs-show';
-        $scope.XSSHOW      = 'xs-hide';
+    $scope.summary = {
+        count: 0
     }
 
-    $scope.Table_Display_List = function(){
-        $scope.DISPLAYLIST = 'on-hide';
-        $scope.DISPLAYGRID = 'on-show';
+    $scope.Search_Form = function(){
+        Global.Page().isLoading = true;
 
-        $scope.XSHIDE      = 'xs-hide';
-        $scope.XSSHOW      = 'xs-show';
+        ActivityServices.Search($scope.search).then((function(v){
+            Global.Page().isLoading = false;
+
+            $scope.Summary();
+        }))
     }
 
-    $scope.Table_Display_Grid = function(){
-        $scope.DISPLAYLIST = 'on-show';
-        $scope.DISPLAYGRID = 'on-hide';
-
-        $scope.XSHIDE      = 'xs-show';
-        $scope.XSSHOW      = 'xs-hide';
-    }
-
-    // dialog pop up
-    $scope.View_User = function (ev, VIEW) { 
-
-        $mdDialog.show({ 
-
-            templateUrl: 'views/dialog_view_user.html',
-            locals:{dataToPass : VIEW},
-            clickOutsideToClose: true,
-            fullscreen: true, // Only for -xs, -sm breakpoints.
-
-            controller: function($scope,dataToPass){
-                $scope.PASS = dataToPass;
-
-                $scope.cancel = function () {
-                  $mdDialog.cancel();
-                };
-            },
- 
-        });
-
-    };
-
-    $scope.Get_Activity = function(){ 
-
-        $scope.search.DATE_FROM = $filter('date')($scope.search.datefrom, 'yyyy-MM-dd');
-        $scope.search.DATE_TO   = $filter('date')($scope.search.dateto, 'yyyy-MM-dd');
-
-        $scope.isLoading = true;
-        $http.post( Global.BaseUrl() + 'activity/activity-list', $scope.search, Global.AjaxConfig()).then(function(response){
-
-            $scope.dataSource = response.data.LIST;
-
-            $scope.FORM.DAR = 0;
-            $scope.FORM.SALESCOLLECTION = 0;
-            $scope.FORM.CLIENTVISIT = 0;
-            $scope.FORM.ASSESSMENT = 0;
-            $scope.FORM.PROPOSAL = 0;
-            $scope.FORM.MAINTENANCE = 0;
-            angular.forEach($scope.dataSource, function(v,k){
-                v.CREATEDDATETIME = new Date(v.CREATEDDATETIME); 
-                v.REVIEW          = v.REVIEW == 1? true: false;
-                v.POSTED          = v.POSTED == 1? true: false;
-                v.isDeleting      = false;
-
-                if(v.HOSPITAL != null){
-                    v.HOSPITALNAME = v.HOSPITAL;
-                }
-                else{
-                    v.HOSPITALNAME = v.MARKETINGHOSPITAL;
-                }
-
-                if(v.ACTIVITYVISITID != null){
-                    v.VISIT = v.TYPEOFVISIT;
-                }
-                else{
-                    v.VISIT = v.CLASSIFICATION;
-                }
-                
-                // count on footer
-                $scope.FORM.DAR = $scope.dataSource.length;
-
-                if(v.ACTIVITYVISITID == 1 || v.CLASSIFICATIONID == 3){ 
-                    $scope.FORM.SALESCOLLECTION += 1;
-                }
-                else if(v.ACTIVITYVISITID == 2){
-                    $scope.FORM.CLIENTVISIT += 1;
-                }
-                else if(v.ACTIVITYVISITID == 3){
-                    $scope.FORM.ASSESSMENT += 1;
-                }
-                else if(v.ACTIVITYVISITID == 4){
-                    $scope.FORM.PROPOSAL += 1;
-                }
-                else if(v.ACTIVITYVISITID == 5){
-                    $scope.FORM.MAINTENANCE += 1;
-                }
-
-            })
-
-            $scope.isLoading = false;
-
-        }, function(err){
-            Global.Alert(err.statusText,'System');
-            $scope.isLoading = false;
+    $scope.Summary = function(){
+        $scope.summary.count = 0;
+        
+        ActivityServices.Data().forEach((v)=>{
+            $scope.summary.count += 1;
+            
         })
     }
 
-    $scope.Delete_Users = function(key, USERS){
-
-        var confirm = $mdDialog.confirm()
-        .title('Confirmation')
-        .htmlContent('Are you sure to delete <strong>'+ USERS.USERNAME +'</strong> user?')
-        .ariaLabel('Delete Users')
-        .ok('Yes')  
-        .cancel('No');
-
-        $mdDialog.show(confirm).then(function() {
-
-            USERS.isDeleting = true;
-            $http.post( Global.BaseUrl() + 'users/submit-users-cancel',{ID: USERS.ID}, Global.AjaxConfig()).then(function(response){
-                
-                USERS.isDeleting = false;
-                $scope.dataSource.splice(key,1);
-                Global.Toast('DELETED');
-    
-            }, function(err){
-                Global.Alert(err.statusText,'System');
-                USERS.isDeleting = false;
-            })
-        }, 
-        function(){ 
-            
-        });
+    $scope.Data = function(){
+        return ActivityServices.Data();
     }
 
+    $scope.New = function(){
+        $location.url('/daily-activity/new');
+    }
+
+    $scope.Edit = function(INVOICE){
+        $location.url('/daily-activity/'+ INVOICE.ID);
+    }
+
+    $scope.Delete = function(key, ACTIVITY){
+
+        if( Global.Me().isSales ){
+
+            var confirm = $mdDialog.confirm()
+            .title('Confirmation')
+            .textContent('Are you sure to delete ID ' + ACTIVITY.ID +'?')
+            .ariaLabel('Delete')
+            .ok('Yes')
+            .cancel('No');
+    
+            $mdDialog.show(confirm).then(function () {
+                ACTIVITY.isCancelling = true;
+            
+                ActivityServices.Delete(ACTIVITY.ID).then(function(result){
+                    ACTIVITY.isCancelling = false;
+                    
+                    if(result){
+                        ActivityServices.Data().splice(key, 1);
+                    }            
+                    
+                    $scope.Summary();
+                })
+
+    
+            }, function () {
+    
+            });        
+        }
+        else{
+            Global.Alert('Sorry, you dont have privilege to delete.');
+        }
+    }
+
+    $scope.View_File = function(ID, URL){
+        FileServices.View_File(URL, '#'+ ID);
+    }
+
+
     $scope.Init = function(){
-        $scope.Get_Activity();
-        $scope.Table_Display_Default();
+       
+        if( ActivityServices.Search_Data() ){ $scope.search = ActivityServices.Search_Data();  }
+        
+        if( ActivityServices.Data().length == 0){ $scope.Search_Form(); }
+        else{
+            $scope.Summary();
+        }
+
+        $scope.Privilege();
+    }  
+
+    $scope.Privilege = function(){
+
+        if( Global.Me().isEngineer || Global.Me().isPurchasing || Global.Me().isLogistics ){
+            Global.Alert('Sorry, you dont have privilege');
+            $location.url('/dashboard');
+        }
     }    
     
 })

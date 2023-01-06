@@ -1,161 +1,129 @@
-<section ng-controller="FormPriceController" ng-init="Init();" layout="row" layout-align="center center" class="main-section">
-
-    <md-card class="entry-content">
-        <md-card-title>
-            <md-card-title-text>
-                <p class="md-title remove-margin">
-                    <span>Price Details</span> 
-                    <span class="material-icons-outlined breadcrumbs-arrow" ng-if='Edit_Me() > 0'>keyboard_arrow_right</span>
-                    <span ng-if='Edit_Me() > 0' style="font-style: italic; margin-left: 25px;">{{FORM.ID}}</span>
-                </p>
-            </md-card-title-text>
-        </md-card-title>
+<section ng-controller="FormPriceController" ng-init="Init();">
+    <form name="fform" ng-submit="Submit_Form()">
         
-        <form name="fform" ng-submit="Submit_Form_Price()">
-            <md-card-content layout="column" class="xs-remove-padding-bot"> 
+        <div class="container-xs md-padding">
 
-                <div layout="column" layout-gt-xs="row"> 
+            <md-card>
+                <md-card-title>
+                    <md-card-title-text>
+                        <span class="md-title">{{FORM.ID ? 'Price ID. '+ FORM.ID : 'New Price'}} <span ng-if="FORM.readOnly" class="pills" md-colors="{background: 'red-300'}">Read Only</span></span>
+                        <div class="card-options">    
+                       
+                        </div>
+                    </md-card-title-text>
+                </md-card-title>
+                <md-card-content layout="column">
 
-                    <div layout="column" flex="25"> 
-                        <md-input-container>
-                            <label>Customer</label> 
-                            <md-select ng-model="FORM.CUSTOMERID" ng-change="Identify_Customer_And_Item()" md-on-close="ClearSearchCustomer()" md-container-class="SelectHeader" ng-disabled="FORM.isSubmit" required>
-                              <md-select-header class="demo-select-header">
-                                <input ng-model="SearchCustomer" aria-label="Customer" type="search" force-select-focus placeholder="Search" class="demo-header-searchbox md-text">
+                    <md-input-container>
+                        <label for="">Client</label>
+                        <md-select ng-model="FORM.CUSTOMERID"  name="CUSTOMERID" ng-blur="search_CUSTOMER='';" ng-disabled="FORM.ID || FORM.readOnly" required>
+                            <md-select-header>
+                                <input ng-model="search_CUSTOMER"  type="search"  ng-keydown="$event.stopPropagation()" placeholder="Search" class="md-text"  aria-label="Customer"> 
                               </md-select-header>
-                              <md-optgroup class="dd-search" label="item">
-                                <md-option ng-repeat="customers in Customers_List() | filter:SearchCustomer" ng-value="{{customers.ID}}">
-                                  {{customers.CUSTOMERNAME}}
-                                </md-option>
-                              </md-optgroup>
-                            </md-select>
-                        </md-input-container>  
-                    </div>     
-      
-                    <div layout="column" flex="25"> 
-                        <md-input-container>
-                            <label>Item</label>
-                            <md-select ng-model="FORM.ITEMID" ng-change="Identify_Customer_And_Item()" md-on-close="ClearSearchItem()" md-container-class="SelectHeader" ng-disabled="FORM.isSubmit" required> 
-                              <md-select-header class="demo-select-header">
-                                <input ng-model="SearchItem" aria-label="Item Name" type="search" force-select-focus placeholder="Search" class="demo-header-searchbox md-text">
+                            <md-option ng-repeat="(key, A) in CustomerServices_List() | filter: search_CUSTOMER" ng-value="A.ID">{{A.CUSTOMERNAME}} {{A.ACRONYM ? '('+ A.ACRONYM +')' : ''}}</md-option>
+                        </md-select>
+                        <div ng-messages="fform.CUSTOMERID.$error" role="alert" md-auto-hide="false">
+                            <div ng-message="required">This is required.</div>
+                        </div>
+                    </md-input-container>
+
+                    <md-input-container>
+                        <label for="">Item</label>
+                        <md-select ng-model="FORM.ITEMID" name="ITEMID" ng-blur="search_ITEMNAME='';" ng-disabled="FORM.readOnly" aria-label="Item" required>
+                            <md-select-header>
+                                <input ng-model="search_ITEMNAME" ng-keydown="$event.stopPropagation()" type="search" placeholder="Search" class="md-text" aria-label="Search item"> 
                               </md-select-header>
-                              <md-optgroup class="dd-search" label="item">
-                                <md-option ng-repeat="items in Items_List() | filter:SearchItem" ng-value="{{items.ID}}">
-                                  {{items.ITEM_NAME}} 
-                                </md-option>
-                              </md-optgroup>
-                            </md-select> 
-                        </md-input-container>
-                    </div>
+                            <md-option ng-repeat="(key, A) in ItemsServices_List() | filter: search_ITEMNAME" ng-value="A.ID">{{A.ITEM_NAME}}</md-option>
+                        </md-select>
+                        <div ng-messages="fform.ITEMID.$error" role="alert" md-auto-hide="false">
+                            <div ng-message="required">This is required.</div>
+                        </div>
+                    </md-input-container>
 
-                    <div layout="column" flex="25">
-                        <md-input-container>
-                            <label>Unit of Measure</label>
-                            <md-select ng-model="FORM.UNITID" md-on-close="ClearSearchUnit()" md-container-class="SelectHeader" ng-disabled="FORM.isSubmit" required>
-                              <md-select-header class="demo-select-header">
-                                <input ng-model="SearchUnit" aria-label="Unit" type="search" force-select-focus placeholder="Search" class="demo-header-searchbox md-text">
+
+                    <md-input-container>
+                        <label for="">Unit</label>
+                        <md-select ng-model="FORM.UNITID" name="UNITID" ng-blur="search_UNIT='';" ng-disabled="FORM.readOnly" aria-label="Item" required>
+                            <md-select-header>
+                                <input ng-model="search_UNIT" ng-keydown="$event.stopPropagation()" type="search" placeholder="Search" class="md-text" aria-label="Search item"> 
                               </md-select-header>
-                              <md-optgroup class="dd-search" label="unit">
-                                <md-option ng-repeat="U in Unit_Items() | filter:SearchUnit" value="{{U.ID}}"> 
-                                   {{U.UNIT}} 
-                                </md-option>
-                              </md-optgroup>
-                            </md-select>
-                        </md-input-container>
-                    </div>
+                            <md-option ng-repeat="(key, A) in UnitServices_List() | filter: search_UNIT" ng-value="A.ID">{{A.CODE}}</md-option>
+                        </md-select>
+                        <div ng-messages="fform.UNITID.$error" role="alert" md-auto-hide="false">
+                            <div ng-message="required">This is required.</div>
+                        </div>
+                    </md-input-container>
 
-                    <div layout="column" flex="25">
-                        <md-input-container>
-                            <label>Price Type</label>
-                            <md-select ng-model="FORM.PRICETYPEID" md-on-close="ClearSearchPriceType()" md-container-class="SelectHeader" ng-disabled="FORM.isSubmit" required>
-                              <md-select-header class="demo-select-header">
-                                <input ng-model="SearchPriceType" aria-label="PriceType" type="search" force-select-focus placeholder="Search" class="demo-header-searchbox md-text">
-                              </md-select-header>
-                              <md-optgroup class="dd-search" label="PriceType">
-                                <md-option ng-repeat="P in Price_Type_List() | filter:SearchPriceType" value="{{P.ID}}"> 
-                                   {{P.TYPE}} 
-                                </md-option>
-                              </md-optgroup>
-                            </md-select>
-                        </md-input-container>
-                    </div>
+                    
 
-                </div>  
-
-                <div layout="column" layout-gt-xs="row"> 
-
-                    <div layout="column" flex="30">
-                        <md-input-container>
-                            <input type="number" ng-model="FORM.COST" ng-change="Calculate_Percent_Markup()" min="1" step="0.01" placeholder="Cost" ng-disabled="FORM.isSubmit" required>
+                    <div layout="row" class="my-3">
+                        <md-input-container >
+                            <input ng-model="FORM.COST" ng-change="Calc_Markup()" name="COST" type="number" placeholder="Cost" ng-disabled="FORM.readOnly" min="0" step="0.01" required autocomplete="doNotAutoComplete">
                             <div ng-messages="fform.COST.$error" role="alert" md-auto-hide="false">
                                 <div ng-message="required">Required</div>
                             </div>
                         </md-input-container>
-                    </div>
-                    
-                    <div layout="row" class="vats">
                         
-                        <div layout="column" flex="6">
-                            <md-input-container class="xs-remove-margin">
-                                <md-checkbox ng-model="FORM.VAT" ng-disabled="" aria-label="VAT">VAT</md-checkbox>
-                            </md-input-container>
-                        </div>
-
-                        <div layout="column" flex="3">
-                            <md-input-container class="xs-remove-margin" style="width: 65px;">
-                                <input type="number" ng-model="FORM.VATVALUE" style="margin-left: 12px; width: 40px;" aria-label="vatvalue" min="1" ng-disabled="FORM.isSubmit" required>
-                                <span style="position: absolute; padding-top: 5px;">%</span>
-                            </md-input-container>
-                        </div>
-
-                    </div>
-
-                    <div layout="column" flex="30">
-                        <md-input-container>
-                            <input type="number" ng-model="FORM.PRICE" ng-change="Calculate_Percent_Markup()" min="1" step="0.01" placeholder="Price" ng-disabled="FORM.isSubmit" required>
+                        <md-input-container >
+                            <input ng-model="FORM.PRICE" ng-change="Calc_Markup()" name="PRICE" type="number" placeholder="Price" ng-disabled="FORM.readOnly" min="0" step="0.01" required autocomplete="doNotAutoComplete">
                             <div ng-messages="fform.PRICE.$error" role="alert" md-auto-hide="false">
+                                <div ng-message="required">Required</div>
+                            </div>
+                        </md-input-container>
+    
+                        <md-input-container >
+                            <input ng-model="FORM.PERCENTMARKUP" name="PERCENTMARKUP" type="number" placeholder="Markup" readonly min="0" step="0.01" required autocomplete="doNotAutoComplete">
+                            <div ng-messages="fform.PERCENTMARKUP.$error" role="alert" md-auto-hide="false">
                                 <div ng-message="required">Required</div>
                             </div>
                         </md-input-container>
                     </div>
 
-                    <div layout="column" flex="20">
-                        <md-input-container>
-                            <input type="number" ng-model="FORM.PERCENTMARKUP" ng-disabled="true" placeholder="Percent Mark Up" step="0.00000" readonly>
+                    <div layout="row" class="mb-3">
+                        <md-checkbox ng-model="FORM.VAT" ng-change="Calc_Markup()">VAT</md-checkbox>
+
+                        <md-input-container >
+                            <input ng-model="FORM.VATVALUE" name="VATVALUE" type="number" placeholder="Percent" ng-disabled="!FORM.VAT || FORM.readOnly" min="0" step="0.01" ng-required="FORM.VAT" autocomplete="doNotAutoComplete">
+                            <div ng-messages="fform.VATVALUE.$error" role="alert" md-auto-hide="false">
+                                <div ng-message="required">Required</div>
+                            </div>
+                        </md-input-container>
+
+                        <md-input-container flex>
+                            <label for="">Price Status</label>
+                            <md-select ng-model="FORM.PRICETYPEID" name="PRICETYPEID" ng-disabled="FORM.readOnly" aria-label="Item" required>
+                                <md-option ng-value="1">New</md-option>
+                                <md-option ng-value="2">Exist</md-option>
+                            </md-select>
+                            <div ng-messages="fform.PRICETYPEID.$error" role="alert" md-auto-hide="false">
+                                <div ng-message="required">This is required.</div>
+                            </div>
                         </md-input-container>
                     </div>
 
-                </div>
+                    <div layout="column">
+                        <md-input-container>
+                            <textarea ng-model="FORM.REMARKS" name="REMARKS" placeholder="Remarks" ng-disabled="FORM.readOnly" autocomplete="doNotAutoComplete"></textarea>
+                            <div ng-messages="fform.REMARKS.$error" role="alert" md-auto-hide="false">
+                                <div ng-message="required">Required</div>
+                            </div>
+                        </md-input-container>
+                    </div>
 
-                <div layout="row" layout-wrap>
-                    <md-input-container flex="100" style="margin-bottom: 0px;">
-                        <label>Remarks</label>
-                        <textarea ng-model="FORM.REMARKS" ng-disabled="REMARKS.isSubmit" md-maxlength="1000" rows="3" required></textarea>
-                    </md-input-container>
-                </div>
-                
-            </md-card-content>
+                    <span ng-if="Me().isSales && FORM.readOnly" md-colors="{color:'warn-500'}" >Please call the accounting department to change the Client sales representative </span>
+                </md-card-content>
 
-            <!-- footer -->
-            <div  class="form-footer" layout="column" layout-gt-xs="row" >
 
-                <md-input-container class="md-padding" style="margin: 0; width: 100%;">
-                    <md-switch ng-model="FORM.CANCELLED" ng-if="Edit_Me() > 0 && Session_Me().isAdmin" style="margin: 0;">Delete</md-switch>
-                </md-input-container>
-
-                <!-- ng-disabled="FORM.isSubmit || fform.$invalid"  -->
-                <md-dialog-actions layout="column" layout-gt-xs="row" layout-align-gt-xs="end center">
-                    <md-button type="submit" class="md-primary md-raised" ng-disabled="!FORM.CUSTOMERID || !FORM.ITEMID || !FORM.UNITID || !FORM.COST || !FORM.PRICE || !FORM.PRICETYPEID || !FORM.REMARKS" layout="row" layout-align="center center">
+                <div layout="column" layout-gt-xs="row" layout-align-gt-xs="end center">
+                    <md-button  ng-disabled="FORM.isSubmit || fform.$invalid || FORM.readOnly" type="submit" class="md-primary md-raised" layout="row" layout-align="center center">
                         <span ng-hide="FORM.isSubmit">Save</span>
                         <md-progress-circular ng-show="FORM.isSubmit" md-mode="indeterminate" md-diameter="20" class="mx-auto"></md-progress-circular>
                     </md-button>
-                    <md-button href="#!/price" type="button" ng-disabled="FORM.isSubmit" class="" >Cancel</md-button>
-                </md-dialog-actions>
-                
-            </div>
+                    <md-button href="#!/prices" type="button" ng-disabled="FORM.isSubmit">Cancel</md-button>
+                </div>
+            </md-card>
+        </div>
 
-        </form>
-    </md-card>
-
+    </form>
 </section>
 

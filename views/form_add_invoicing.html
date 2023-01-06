@@ -1,24 +1,23 @@
 <section ng-controller="FormInvoicingController" ng-init="Init();"  ng-cloak>
    
-    <div class="primary-loading" ng-show="isLoading">
-        <md-progress-circular class="circular-loading" md-mode="query"></md-progress-circular>
-    </div>
-
     <form name="fform" ng-submit="Submit_Form()">
-
         
         <div class="container-md md-padding">
-
             
             <md-card>
                 <md-card-title>
                     <md-card-title-text>
-                        <span class="md-title">{{FORM.ID ? 'Invoice No. '+ FORM.ID : 'New Invoice'}}</span>
-                        <div class="card-options">                            
-                            <span ng-if="FORM.ISPAID" md-colors="{background:'warn-300'}" class="pills">PAID</span>
-                            <md-button ng-if="!FORM.ISPAID && FORM.readOnly && Me().isAdmin" ng-click="Unpost_Form()" class="md-icon-button md-primary">
+                        <span class="md-title">{{FORM.ID ? 'Invoice ID. '+ FORM.ID : 'New Invoice'}}</span>
+                        <div class="card-options">                   
+
+                            <span ng-if="FORM.ISPARTIAL && !FORM.ISPAID" md-colors="{background:'blue-200'}" class="pills">PARTIAL</span>
+                            <span ng-if="FORM.ISPAID" md-colors="{background:'blue-200'}" class="pills">PAID</span>
+                            
+
+                            <md-button ng-if="!FORM.ISPAID && !FORM.ISPARTIAL && FORM.readOnly && (Me().isAdmin || Me().isAccounting)" ng-click="Unpost_Form()" class="md-icon-button md-primary">
                                 <md-icon class="material-icons">lock</md-icon>
                             </md-button>
+
                             <md-button ng-click="View_Report()" ng-disabled="!FORM.readOnly" class="md-icon-button md-primary ">
                                 <md-icon class="material-icons">print</md-icon>
                             </md-button>
@@ -31,7 +30,7 @@
 
                         <div  layout="column" >
                             <md-input-container flex >
-                                <label for="">Customer</label>
+                                <label for="">Client</label>
                                 <md-select ng-model="FORM.CUSTOMERID"  name="CUSTOMERID" ng-change="Change_Customer();" ng-blur="search_CUSTOMER='';" ng-disabled="Is_Read_Only()" required>
                                     <md-select-header>
                                         <input ng-model="search_CUSTOMER"  type="search"  ng-keydown="$event.stopPropagation()" placeholder="Search" class="md-text"  aria-label="Customer"> 
@@ -45,13 +44,13 @@
 
                             <md-input-container flex>
                                 <label for="">Sales Representative</label>
-                                <md-select ng-model="FORM.INVOICESALESREP" name="INVOICESALESREP" ng-blur="search_INVOICESALESREP='';" ng-disabled="Is_Read_Only()" required>
+                                <md-select ng-model="FORM.SALESREPID" name="SALESREPID" ng-blur="search_INVOICESALESREP='';" ng-disabled="Is_Read_Only() || (!Me().isAdmin && !Me().isAccounting)" required>
                                     <md-select-header>
                                         <input ng-model="search_INVOICESALESREP" type="search"  ng-keydown="$event.stopPropagation()"  placeholder="Search" class="md-text"  aria-label="Sales Representative"> 
                                       </md-select-header>
                                     <md-option ng-repeat="(key, A) in UsersServices_List() | filter: search_INVOICESALESREP" ng-value="A.ID">{{A.NAME}}</md-option>
                                 </md-select>
-                                <div ng-messages="fform.INVOICESALESREP.$error" role="alert" md-auto-hide="false">
+                                <div ng-messages="fform.SALESREPID.$error" role="alert" md-auto-hide="false">
                                     <div ng-message="required">This is required.</div>
                                 </div>
                             </md-input-container>
@@ -60,49 +59,41 @@
                         <div  layout="column">
 
                             <div layout="row" layout-align="start start">
-
-                                <div flex="50" layout="row" layout-align="start center">
-                                    <md-input-container  flex>
-                                        <label for="">Source</label>
-                                        <md-select ng-model="FORM.SOURCETYPE" name="SOURCETYPE" ng-change="Change_Source()" ng-disabled="Is_Read_Only()" required>
-                                            <md-option value="SOUT">STOCK-OUT</md-option>
-                                            <md-option value="SO">SALES ORDER</md-option>
-                                            <md-option value="DI">DIRECT INVOICE</md-option>
-                                        </md-select>
-                                        <div ng-messages="fform.SOURCETYPE.$error" role="alert" md-auto-hide="false">
-                                            <div ng-message="required">This is required.</div>
-                                        </div>
-                                    </md-input-container>
-                                    <md-button ng-if="!FORM.isDI && !Is_Read_Only()" ng-click="Import_Source()" ng-disabled="!FORM.CUSTOMERID || FORM.SOURCETYPE.length == 0" class="md-icon-button md-primary">
-                                        <md-icon class="material-icons">post_add</md-icon>
-                                    </md-button>
-                                </div>
+                                <md-input-container flex="50">
+                                    <label for="">Source</label>
+                                    <md-select ng-model="FORM.SOURCETYPE" name="SOURCETYPE" ng-change="Change_Source()" ng-disabled="Is_Read_Only()" required>
+                                        <md-option value="SOUT">STOCK-OUT</md-option>
+                                        <md-option value="SO">SALES ORDER</md-option>
+                                        <md-option value="DI">DIRECT INVOICE</md-option>
+                                    </md-select>
+                                    <div ng-messages="fform.SOURCETYPE.$error" role="alert" md-auto-hide="false">
+                                        <div ng-message="required">This is required.</div>
+                                    </div>
+                                </md-input-container>
                                 
                                 <md-input-container flex="50">
-                                    <input ng-model="FORM.CSINO" type="number" name="CSINO" ng-disabled="Is_Read_Only()" placeholder="Sales Invoice No" aria-label="Sales Invoice No" min="0" required>
+                                    <input ng-model="FORM.CSINO" type="number" name="CSINO" ng-disabled="Is_Read_Only()" placeholder="Invoice No" aria-label="Invoice No" min="0" required autocomplete="doNotAutoComplete">
                                     <div ng-messages="fform.CSINO.$error" role="alert" md-auto-hide="false">
                                         <div ng-message="required">Required</div> 
                                     </div>
                                 </md-input-container>
-
                             </div>
                             
                             <div layout="row">
                                 <md-input-container  flex="50">
-                                    <input ng-model="FORM.DELIVERYDATE" type="date" name="DELIVERYDATE" ng-disabled="Is_Read_Only()" placeholder="Delivery Date" aria-label="Delivery Date" required>
+                                    <input ng-model="FORM.DELIVERYDATE" type="date" name="DELIVERYDATE" ng-disabled="Is_Read_Only()" placeholder="Invoice Date" aria-label="Invoice Date" required autocomplete="doNotAutoComplete">
                                     <div ng-messages="fform.DELIVERYDATE.$error" role="alert" md-auto-hide="false">
                                         <div ng-message="required">Required</div> 
                                     </div>
                                 </md-input-container>
     
                                 <md-input-container flex="50">
-                                    <input ng-model="FORM.TERMS" type="number" name="TERMS" ng-disabled="Is_Read_Only()" placeholder="Terms" aria-label="Terms" min="0" required>
+                                    <input ng-model="FORM.TERMS" type="number" name="TERMS" ng-disabled="Is_Read_Only()" placeholder="Terms" aria-label="Terms" min="0" required autocomplete="doNotAutoComplete">
                                     <div ng-messages="fform.TERMS.$error" role="alert" md-auto-hide="false">
                                         <div ng-message="required">Required</div> 
                                     </div>
                                 </md-input-container>
-                            </div>
-                            
+                            </div>                            
                         </div>
 
                         <div layout="row" layout-gt-xs="column" >
@@ -120,7 +111,7 @@
                                         <div ng-message="required">Required</div> 
                                     </div>
                                 </md-input-container>
-                                <md-checkbox ng-model="FORM.POSTED" ng-change="Posted_Date()" ng-if="!FORM.readOnly" aria-label="Check Posted"></md-checkbox>
+                                <md-checkbox ng-model="FORM.POSTED" ng-change="Posted_Date()" ng-disabled="fform.$invalid" ng-if="!FORM.readOnly" aria-label="Check Posted"></md-checkbox>
                             </div>
 
                         </div>
@@ -130,24 +121,29 @@
                 </md-card-content>
 
                 <md-tabs  md-dynamic-height md-border-bottom class="md-primary md-no-ink-bar-color">
-                    <md-tab label="INVOICE DETAIL">
+                    <md-tab label="DETAILS">
                         <md-content >
                             <div class="table-responsive">
                                 <table class="mdl-data-table inputs">
                                     <thead>
                                         <tr>
-                                            <th>SO/Stock No</th>
+                                            <th>SO/Stock ID</th>
                                             <th>Items</th>
                                             <th>Unit</th>
                                             <th ng-if="!FORM.isDI">Req. Qty</th>
-                                            <th>Qty</th>
+                                            <th style="max-width: 120px;">Qty</th>
                                             <th>Price</th>
                                             <th>Net of VAT</th>
                                             <th>VAT</th>
                                             <th>Amount</th>
                                             <th ng-if="!Is_Read_Only()" class="actions">
+
                                                 <md-button ng-if="FORM.isDI" ng-click="Add_Detail()" ng-disabled="Is_Read_Only()" class="md-icon-button md-primary">
-                                                    <md-icon class="material-icons">add</md-icon>
+                                                    <md-icon class="material-icons">add_circle</md-icon>
+                                                </md-button>
+
+                                                <md-button ng-if="!FORM.isDI && !Is_Read_Only()" ng-click="Import_Source()" ng-disabled="!FORM.CUSTOMERID || FORM.SOURCETYPE.length == 0" class="md-icon-button md-primary">
+                                                    <md-icon class="material-icons">add_circle</md-icon>
                                                 </md-button>
                                             </th>
                                         </tr>
@@ -177,7 +173,7 @@
                                                 <span ng-if="!FORM.isDI" >{{A.UNIT}}</span>
                                                 <md-input-container ng-if="FORM.isDI">
                                                     <md-select ng-model="A.UNITID"  ng-disabled="Is_Read_Only() || A.CANCELLED" aria-label="Item" required>
-                                                        <md-option ng-repeat="(key1, B) in UnitServices_List(A)" ng-value="B.ID">{{B.UNIT}}</md-option>
+                                                        <md-option ng-repeat="(key1, B) in UnitServices_List(A)" ng-value="B.ID">{{B.CODE}}</md-option>
                                                     </md-select>
                                                 </md-input-container>
                                             </td>
@@ -188,7 +184,7 @@
                                                     <span>{{A.STOCKOUTQUANTITY|number:0}}</span>
                                                 </div>
                                             </td>
-                                            <td>
+                                            <td style="max-width: 120px;">
                                                 <md-input-container>
                                                     <input ng-model="A.QUANTITY" type="number" ng-change="Calc_Detail();" ng-disabled="Is_Read_Only() || A.CANCELLED"  aria-label="price" min="0" ng-max="FORM.isDI ||  A.CANCELLED ? 1000 : A.MAX_QUANTITY"  required>
                                                 </md-input-container>
@@ -213,7 +209,7 @@
                                                 <div class="p-2 text-right">{{A.AMOUNT|number:2}}</div>
                                             </td>
                                             <td ng-if="!Is_Read_Only()" class="actions">
-                                                <md-button ng-click="Cancel_Item(key, A)" ng-disabled="Is_Read_Only()" class="md-icon-button md-warn">
+                                                <md-button ng-click="Cancel_Item(key, A)" ng-disabled="Is_Read_Only()" class="md-icon-button md-warn md-hue-1">
                                                     <md-icon ng-hide="A.CANCELLED" class="material-icons">delete</md-icon>
                                                     <md-icon ng-show="A.CANCELLED" class="material-icons">replay</md-icon>
                                                 </md-button>
@@ -231,12 +227,12 @@
 
                     <md-tab label="File">
                         <md-content class="md-padding">
-                            <div ng-if="!FORM.ID">Please save first the transaction before uploading files</div>
-                            <div ng-if="FORM.ID"  layout="column" >
-                                <div ng-if="!FORM.UPLOAD">No image found</div>
+                            <div ng-if="!FORM.ID">Please save first the form before uploading file.</div>
+                            <div ng-if="FORM.ID"  layout="row" layout-align="space-between start" >
+                                <div ng-if="!FORM.UPLOAD">No file found</div>
                                 <img ng-show="FORM.UPLOAD" ng-src="{{FORM.UPLOAD}}" ng-click="View_File()" alt="Image or PDF" class="thumbnail">
                                 <div>
-                                    <md-button ng-click="Upload_File()" class="md-primary m-0">Select File</md-button>
+                                    <md-button ng-click="Upload_File()" class="md-primary m-0">Choose File</md-button>
                                 </div>
                             </div>
                         </md-content>

@@ -1,0 +1,93 @@
+<section ng-controller="PageSalesInventoryController" ng-init="Init();"> 
+
+    <form ng-submit="Search_Form()">
+        <div class="container-md md-padding pt-0" layout="row" layout-align="space-between center">
+
+            <div layout="column" layout-gt-xs="row" layout-align-gt-xs="start center">
+  
+                <div flex layout="row">
+                    <md-input-container flex >
+                        <input ng-model="search.dateFrom" type="date" placeholder="Date From" required>
+                    </md-input-container>
+                    <md-input-container>
+                        <input ng-model="search.dateTo" type="date" placeholder="Date To" required>
+                    </md-input-container flex >
+                </div>
+                <div layout="row" layout-align="start center">
+                    <md-input-container flex>
+                        <input ng-model="search.name" type="text" placeholder="Search">
+                    </md-input-container>         
+    
+                    <md-button type="submit" class="md-icon-button md-primary">
+                        <md-icon class="material-icons">search</md-icon>
+                    </md-button>
+                </div>
+            </div>
+
+            <div>
+                <md-menu>
+                    <md-button aria-label="Open demo menu" class="md-icon-button" ng-click="$mdMenu.open($event)">
+                      <md-icon>filter_alt</md-icon>
+                    </md-button>
+                    <md-menu-content>
+                        <md-menu-item>
+                            <md-checkbox ng-model="filterData.isHideNoQty" ng-change="Change_Filter()">Hide Zero Qty</md-checkbox>
+                        </md-menu-item>
+                    </md-menu-content>
+                </md-menu>
+            </div>
+        </div>
+    </form>
+
+
+    <div class="container-md md-padding py-0">
+
+        <md-card class="m-0">
+            <div class="table-responsive scroll" style="max-height: calc(100vh - 170px);">
+                <table class="mdl-data-table fixed">
+                    <thead>
+                        <tr>
+                            <th>Items</th>
+                            <th>SO Qty</th>
+                            <th>Stock Qty</th>
+                            <th>Invoice Qty</th>
+                            <th>Total Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr ng-repeat="(key, A) in data  ">
+                            <td>{{A.ITEM_NAME}}</td>
+                            <td><div class="text-center">{{A.SO_QTY|number:0}}</div></td>
+                            <td><div class="text-center">0</div></td>
+                            <td><div class="text-center">{{A.INVOICE_QTY|number:0}}</div></td>
+                            <td><div class="text-right">{{A.TOTAL_AMOUNT|number:2}}</div></td>
+                        </tr>
+                        <tr ng-if="data.length == 0">
+                            <td colspan="10">No Data</td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td>{{data.length|number:0}}</td>
+                            <td>
+                                <div class="text-center">{{summary.totalSO_Qty|number:0}}</div>
+                            </td>
+                            <td>
+                                <div class="text-center">{{summary.totalStock_Qty|number:0}}</div>
+                            </td>
+                            <td>
+                                <div class="text-center">{{summary.totalInvoice_Qty|number:0}}</div>
+                            </td>
+                            <td>
+                                <div class="text-right">{{summary.totalInvoice_Amt|number:2}}</div>
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </md-card>
+
+    </div>
+ 
+
+</section>

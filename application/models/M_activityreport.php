@@ -21,10 +21,10 @@ class M_activityreport extends CI_Model{
                 (SELECT CUSTOMERNAME FROM customers WHERE ID=A.HOSPITALID AND CANCELLED=0) AS HOSPITAL,
                 U.NAME, AC.CLASSIFICATION, AV.TYPEOFVISIT 
                 FROM activity A
-                INNER JOIN users U ON A.REPID = U.ID
+                INNER JOIN users U ON A.SALESREPID = U.ID
                 LEFT JOIN activityvisit AV ON A.ACTIVITYVISITID = AV.ID 
                 LEFT JOIN activityclassification AC ON A.CLASSIFICATIONID = AC.ID   
-                WHERE A.CANCELLED=0 AND U.CANCELLED=0 AND A.REPID=? AND
+                WHERE A.CANCELLED=0 AND U.CANCELLED=0 AND A.SALESREPID=? AND
                 A.DATECOVERED IN ( SELECT DATECOVERED FROM activity WHERE DATECOVERED>=? and DATECOVERED<=? )
                 AND (A.ID LIKE? or U.NAME LIKE? or A.TERRITORY LIKE? or A.CLIENTNAME LIKE? or A.CLIENTPOSITION LIKE? or AC.CLASSIFICATION LIKE? or AV.TYPEOFVISIT LIKE?) ORDER BY A.ID DESC",array(
                     $_POST['REPID'],
@@ -46,7 +46,7 @@ class M_activityreport extends CI_Model{
                 (SELECT CUSTOMERNAME FROM customers WHERE ID=A.HOSPITALID AND CANCELLED=0) AS HOSPITAL,
                 U.NAME, AC.CLASSIFICATION, AV.TYPEOFVISIT 
                 FROM activity A
-                INNER JOIN users U ON A.REPID = U.ID
+                INNER JOIN users U ON A.SALESREPID = U.ID
                 LEFT JOIN activityvisit AV ON A.ACTIVITYVISITID = AV.ID 
                 LEFT JOIN activityclassification AC ON A.CLASSIFICATIONID = AC.ID  
                 WHERE A.CANCELLED=0 AND U.CANCELLED=0 AND

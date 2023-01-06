@@ -1,0 +1,16 @@
+<md-dialog aria-label="View Report" ng-init="Init();" class="dialog-md">
+    <md-toolbar>
+        <div class="md-toolbar-tools">
+            <h2 class="md-title">{{TITLE}}</h2>
+            <span flex></span>
+            <md-button ng-click="Close()" class="md-icon-button">
+                <md-icon class="material-icons">close</md-icon>
+            </md-button>
+        </div>
+    </md-toolbar>
+    <md-dialog-content style="min-height: 100px;" class="scroll">
+
+        <iframe ng-src="{{URL}}" frameborder="0" class="view_iframe"></iframe>
+        
+    </md-dialog-content>
+</md-dialog>

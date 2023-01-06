@@ -10,11 +10,14 @@ app.factory('InvoicingServices',function ($http, Global ) {
         detail.ID = parseInt(detail.ID);
         detail.CUSTOMERID = parseInt(detail.CUSTOMERID);
         detail.CSINO = parseInt(detail.CSINO);
-        detail.INVOICESALESREP = parseInt(detail.INVOICESALESREP);
+        detail.SALESREPID = parseInt(detail.SALESREPID);
         detail.TERMS = parseInt(detail.TERMS);
+
         detail.TOTALVATAMOUNT = parseFloat(detail.TOTALVATAMOUNT);
         detail.TOTALNETOFVAT = parseFloat(detail.TOTALNETOFVAT);
         detail.TOTALAMOUNT = parseFloat(detail.TOTALAMOUNT);
+
+        detail.PAIDAMOUNT = detail.PAIDAMOUNT != null ? parseFloat(detail.PAIDAMOUNT) : 0;
 
         detail.UPLOAD = detail.UPLOAD ? Global.BaseUrl(detail.UPLOAD) : '';
         
@@ -22,11 +25,15 @@ app.factory('InvoicingServices',function ($http, Global ) {
 
         if(typeof detail.CREATEDDATETIME != 'object'){ detail.CREATEDDATETIME = new Date(detail.CREATEDDATETIME); }        
         
-        if ( typeof detail.POSTED != 'boolean' ){ detail.POSTED = detail.POSTED == 1 ? true : false; }
+        if ( typeof detail.POSTED != 'boolean' ){ 
+            detail.POSTED = detail.POSTED == 1 ? true : false; 
+            detail.POSTEDBY = parseInt(detail.POSTEDBY);
+        }
 
         if( detail.POSTED  && typeof detail.POSTEDDATETIME != 'object'){ detail.POSTEDDATETIME = new Date(detail.POSTEDDATETIME); }
 
         if ( typeof detail.ISPAID != 'boolean' ){ detail.ISPAID = detail.ISPAID == 1 ? true : false; }
+        if ( typeof detail.ISPARTIAL != 'boolean' ){ detail.ISPARTIAL = detail.ISPARTIAL == 1 ? true : false; }
 
         if( detail.DETAILS ){
             detail.DETAILS.forEach((v)=>{
@@ -56,6 +63,8 @@ app.factory('InvoicingServices',function ($http, Global ) {
             })
         }
 
+        detail.AVATAR = Global.Avatar_Check(detail.AVATAR);
+        
         detail.isCancelling = false;
 
         return detail;
@@ -124,14 +133,37 @@ app.factory('InvoicingServices',function ($http, Global ) {
                 return false;
             })
         },
-        Search_Data: function(){
-            return searchData;
-        },
         Data: function(){
             return data;
         },
+        Search_Data: function(){
+            return searchData;
+        },
         Clear_Data: function(){
             data = [];
+        },
+        Update_Data: function(temp){
+
+            var isFound = false;
+
+            data.forEach((v, k)=>{
+                if( v.ID == temp.ID){
+                    let dd = data[k];
+
+                    angular.forEach(v, function (v1, k1) {
+                        angular.forEach(temp, function (v2, k2) {
+                            if (k1 != 'ID' && k1 == k2) {
+                                dd[k2] = v2;
+                                isFound = true;
+                            }
+                        })
+                    })           
+                }
+            })
+
+            if( ! isFound && data.length > 0 ){
+                data.push(temp);
+            }
         },
         Delete: function(ID){
             return $http.post(Global.BaseUrl('invoicing/submit-delete'), {ID: ID} , Global.AjaxConfig()).then(function(response){      

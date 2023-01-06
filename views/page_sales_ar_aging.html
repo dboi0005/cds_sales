@@ -1,0 +1,152 @@
+<section ng-controller="PageSalesARAgingController" ng-init="Init();"> 
+ 
+    <form ng-submit="Search_Form()">
+        <div class="container-md md-padding pt-0" layout="row" layout-align="space-between center">
+
+            <div layout="column" layout-gt-xs="row" layout-align-gt-xs="start center">
+  
+                <div flex layout="row">
+                    <md-input-container flex >
+                        <input ng-model="search.dateFrom" type="date" placeholder="Date From" required>
+                    </md-input-container>
+                    <md-input-container>
+                        <input ng-model="search.dateTo" type="date" placeholder="Date To" required>
+                    </md-input-container flex >
+                </div>
+
+                <div layout="row">
+                    <md-input-container flex >
+                        <label for="">Client</label>
+                        <md-select ng-model="search.customerID"  name="customerID" ng-blur="search.customerName='';" >
+                            <md-select-header>
+                                <input ng-model="search.customerName"  type="search"  ng-keydown="$event.stopPropagation()" placeholder="Search" class="md-text"  aria-label="Customer"> 
+                            </md-select-header>
+                            <md-option ng-value="null">ALL</md-option>
+                            <md-option ng-repeat="(key, A) in CustomerServices_List() | filter: search.customerName" ng-value="A.ID">{{A.CUSTOMERNAME}}</md-option>
+                        </md-select>
+                        <div ng-messages="fform.customerID.$error" role="alert" md-auto-hide="false">
+                            <div ng-message="required">This is required.</div>
+                        </div>
+                    </md-input-container>   
+                    
+                </div>
+                
+                <div flex layout="row" layout-align="start center">
+                    <md-input-container flex>
+                        <input ng-model="search.name" type="text" placeholder="Search">
+                    </md-input-container>         
+                    <md-button type="submit" class="md-icon-button md-primary">
+                        <md-icon class="material-icons">search</md-icon>
+                    </md-button>
+                </div>                
+            </div>
+
+        </div>
+    </form>
+
+
+    <div class="container-md md-padding py-0">
+
+        <md-card class="m-0">
+            <div class="table-responsive scroll" style="max-height: calc(100vh - 170px);">
+                <table class="mdl-data-table fixed">
+                    <thead>
+                        <tr>
+                            <th>Invoice Date</th>
+                            <th>Invoice No.</th>
+                            <th>Amount</th>
+                            <th>Paid</th>
+                            <th>0 - 30 Days</th>
+                            <th>31 - 60 Days</th>
+                            <th>61 - 90 Days</th>
+                            <th>90 Days Over</th>
+                            <th>Aging</th>
+                        </tr>
+                    </thead>
+                    <tbody ng-repeat="(key, A) in data  ">
+                        <tr  >
+                            <td colspan="10" style="border-top: none !important;">
+                                <div class="avatar my-3"  >
+                                    <img ng-if="A.AVATAR.isValid" ng-src="{{A.AVATAR.url}}"  title="{{A.SALESREPNAME}}" alt="user avatar">
+                                    <div class="info">
+                                        <span>{{A.SALESREPNAME}}</span>
+                                        <strong>{{A.CUSTOMERNAME}}</strong>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <tr ng-repeat="(key1, B) in A.INVOICES">
+                            <td>{{B.DELIVERYDATE|date:'M/d/y'}}</td>
+                            <td>{{B.CSINO}}</td>
+                            <td><div class="text-right">{{B.TOTALAMOUNT|number:2}}</div></td>
+                            <td>
+                                <div ng-if="B.PAIDAMOUNT" class="text-right">
+                                    <md-button ng-click="View_OR_Logs(B.ID)" class="md-primary md-link">{{B.PAIDAMOUNT|number:2}} </md-button>
+                                </div>
+                            </td>
+                            <td><div ng-if="B.DAYS030" class="text-right">{{B.DAYS030|number:2}}</div></td>
+                            <td><div ng-if="B.DAYS3160" class="text-right">{{B.DAYS3160|number:2}}</div></td>
+                            <td><div ng-if="B.DAYS6190" class="text-right">{{B.DAYS6190|number:2}}</div></td>
+                            <td><div ng-if="B.DAYS91OVER" class="text-right">{{B.DAYS91OVER|number:2}}</div></td>
+                            <td><div ng-if="B.AGING" class="text-center">{{B.AGING|number:0}}</div></td>
+                        </tr>
+                        <tr  md-colors="{background: 'grey-200'}">
+                            <td colspan="2">No. <i>{{A.sub_Count|number:0}}</i></td>
+                            <td>
+                                <div class="text-right"><i>{{A.sub_Amt|number:2}}</i></div>
+                            </td>
+                            <td>
+                                <div ng-if="A.sub_Paid" class="text-right"><i>{{A.sub_Paid|number:2}}</i></div>
+                            </td>
+                            <td>
+                                <div ng-if="A.sub_030" class="text-right"><i>{{A.sub_030|number:2}}</i></div>
+                            </td>
+                            <td>
+                                <div ng-if="A.sub_3160" class="text-right"><i>{{A.sub_3160|number:2}}</i></div>
+                            </td>
+                            <td>
+                                <div ng-if="A.sub_6190" class="text-right"><i>{{A.sub_6190|number:2}}</i></div>
+                            </td>
+                            <td>
+                                <div ng-if="A.sub_91over" class="text-right"><i>{{A.sub_91over|number:2}}</i></div>
+                            </td>
+                            <td></td>
+                        </tr>
+                    </tbody>
+                    <tbody ng-if="data.length == 0">
+                        <tr>
+                            <td colspan="10">No Data</td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="2">No.{{summary.total_Count|number:0}}</td>
+                            <td>
+                                <div ng-if="summary.total_Paid" class="text-right">{{summary.total_Amt|number:2}}</div>
+                            </td>
+                            <td>
+                                <div ng-if="summary.total_Paid" class="text-right">{{summary.total_Paid|number:2}}</div>
+                            </td>
+                            <td>
+                                <div ng-if="summary.total_030" class="text-right">{{summary.total_030|number:2}}</div>
+                            </td>
+                            <td>
+                                <div ng-if="summary.total_3160" class="text-right">{{summary.total_3160|number:2}}</div>
+                            </td>
+                            <td>
+                                <div ng-if="summary.total_6190" class="text-right">{{summary.total_6190|number:2}}</div>
+                            </td>
+                            <td>
+                                <div ng-if="summary.total_91over" class="text-right">{{summary.total_91over|number:2}}</div>
+                            </td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </md-card>
+
+    </div>
+
+</section>

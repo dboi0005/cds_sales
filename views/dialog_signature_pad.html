@@ -12,33 +12,21 @@
         </div>
       </md-toolbar>
 
-      <md-dialog-content>
-        <div class="md-dialog-content dialog-content-image" style="padding: 10px;">
-
-          <md-card-content layout="column">
-
-            <h6 class="align-center" ng-bind="PASS.CLIENTNAME" style="margin: 0 0 10px 0;"></h6>
-            <div class="signature">
-              <canvas id="dialog-signature-pad"></canvas>               
-            </div>
-
-          </md-card-content>
-
+      <md-dialog-content class="md-padding">
+        <div class="signature">
+          <canvas id="dialog-signature-pad"></canvas>               
         </div>
       </md-dialog-content>
 
       <md-dialog-actions layout="row" layout-align="center center">
-
-        <md-button class="md-primary md-raised" layout="row" layout-align="center center" ng-click="Clear()">
-            <span>CLEAR</span>
-        </md-button>
-
         <md-button class="md-primary md-raised" layout="row" layout-align="center center" ng-click="Capture_Signature()">
             <span>CAPTURE</span>
         </md-button>
-
+        
+        <md-button class="md-accent md-raised" layout="row" layout-align="center center" ng-click="Clear()">
+            <span>CLEAR</span>
+        </md-button>
       </md-dialog-actions>
-
     </form>
   </section>
 </md-dialog>

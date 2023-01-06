@@ -1,0 +1,24 @@
+<md-dialog aria-label="Crop Files" ng-init="Init();" >
+    <md-toolbar>
+        <div class="md-toolbar-tools">
+            <h2 class="md-title">Crop</h2>
+            <span flex></span>
+            <md-button ng-click="Crop_Result()" class="md-icon-button">
+                <md-icon>crop_free</md-icon>
+            </md-button>
+            <md-button ng-click="Close()" class="md-icon-button">
+                <md-icon>close</md-icon>
+            </md-button>
+        </div>
+    </md-toolbar>
+    <md-dialog-content>
+
+        <div class="primary-loading" ng-show="isLoading">
+            <md-progress-circular class="circular-loading" md-mode="query"></md-progress-circular>
+        </div>
+
+        <div id="crop-profile" style="width: 300px;"></div>
+
+        </div>
+    </md-dialog-content>
+</md-dialog>

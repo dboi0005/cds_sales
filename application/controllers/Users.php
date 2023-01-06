@@ -27,11 +27,30 @@ class Users extends CI_Controller {
 
 	private function Client($i1, $i2, $i3, $i4, $i5){
 
-
-		if( $i1 == 'list' ){
+		if( $i1 == 'search' ){ 
+			$this->load->model('m_users');
+            echo json_encode($this->m_users->Search());
+		}
+		else if( $i1 == 'list' ){
 			$this->load->model('m_users');
             echo json_encode($this->m_users->List());
 		}
+		else if( $i1 == 'form' && is_numeric($i2)){
+			$this->load->model('m_users');
+			echo json_encode($this->m_users->Form($i2)); 
+		}
+		else if( $i1 == 'submit-form'){
+			$this->load->model('m_users');
+			echo json_encode($this->m_users->Submit_Form()); 
+		}
+		else if( $i1 == 'submit-reset-password'){
+			$this->load->model('m_users');
+			echo json_encode($this->m_users->Submit_Reset_Password()); 
+		}
+
+		// ============ below is deprecated 
+
+		
 		else if( $i1 == 'users-list' ){
 			$this->load->model('m_users');
             echo json_encode($this->m_users->Users_List());

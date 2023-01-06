@@ -18,6 +18,7 @@ class M_invoicing extends CI_Model{
         $arrayData = array(
             date('Y-m-d',strtotime($_POST['dateFrom'])),  
             date('Y-m-d',strtotime($_POST['dateTo'])),
+            $_POST['name'],  
             '%'.$_POST['name'].'%',  
             '%'.$_POST['name'].'%',  
             '%'.$_POST['name'].'%'
@@ -25,40 +26,34 @@ class M_invoicing extends CI_Model{
 
         if( $this->session->isSales ){
             $arrayData[] = $this->session->ID;
-            $salesRep = " AND I.INVOICESALESREP=? ";
+            $salesRep = " AND I.SALESREPID=? ";
         }
         else{ $salesRep = ""; }
         
-        if( $_POST['paidStatus'] == 'ALL' ){ $paidStatus = ""; }
+        if( $_POST['status'] == 'ALL' ){ $status = ""; }
         else { 
-            $arrayData[] = $_POST['paidStatus'] == 'PAID' ? 1 : 0;
-            $paidStatus = " AND I.ISPAID=? "; 
+            $arrayData[] = $_POST['status'] == 'PAID' ? 1 : 0;
+            $status = " AND I.ISPAID=? "; 
         }
 
 
-        $sql = $this->db->query("SELECT I.ID, I.CSINO, I.DELIVERYDATE, I.TOTALVATAMOUNT, I.TOTALNETOFVAT, I.TOTALAMOUNT, I.ISPAID, I.POSTED, I.POSTEDDATETIME, I.UPLOAD,
+        $sql = $this->db->query("SELECT I.ID, I.CSINO, I.DELIVERYDATE, I.TOTALVATAMOUNT, I.TOTALNETOFVAT, I.TOTALAMOUNT, I.ISPAID, I.ISPARTIAL, I.POSTED, I.POSTEDDATETIME, I.UPLOAD,
                 C.CUSTOMERNAME,
-                U.NAME AS SALESREPNAME
+                U.NAME AS SALESREPNAME, U.AVATAR, U.DESIGNATION,
+                (SELECT SUM(RD.NETAMOUNT) 
+                    FROM receipt R
+                    LEFT JOIN receiptdetails RD ON RD.RECEIPTID = R.ID
+                    WHERE R.POSTED=1 AND RD.INVOICEID=I.ID AND RD.CANCELLED=0  LIMIT 1) AS PAIDAMOUNT
+                    
             FROM invoicing I
             INNER JOIN customers C ON C.ID = I.CUSTOMERID
-            INNER JOIN users U ON U.ID = I.INVOICESALESREP 
+            INNER JOIN users U ON U.ID = I.SALESREPID 
             WHERE  I.DELIVERYDATE BETWEEN ? AND ? 
-            AND (I.CSINO LIKE ? OR C.CUSTOMERNAME LIKE ? OR U.NAME LIKE ?) 
+            AND (I.ID=? OR I.CSINO LIKE ? OR C.CUSTOMERNAME LIKE ? OR U.NAME LIKE ?) 
             AND I.CANCELLED=0
             $salesRep
-            $paidStatus
-            ORDER BY I.ID DESC", $arrayData)->result();
-
-        foreach ($sql as $key => $value) {
-
-            if( $value->POSTED==1 && $value->ISPAID == 0 ){
-                $diff = date_diff( date_create(date('Y-m-d',strtotime($value->DELIVERYDATE))), date_create(date('Y-m-d', time())) );
-                $value->AGE = $diff->format("%a");
-            }
-            else{
-                $value->AGE = NULL;
-            }
-        }
+            $status
+            ORDER BY I.DELIVERYDATE DESC, I.ID DESC ", $arrayData)->result();
 
         return $sql;
     }
@@ -122,7 +117,7 @@ class M_invoicing extends CI_Model{
         $this->load->library('form_validation'); 
         $this->form_validation->set_rules('ID','ID','trim');
         $this->form_validation->set_rules('CUSTOMERID','Customer ID','trim|required');
-        $this->form_validation->set_rules('INVOICESALESREP','Invoice Sales Rep','trim|required');
+        $this->form_validation->set_rules('SALESREPID','Invoice Sales Rep','trim|required');
         $this->form_validation->set_rules('SOURCETYPE','Source Type','trim|required');
         $this->form_validation->set_rules('CSINO','CSI No','trim|required');
         $this->form_validation->set_rules('DELIVERYDATE','Delivery Date','trim|required');
@@ -142,7 +137,7 @@ class M_invoicing extends CI_Model{
 
             $FORM = array(
                 'CUSTOMERID'        => $this->input->post('CUSTOMERID'),
-                'INVOICESALESREP'   => $this->input->post('INVOICESALESREP'),
+                'SALESREPID'        => $this->input->post('SALESREPID'),
                 'SOURCETYPE'        => $this->input->post('SOURCETYPE'),
                 'CSINO'             => $this->input->post('CSINO'),
                 'DELIVERYDATE'      =>  date('Y-m-d H:i:s',strtotime($this->input->post('DELIVERYDATE'))),
@@ -152,15 +147,19 @@ class M_invoicing extends CI_Model{
                 'TOTALAMOUNT'       => $this->input->post('TOTALAMOUNT'),
                 'REMARKS'           => $this->input->post('REMARKS'),
                 'POSTED'            => (Boolean)$this->input->post('POSTED'),
-                'POSTEDBY'          => (Boolean)$this->input->post('POSTEDBY'),
+                'POSTEDBY'          => $this->input->post('POSTEDBY'),
                 'POSTEDDATETIME'    => (Boolean)$this->input->post('POSTED') ? date('Y-m-d H:i:s',strtotime($this->input->post('POSTEDDATETIME'))) : NULL,
             );
 
 
-            $sql = $this->db->query("SELECT ID, CSINO FROM invoicing WHERE ID!=? AND CSINO=? AND CANCELLED=0",array($this->input->post('ID'),$this->input->post('CSINO')))->row();
+            $sql = $this->db->query("SELECT ID, CSINO FROM invoicing WHERE ID!=? AND CUSTOMERID=? AND CSINO=? AND CANCELLED=0",array(
+                $this->input->post('ID'),
+                $this->input->post('CUSTOMERID'),
+                $this->input->post('CSINO')
+            ))->row();
 
             if( $sql ){
-                $data['ERROR'] = 'Sales Invoice No.'.$sql->CSINO.' is already used by Invoice No. '.$sql->ID;
+                $data['ERROR'] = 'Sales Invoice No.'.$sql->CSINO.' is already used by Invoice ID: '.$sql->ID;
             }
             else{
 
@@ -171,6 +170,7 @@ class M_invoicing extends CI_Model{
                 else{
                     
                     $FORM['ISPAID'] = 0;
+                    $FORM['ISPARTIAL'] = 0;
                     $FORM['CANCELLED'] = 0;
                     $FORM['CREATEDBY'] = $this->session->ID;
                     $FORM['CREATEDDATETIME'] = date('Y-m-d H:i:s',time());
@@ -228,12 +228,22 @@ class M_invoicing extends CI_Model{
     }
 
 
-
     public function Upload_File($INVOICEID){
 
         $response = '';
 
-        $webPath = 'uploads/'.$INVOICEID;
+        $webPath = 'uploads/invoice';
+        if ( !is_dir($webPath) ) {
+
+            $mkdirErrorArray = array();
+
+            if(! @mkdir($webPath, 0777, $recursive = true)){
+                $mkdirErrorArray = error_get_last();
+                var_dump($mkdirErrorArray);
+            }
+        }
+
+        $webPath = $webPath.'/'.$INVOICEID;
         
         if ( !is_dir($webPath) ) {
 
@@ -274,7 +284,7 @@ class M_invoicing extends CI_Model{
             
             clearstatcache();
 
-            $response = $webPath;          
+            $response = array('UPLOAD' => $webPath);          
         }
 
         return $response;
@@ -320,7 +330,109 @@ class M_invoicing extends CI_Model{
     }
 
 
-    // ============== BELOW IS DEPRECATED
+
+
+    
+    // ============== BELOW IS DEPRECATED ======================================= //
+
+    // firebase send push notification
+    public function Send_Push_Notification_New($CUSTOMERID,$SINO,$NEWID){ 
+
+        // get the user token list from all devices logged in based on U.MSGINVOICING=1 
+        $check_token = $this->db->query('SELECT UT.ID, UT.USERID, UT.TOKEN 
+            FROM usertoken UT
+            INNER JOIN users U ON UT.USERID = U.ID
+            WHERE U.MSGINVOICING=1 AND UT.CANCELLED=0')->result(); 
+
+        foreach ($check_token as $key => $value){
+
+            $customer_name = $this->db->query('SELECT DISTINCT ID, CUSTOMERNAME FROM customers WHERE ID=? AND CANCELLED=0',array(
+                $CUSTOMERID
+            ))->result();
+
+            $url = "https://fcm.googleapis.com/fcm/send";
+
+            $fields  = array(
+                "to" => $value->TOKEN,
+                "notification" => array(
+                    "body"         => 'You have received a new Invoice from ' . $customer_name[0]->CUSTOMERNAME . ' with SI NO ' . $SINO . '.',
+                    "title"        => 'Sales Management System',
+                    "icon"         => 'https://sales.cerebrodiagnostics.com/sms_files/firebase-notify.png',
+                    "click_action" => "https://sales.cerebrodiagnostics.com/#!/invoicing/" . $NEWID
+                )
+            );
+
+            $headers = array(
+                'Authorization: key=AAAAYSL42JY:APA91bHdSkSa_ITCj9yyTvvKkgUGkWDYQCqK7EvuWHnybr1rMHlIxMTKO3U9ZjVXAmtyz_Kj2VF3iEv1O7Kmct7S1RXNIKq-6Qmzo7yxc_vU1smYfsAukfDW3p7Hr029iT7XiD52i5_g',
+                'Content-Type:application/json'
+            );
+
+            $ch = curl_init();
+            curl_setopt($ch, CURLOPT_URL, $url);
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($fields));
+
+            $result = curl_exec($ch);
+            if ($result === FALSE) {
+            die('Problem occurred: ' . curl_error($ch));
+            }
+
+            curl_close($ch);
+        }
+    }
+
+    // firebase send push notification
+    public function Send_Push_Notification_Update($CUSTOMERID,$SINO,$UPDATEID){ 
+
+        // get the user token list from all devices logged in based on U.MSGINVOICING=1 
+        $check_token = $this->db->query('SELECT UT.ID, UT.USERID, UT.TOKEN 
+            FROM usertoken UT
+            INNER JOIN users U ON UT.USERID = U.ID
+            WHERE U.MSGINVOICING=1 AND UT.CANCELLED=0')->result(); 
+
+        foreach($check_token as $key => $value){
+
+            $customer_name = $this->db->query('SELECT DISTINCT ID, CUSTOMERNAME FROM customers WHERE ID=? AND CANCELLED=0',array(
+                $CUSTOMERID
+            ))->result();
+
+            $url = "https://fcm.googleapis.com/fcm/send";
+
+            $fields  = array(
+                "to" => $value->TOKEN,
+                "notification" => array(
+                    "body"         => 'You have received a new Invoice from ' . $customer_name[0]->CUSTOMERNAME .
+                                        ' with SI NO ' . $SINO . '.',
+                    "title"        => 'Sales Management System',
+                    "icon"         => 'https://sales.cerebrodiagnostics.com/sms_files/firebase-notify.png',
+                    "click_action" => "https://sales.cerebrodiagnostics.com/#!/invoicing/" . $UPDATEID
+                )
+            );
+
+            $headers = array(
+                'Authorization: key=AAAAYSL42JY:APA91bHdSkSa_ITCj9yyTvvKkgUGkWDYQCqK7EvuWHnybr1rMHlIxMTKO3U9ZjVXAmtyz_Kj2VF3iEv1O7Kmct7S1RXNIKq-6Qmzo7yxc_vU1smYfsAukfDW3p7Hr029iT7XiD52i5_g',
+                'Content-Type:application/json'
+            );
+
+            $ch = curl_init();
+            curl_setopt($ch, CURLOPT_URL, $url);
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($fields));
+
+            $result = curl_exec($ch);
+            if ($result === FALSE) {
+            die('Problem occurred: ' . curl_error($ch));
+            }
+
+            curl_close($ch);
+        }
+    }
 
 
     // invoice saving
@@ -330,7 +442,7 @@ class M_invoicing extends CI_Model{
  
         $this->load->library('form_validation'); 
         $this->form_validation->set_rules('CUSTOMERID','Customer ID','trim');
-        $this->form_validation->set_rules('INVOICESALESREP','Invoice Sales Rep','trim');
+        $this->form_validation->set_rules('SALESREPID','Invoice Sales Rep','trim');
         $this->form_validation->set_rules('CSINO','CSI No','trim');
         $this->form_validation->set_rules('DELIVERYDATE','Delivery Date','trim');
         $this->form_validation->set_rules('TOTALVATAMOUNT','Total VAT Amount','trim');
@@ -364,7 +476,7 @@ class M_invoicing extends CI_Model{
  
             $FORM = array(
                 'CUSTOMERID'      => $this->input->post('CUSTOMERID'),
-                'INVOICESALESREP' => $this->input->post('INVOICESALESREP'),
+                'SALESREPID' => $this->input->post('SALESREPID'),
                 'STOCKOUTID'      => '['.$this->input->post('STOCKOUTID').']',
                 'ORDERID'         => '['.$this->input->post('ORDERID').']',
                 'CSINO'           => $this->input->post('CSINO'),
@@ -454,7 +566,7 @@ class M_invoicing extends CI_Model{
                         'STOCKOUTID'       => $value->STOCKNO,
                         'PONO'             => $value->PONO,
                         'ORDERID'          => $value->ORDERID,
-                        'ORDEREDBY'        => $this->input->post('INVOICESALESREP'),
+                        'ORDEREDBY'        => $this->input->post('SALESREPID'),
                         'ITEMID'           => $value->ITEMID,
                         'QUANTITY'         => $value->QUANTITY,
                         'STOCKOUTQUANTITY' => $value->STOCKOUTQUANTITY,
@@ -477,7 +589,7 @@ class M_invoicing extends CI_Model{
                         'STOCKOUTID'        => $value->STOCKNO,
                         'PONO'              => $value->PONO,
                         'ORDERID'           => $value->ORDERID,
-                        'ORDEREDBY'         => $this->input->post('INVOICESALESREP'),
+                        'ORDEREDBY'         => $this->input->post('SALESREPID'),
                         'ITEMID'            => $value->ITEMID,
                         'QUANTITY'          => $value->QUANTITY,
                         'STOCKOUTQUANTITY'  => $value->STOCKOUTQUANTITY,
@@ -792,105 +904,6 @@ class M_invoicing extends CI_Model{
         return $data;
     }
 
-    // firebase send push notification
-    public function Send_Push_Notification_New($CUSTOMERID,$SINO,$NEWID){ 
-
-        // get the user token list from all devices logged in based on U.MSGINVOICING=1 
-        $check_token = $this->db->query('SELECT UT.ID, UT.USERID, UT.TOKEN 
-            FROM usertoken UT
-            INNER JOIN users U ON UT.USERID = U.ID
-            WHERE U.MSGINVOICING=1 AND UT.CANCELLED=0')->result(); 
-
-        foreach ($check_token as $key => $value){
-
-            $customer_name = $this->db->query('SELECT DISTINCT ID, CUSTOMERNAME FROM customers WHERE ID=? AND CANCELLED=0',array(
-                $CUSTOMERID
-            ))->result();
-
-            $url = "https://fcm.googleapis.com/fcm/send";
-
-            $fields  = array(
-                "to" => $value->TOKEN,
-                "notification" => array(
-                    "body"         => 'You have received a new Invoice from ' . $customer_name[0]->CUSTOMERNAME . ' with SI NO ' . $SINO . '.',
-                    "title"        => 'Sales Management System',
-                    "icon"         => 'https://sales.cerebrodiagnostics.com/sms_files/firebase-notify.png',
-                    "click_action" => "https://sales.cerebrodiagnostics.com/#!/invoicing/" . $NEWID
-                )
-            );
-
-            $headers = array(
-                'Authorization: key=AAAAYSL42JY:APA91bHdSkSa_ITCj9yyTvvKkgUGkWDYQCqK7EvuWHnybr1rMHlIxMTKO3U9ZjVXAmtyz_Kj2VF3iEv1O7Kmct7S1RXNIKq-6Qmzo7yxc_vU1smYfsAukfDW3p7Hr029iT7XiD52i5_g',
-                'Content-Type:application/json'
-            );
-
-            $ch = curl_init();
-            curl_setopt($ch, CURLOPT_URL, $url);
-            curl_setopt($ch, CURLOPT_POST, true);
-            curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($fields));
-
-            $result = curl_exec($ch);
-            if ($result === FALSE) {
-            die('Problem occurred: ' . curl_error($ch));
-            }
-
-            curl_close($ch);
-        }
-    }
-
-    // firebase send push notification
-    public function Send_Push_Notification_Update($CUSTOMERID,$SINO,$UPDATEID){ 
-
-        // get the user token list from all devices logged in based on U.MSGINVOICING=1 
-        $check_token = $this->db->query('SELECT UT.ID, UT.USERID, UT.TOKEN 
-            FROM usertoken UT
-            INNER JOIN users U ON UT.USERID = U.ID
-            WHERE U.MSGINVOICING=1 AND UT.CANCELLED=0')->result(); 
-
-        foreach($check_token as $key => $value){
-
-            $customer_name = $this->db->query('SELECT DISTINCT ID, CUSTOMERNAME FROM customers WHERE ID=? AND CANCELLED=0',array(
-                $CUSTOMERID
-            ))->result();
-
-            $url = "https://fcm.googleapis.com/fcm/send";
-
-            $fields  = array(
-                "to" => $value->TOKEN,
-                "notification" => array(
-                    "body"         => 'You have received a new Invoice from ' . $customer_name[0]->CUSTOMERNAME .
-                                      ' with SI NO ' . $SINO . '.',
-                    "title"        => 'Sales Management System',
-                    "icon"         => 'https://sales.cerebrodiagnostics.com/sms_files/firebase-notify.png',
-                    "click_action" => "https://sales.cerebrodiagnostics.com/#!/invoicing/" . $UPDATEID
-                )
-            );
-
-            $headers = array(
-                'Authorization: key=AAAAYSL42JY:APA91bHdSkSa_ITCj9yyTvvKkgUGkWDYQCqK7EvuWHnybr1rMHlIxMTKO3U9ZjVXAmtyz_Kj2VF3iEv1O7Kmct7S1RXNIKq-6Qmzo7yxc_vU1smYfsAukfDW3p7Hr029iT7XiD52i5_g',
-                'Content-Type:application/json'
-            );
-
-            $ch = curl_init();
-            curl_setopt($ch, CURLOPT_URL, $url);
-            curl_setopt($ch, CURLOPT_POST, true);
-            curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($fields));
-
-            $result = curl_exec($ch);
-            if ($result === FALSE) {
-            die('Problem occurred: ' . curl_error($ch));
-            }
-
-            curl_close($ch);
-        }
-    }
-
     public function Submit_File_Upload(){ 
 
         $data = array('ERROR' => '', 'SUCCESS'=> array()); 
@@ -959,7 +972,7 @@ class M_invoicing extends CI_Model{
                 FROM invoicing I
                 INNER JOIN invoicingdetails INV ON I.ID = INV.INVOICEID
                 INNER JOIN customers C ON I.CUSTOMERID = C.ID
-                INNER JOIN users U ON I.INVOICESALESREP = U.ID
+                INNER JOIN users U ON I.SALESREPID = U.ID
                 WHERE I.CANCELLED=0 AND INV.ORDEREDBY=$userid AND
                 I.DELIVERYDATE IN ( SELECT DELIVERYDATE FROM invoicing WHERE DELIVERYDATE>=? and DELIVERYDATE<=? )
                 AND (I.ID LIKE? or I.DELIVERYDATE LIKE? or U.NAME LIKE? or C.CUSTOMERNAME LIKE? or I.CSINO LIKE? or I.TOTALAMOUNT LIKE?) 
@@ -984,7 +997,7 @@ class M_invoicing extends CI_Model{
                 WHERE RD.INVOICEID = I.ID AND R.POSTED=1 AND RD.CANCELLED=0) AS SUBTOTAL
                 FROM invoicing I
                 INNER JOIN customers C ON I.CUSTOMERID  = C.ID
-                INNER JOIN users U ON I.INVOICESALESREP = U.ID
+                INNER JOIN users U ON I.SALESREPID = U.ID
                 WHERE I.CANCELLED=0 AND
                 I.DELIVERYDATE IN ( SELECT DELIVERYDATE FROM invoicing WHERE DELIVERYDATE>=? and DELIVERYDATE<=? )
                 AND (I.ID LIKE? or I.DELIVERYDATE LIKE? or U.NAME LIKE? or C.CUSTOMERNAME LIKE? or I.CSINO LIKE? or I.TOTALAMOUNT LIKE?) 
@@ -1005,10 +1018,10 @@ class M_invoicing extends CI_Model{
 
     public function Get_Form_Invoicing_Info(){
 
-        $sql = $this->db->query("SELECT I.ID, I.CUSTOMERID, I.INVOICESALESREP, I.STOCKOUTID, I.ORDERID, I.DELIVERYDATE, I.CSINO, I.REMARKS, I.UPLOAD, I.POSTED, I.POSTEDDATETIME
+        $sql = $this->db->query("SELECT I.ID, I.CUSTOMERID, I.SALESREPID, I.STOCKOUTID, I.ORDERID, I.DELIVERYDATE, I.CSINO, I.REMARKS, I.UPLOAD, I.POSTED, I.POSTEDDATETIME
             FROM invoicing I
             INNER JOIN customers C ON I.CUSTOMERID = C.ID
-            INNER JOIN users U ON I.INVOICESALESREP = U.ID
+            INNER JOIN users U ON I.SALESREPID = U.ID
             WHERE I.ID=? AND I.CANCELLED=0", array($_POST['ID']))->row();
 
         $sql->PAIDDETAILS = $this->db->query("SELECT RD.RECEIPTID, R.RECEIPTDATE, R.ORNO, RD.PAY, RD.EWT, RD.SUBTOTAL
@@ -1019,7 +1032,7 @@ class M_invoicing extends CI_Model{
         return array('FORM' => $sql);
     }
 
-    public function SearchInvoice($CUSTOMERID, $INVOICESALESREP, $STOCKOUTID){
+    public function SearchInvoice($CUSTOMERID, $SALESREPID, $STOCKOUTID){
 
         // display new invoice
         $sql = $this->db->query("SELECT DISTINCT S.ID as STOCKNO, SD.STOCKOUTID, SD.CUSTOMERID, SD.PONO, SD.ORDEREDBY, U.NAME, SD.ITEMID, I.ITEM_NAME, SD.QUANTITY, SD.STOCKOUTQUANTITY,
@@ -1038,7 +1051,7 @@ class M_invoicing extends CI_Model{
         LEFT  JOIN pricetype PT ON PT.ID = P.PRICETYPEID
         WHERE SD.CUSTOMERID=? AND SD.ORDEREDBY=? AND SD.STOCKOUTID=? AND S.CANCELLED=0 AND SD.CANCELLED=0 ORDER BY S.ID DESC",array(
             $CUSTOMERID,
-            $INVOICESALESREP
+            $SALESREPID
         ))->result(); 
 
         return $sql;
@@ -1064,7 +1077,7 @@ class M_invoicing extends CI_Model{
                 LEFT  JOIN pricetype PT ON PT.ID = P.PRICETYPEID
                 WHERE SD.CUSTOMERID=? AND SD.ORDEREDBY=? AND SD.STOCKOUTID=? AND S.CANCELLED=0 AND SD.CANCELLED=0 ORDER BY S.ID DESC",array(
                     $_POST['CUSTOMERID'],
-                    $_POST['FORM']['INVOICESALESREP'],
+                    $_POST['FORM']['SALESREPID'],
                     $stockoutno
                 ))->result();
 
@@ -1087,14 +1100,14 @@ class M_invoicing extends CI_Model{
                     INNER JOIN invoicingdetails INV ON I.ID = INV.INVOICEID
                     WHERE I.CUSTOMERID=? AND INV.ORDEREDBY=? AND INV.STOCKOUTID=? AND I.CANCELLED=0',array( 
                         $_POST['FORM']['CUSTOMERID'],
-                        $_POST['FORM']['INVOICESALESREP'],
+                        $_POST['FORM']['SALESREPID'],
                         $stockoutno
                     ))->result();
 
                 // select details not exist in invoice
                 if(count($qry) == 0){
 
-                    $sql_not_exist_invoice = $this->SearchInvoice($_POST['CUSTOMERID'], $_POST['FORM']['INVOICESALESREP'], $stockoutno);
+                    $sql_not_exist_invoice = $this->SearchInvoice($_POST['CUSTOMERID'], $_POST['FORM']['SALESREPID'], $stockoutno);
                     foreach($sql_not_exist_invoice as $value){
                         $not_exist_invoice = array(
                             'ID'               => 0,
@@ -1129,9 +1142,9 @@ class M_invoicing extends CI_Model{
                 INNER JOIN users U ON ID.ORDEREDBY = U.ID
                 LEFT  JOIN price P ON P.CUSTOMERID = INV.CUSTOMERID AND P.ITEMID = ID.ITEMID AND P.CANCELLED = 0
                 LEFT  JOIN pricetype PT ON PT.ID = P.PRICETYPEID
-                WHERE INV.CUSTOMERID=? AND INV.INVOICESALESREP=? AND ID.STOCKOUTID=? AND INV.CANCELLED=0 ORDER BY ID.ID DESC",array(
+                WHERE INV.CUSTOMERID=? AND INV.SALESREPID=? AND ID.STOCKOUTID=? AND INV.CANCELLED=0 ORDER BY ID.ID DESC",array(
                    $_POST['CUSTOMERID'],
-                   $_POST['FORM']['INVOICESALESREP'],
+                   $_POST['FORM']['SALESREPID'],
                    $stockoutno
                 ))->result();
 
@@ -1491,9 +1504,9 @@ class M_invoicing extends CI_Model{
     public function Get_Form_Dropdown_Invoicing_Stock_Out_No(){
 
         // select stockoutid exists in table invoicing based on whose customer & sales rep
-        $sql_check = $this->db->query("SELECT DISTINCT STOCKOUTID FROM invoicing WHERE CUSTOMERID=? AND INVOICESALESREP=? AND ID!=? AND CANCELLED=0",array(
+        $sql_check = $this->db->query("SELECT DISTINCT STOCKOUTID FROM invoicing WHERE CUSTOMERID=? AND SALESREPID=? AND ID!=? AND CANCELLED=0",array(
             $_POST['FORM']['CUSTOMERID'],
-            $_POST['FORM']['INVOICESALESREP'],
+            $_POST['FORM']['SALESREPID'],
             $_POST['FORM']['ID']
         ))->result();
 
@@ -1512,7 +1525,7 @@ class M_invoicing extends CI_Model{
             INNER JOIN stockout S ON SD.STOCKOUTID=S.ID
             WHERE SD.CUSTOMERID=? AND SD.ORDEREDBY=? AND S.POSTED=1 AND S.CANCELLED=0 AND SD.CANCELLED=0 ORDER BY SD.ID DESC",array(
                 $_POST['FORM']['CUSTOMERID'],
-                $_POST['FORM']['INVOICESALESREP']
+                $_POST['FORM']['SALESREPID']
             ))->result();
 
         }
@@ -1525,7 +1538,7 @@ class M_invoicing extends CI_Model{
             AND S.POSTED=1 AND S.CANCELLED=0 AND SD.CANCELLED=0
             ORDER BY SD.ID DESC",array(
                 $_POST['FORM']['CUSTOMERID'],
-                $_POST['FORM']['INVOICESALESREP'],
+                $_POST['FORM']['SALESREPID'],
                 $stockoutid
             ))->result();
 
@@ -1538,9 +1551,9 @@ class M_invoicing extends CI_Model{
     public function Get_Form_Dropdown_Invoicing_Order_No(){
 
         // select stockoutid exists in table invoicing based on whose customer & sales rep
-        $sql_check = $this->db->query("SELECT DISTINCT ORDERID FROM invoicing WHERE CUSTOMERID=? AND INVOICESALESREP=? AND ID!=? AND CANCELLED=0",array(
+        $sql_check = $this->db->query("SELECT DISTINCT ORDERID FROM invoicing WHERE CUSTOMERID=? AND SALESREPID=? AND ID!=? AND CANCELLED=0",array(
             $_POST['FORM']['CUSTOMERID'],
-            $_POST['FORM']['INVOICESALESREP'],
+            $_POST['FORM']['SALESREPID'],
             $_POST['FORM']['ID']
         ))->result();
 
@@ -1559,7 +1572,7 @@ class M_invoicing extends CI_Model{
             INNER JOIN orders O ON OD.HEADERID=O.ID
             WHERE OD.CUSTOMERID=? AND OD.ORDEREDBY=? AND O.POSTED=1 AND O.CANCELLED=0 AND OD.CANCELLED=0 ORDER BY OD.ID DESC",array(
                 $_POST['FORM']['CUSTOMERID'],
-                $_POST['FORM']['INVOICESALESREP']
+                $_POST['FORM']['SALESREPID']
             ))->result();
 
         }
@@ -1572,7 +1585,7 @@ class M_invoicing extends CI_Model{
             AND O.POSTED=1 AND O.CANCELLED=0 AND OD.CANCELLED=0
             ORDER BY OD.ID DESC",array(
                 $_POST['FORM']['CUSTOMERID'],
-                $_POST['FORM']['INVOICESALESREP'],
+                $_POST['FORM']['SALESREPID'],
                 $orderid
             ))->result();
 

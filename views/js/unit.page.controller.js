@@ -1,89 +1,78 @@
-app.controller('PageUnitController',function ($scope, $http, $mdDialog, Global){
+app.controller('PageUnitController',function ($scope, $http, $location, Global, UnitServices){
 
-    Global.pagetitle = 'Unit';
-    $scope.FORM.H_UNIT = true;
+    Global.Set_Page('Units');
 
-    $scope.isLoading = false;
-    $scope.dataSource = []; 
-
-    $scope.search = {
-        name: '', 
-        limit: 20,
-        current: 1
+    $scope.Me = function(){
+        return Global.Me();
     }
 
-    // display table icon
-    $scope.Table_Display_Default = function(){ 
-        $scope.DISPLAYGRID = 'on-hide';
-    
-        $scope.XSHIDE      = 'xs-show';
-        $scope.XSSHOW      = 'xs-hide';
+    $scope.search_Class = '';
+
+    $scope.search = { 
+        name: '',
+        LIMIT: 50,
+        ROW: 0,
+        isMore: true
     }
 
-    $scope.Table_Display_List = function(){
-        $scope.DISPLAYLIST = 'on-hide';
-        $scope.DISPLAYGRID = 'on-show';
 
-        $scope.XSHIDE      = 'xs-hide';
-        $scope.XSSHOW      = 'xs-show';
+    $scope.Search_Reset_Form = function(){
+        $scope.search.ROW = 0;
+        $scope.Search_Form();
     }
 
-    $scope.Table_Display_Grid = function(){
-        $scope.DISPLAYLIST = 'on-show';
-        $scope.DISPLAYGRID = 'on-hide';
 
-        $scope.XSHIDE      = 'xs-show';
-        $scope.XSSHOW      = 'xs-hide';
+    $scope.Search_Form = function(){
+        Global.Page().isLoading = true;
+
+        UnitServices.Search($scope.search).then((function(v){
+            Global.Page().isLoading = false;
+        }))
     }
 
-    // dialog pop up
-    $scope.View_Unit = function (ev, VIEW) { 
 
-        $mdDialog.show({
-
-            templateUrl: 'views/dialog_view_unit.html',
-            locals:{dataToPass : VIEW},
-            clickOutsideToClose: true,
-            fullscreen: true, // Only for -xs, -sm breakpoints.
-
-            controller: function($scope,dataToPass){
-                $scope.PASS = dataToPass;
-
-                $scope.cancel = function () {
-                  $mdDialog.cancel();
-                };
-            },
-
-        });
-
-    };
-
-    $scope.Get_Unit = function(){
-
-        $scope.isLoading = true;
-        $http.post( Global.BaseUrl() + 'unit/unit-list', $scope.search, Global.AjaxConfig()).then(function(response){
-
-            $scope.dataSource = response.data.LIST;
-
-            $scope.FORM.COUNT = 0;
-            angular.forEach($scope.dataSource, function(v,k){
-                v.ACTIVE     = v.ACTIVE == 1? true: false;
-                v.isDeleting = false;
-
-                $scope.FORM.COUNT = $scope.dataSource.length;
-            })
-
-            $scope.isLoading = false;
-
-        }, function(err){ 
-            Global.Alert(err.statusText,'System');
-            $scope.isLoading = false;
-        }) 
+    $scope.Search_More = function(){
+        $scope.search.ROW += $scope.search.LIMIT;
+        $scope.Search_Form();
     }
-    
+
+
+    $scope.Data = function(){
+        return UnitServices.Data();
+    }
+
+
+    $scope.New = function(){
+        $location.url('/units/new');
+    }
+
+
+    $scope.Edit = function(ITEM){
+        $location.url('/units/'+ ITEM.ID);
+    }
+
+
+    $scope.Delete = function(key, ITEM){
+
+        
+    }
+
+
     $scope.Init = function(){
-        $scope.Get_Unit();
-        $scope.Table_Display_Default();
+        
+        if( UnitServices.Search_Data() ){ $scope.search = UnitServices.Search_Data();  }        
+        if( UnitServices.Data().length == 0){ $scope.Search_Form(); }
+
+        $scope.Privilege();
     }  
+    
+
+    $scope.Privilege = function(){
+
+        if( Global.Me().isSales || Global.Me().isEngineer || Global.Me().isLogistics ){
+            Global.Alert('Sorry, you dont have privilege');
+            $location.url('/dashboard');
+        }
+    } 
 
 })

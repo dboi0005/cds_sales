@@ -1,5 +1,6 @@
 app.controller('FormStockOutController',function ($scope, $http, $element, $filter, $routeParams, $mdDialog, $location, Global, CustomersList, ItemsList, OrderedByList, UsersList, OrderIDList, CustomerStockOutItemsList){
 
+    Global.Set_Page('Stock Out | Form');
     Global.pagetitle = 'Stock Out | Stock Out Details';
     $scope.FORM.H_STOCKOUT = true;  
 

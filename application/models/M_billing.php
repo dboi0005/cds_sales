@@ -13,79 +13,55 @@ class M_billing extends CI_Model{
         }
     }
 
-    public function Billing_List(){
 
-        $invoice_print = [];
 
-        // if direct invoice
-        $sql_direct_invoice = $this->db->query("SELECT DISTINCT I.ID, I.CSINO, I.DELIVERYDATE, DATEDIFF(CURDATE(),I.DELIVERYDATE) AS AGEDAY, I.TERMS, I.TOTALAMOUNT, I.CUSTOMERID, C.CUSTOMERNAME, C.REPRESENTATIVE, C.DESIGNATION
+    public function Search(){
+
+        $sql = $this->db->query("SELECT I.ID, I.CSINO, I.DELIVERYDATE, I.TERMS, I.TOTALAMOUNT, I.ISPAID, I.ISPARTIAL,
+                C.CUSTOMERNAME,
+                (SELECT SUM(RD.NETAMOUNT) 
+                    FROM receipt R
+                    LEFT JOIN receiptdetails RD ON RD.RECEIPTID = R.ID
+                    WHERE R.POSTED=1 AND RD.INVOICEID=I.ID AND RD.CANCELLED=0  LIMIT 1) AS PAIDAMOUNT
+                    
             FROM invoicing I
-            INNER JOIN customers C ON I.CUSTOMERID = C.ID
-            WHERE I.TERMS IS NOT NULL AND I.CANCELLED=0 AND I.POSTED=1 AND
-            I.DELIVERYDATE IN ( SELECT DELIVERYDATE FROM invoicing WHERE DELIVERYDATE>=? and DELIVERYDATE<=? )
-            AND (I.CUSTOMERID=?) ORDER BY I.ID DESC",array(
-                $_POST['DATE_FROM'], 
-                $_POST['DATE_TO'],
-                $_POST['CUSTOMERID'] 
-        ))->result();
+            INNER JOIN customers C ON C.ID = I.CUSTOMERID
+            WHERE C.ID=? AND I.DELIVERYDATE BETWEEN ? AND ? AND I.POSTED=1 AND I.CANCELLED=0 
+            ORDER BY I.CSINO DESC", array(
+                $_POST['customerID'],
+                date('Y-m-d',strtotime($_POST['dateFrom'])),  
+                date('Y-m-d',strtotime($_POST['dateTo']))
+            ))->result();
 
-        foreach($sql_direct_invoice as $value){
-            $direct_invoice = array(
-                'ID'             => $value->ID,
-                'CSINO'          => $value->CSINO,
-                'DELIVERYDATE'   => $value->DELIVERYDATE,
-                'TERMS'          => $value->TERMS,
-                'AGEDAY'         => $value->AGEDAY,
-                'CUSTOMERID'     => $value->CUSTOMERID,
-                'CUSTOMERNAME'   => $value->CUSTOMERNAME,
-                'REPRESENTATIVE' => $value->REPRESENTATIVE,
-                'DESIGNATION'    => $value->DESIGNATION,
-                'TOTALAMOUNT'    => $value->TOTALAMOUNT
-            );
-            array_push($invoice_print,$direct_invoice);
+        foreach ($sql as $key => $value) {
+            $value->DUEDATE = date('Y-m-d',strtotime('+'. $value->TERMS.' days '.$value->DELIVERYDATE));
+
+            if( date('Y-m-d',strtotime($value->DUEDATE)) < date('Y-m-d',time()) ){
+                $value->isDue = TRUE;
+            }
+            else{
+                $value->isDue = FALSE;
+            }
+
+            $diff = date_diff( date_create(date('Y-m-d',strtotime($value->DELIVERYDATE))), date_create(date('Y-m-d', time())) );
+            $value->AGE = $diff->format("%a");
         }
 
-        // if process invoice
-        $sql_process_invoice = $this->db->query("SELECT DISTINCT I.ID, I.CSINO, I.DELIVERYDATE, DATEDIFF(CURDATE(),I.DELIVERYDATE) AS AGEDAY, O.TERMS, I.CUSTOMERID, C.CUSTOMERNAME, C.REPRESENTATIVE, C.DESIGNATION, I.TOTALAMOUNT
-            FROM invoicing I
-            INNER JOIN customers C ON I.CUSTOMERID = C.ID
-            INNER JOIN invoicingdetails INV ON I.ID = INV.INVOICEID
-            INNER JOIN stockoutdetails SD ON INV.STOCKOUTID = SD.STOCKOUTID
-            INNER JOIN orders O ON SD.ORDERID = O.ID
-            WHERE I.TERMS IS NULL AND I.CANCELLED=0 AND I.POSTED=1 AND
-            I.DELIVERYDATE IN ( SELECT DELIVERYDATE FROM invoicing WHERE DELIVERYDATE>=? and DELIVERYDATE<=? )
-            AND (I.CUSTOMERID=?) ORDER BY I.ID DESC",array(
-                $_POST['DATE_FROM'], 
-                $_POST['DATE_TO'],
-                $_POST['CUSTOMERID'] 
-        ))->result();
-
-        foreach($sql_process_invoice as $value){
-            $process_invoice = array(
-                'ID'             => $value->ID,
-                'CSINO'          => $value->CSINO,
-                'DELIVERYDATE'   => $value->DELIVERYDATE,
-                'TERMS'          => $value->TERMS,
-                'AGEDAY'         => $value->AGEDAY,
-                'CUSTOMERID'     => $value->CUSTOMERID,
-                'CUSTOMERNAME'   => $value->CUSTOMERNAME,
-                'REPRESENTATIVE' => $value->REPRESENTATIVE,
-                'DESIGNATION'    => $value->DESIGNATION,
-                'TOTALAMOUNT'    => $value->TOTALAMOUNT
-            );
-            array_push($invoice_print,$process_invoice);
-        }
-     
-        $set_billing = array_unique($invoice_print, SORT_REGULAR);
-
-        return array('LIST'=>$set_billing);         
+        return $sql;
     }
 
-    public function User_Level(){
+    public function List(){ }
 
-        $sql = $this->db->query("SELECT DISTINCT CATEGORYNAME FROM usercategories WHERE ID=? AND CANCELLED=0", array($_POST['USERCATEGORIESID']))->row();
 
-        return array('LIST' => $sql);
-    } 
+    public function Form($ID){}
+
+
+    public function Submit_Form(){ }
+
+
+    public function Submit_Cancel(){ }
 
 }
+
+
+?>

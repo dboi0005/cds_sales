@@ -1,9 +1,8 @@
-app.controller('FormInvoicingController',function ($scope, $http, $q, $filter, $routeParams, $mdDialog, $location, Global, 
-    InvoicingServices, CustomerServices, UsersServices, ItemsServices, PricesServices, UnitServices, FileServices){
+app.controller('FormInvoicingController',function ($scope, $http, $q, $filter, $routeParams, $mdDialog, $location, 
+    Global, InvoicingServices, CustomerServices, UsersServices, ItemsServices, PricesServices, UnitServices, FileServices){
 
-    Global.pagetitle = 'Invoicing';
-    $scope.isLoading = false; 
-
+    Global.Set_Page('Invoicing | Form', '#!/invoicing');
+    
     $scope.Me = function(){
         return Global.Me();
     }
@@ -14,7 +13,7 @@ app.controller('FormInvoicingController',function ($scope, $http, $q, $filter, $
     $scope.FORM = {
         ID: 0,
         CUSTOMERID: null,
-        INVOICESALESREP: null,
+        SALESREPID: null,
         SOURCETYPE: 'STOCK-OUT',
         STOCKOUTID: null,
         ORDERID: null,
@@ -27,6 +26,8 @@ app.controller('FormInvoicingController',function ($scope, $http, $q, $filter, $
         TOTALVATAMOUNT: 0,
         TOTALAMOUNT: 0,
         REMARKS: '',
+        ISPAID: false,
+        ISPARTIAL: false,
         DETAILS: [],
         REMOVE_DETAILS: [],
         isSubmit: false
@@ -65,8 +66,8 @@ app.controller('FormInvoicingController',function ($scope, $http, $q, $filter, $
     $scope.Change_Customer = function(){
 
         CustomerServices.List().forEach((v)=>{
-            if( v.ID == $scope.FORM.CUSTOMERID && $scope.FORM.INVOICESALESREP == null){
-                $scope.FORM.INVOICESALESREP = v.SALESREPID;
+            if( (Global.Me().isAdmin || Global.Me().isAccounting) && v.ID == $scope.FORM.CUSTOMERID ){
+                $scope.FORM.SALESREPID = v.SALESREPID;
             }
         })
         
@@ -85,6 +86,8 @@ app.controller('FormInvoicingController',function ($scope, $http, $q, $filter, $
 
         $scope.FORM.DETAILS = [];
         $scope.Calc_Detail();
+
+        Global.Toast('Detail Reset.');
     }
 
 
@@ -158,7 +161,7 @@ app.controller('FormInvoicingController',function ($scope, $http, $q, $filter, $
 
         $mdDialog.show({
 
-            templateUrl: 'views/dialog_selection_invoice_item.html',
+            templateUrl: 'views/dialog_invoice_select_source_item.html',
             locals:{
                 CUSTOMERID : $scope.FORM.CUSTOMERID,
                 SOURCETYPE: $scope.FORM.SOURCETYPE
@@ -172,7 +175,7 @@ app.controller('FormInvoicingController',function ($scope, $http, $q, $filter, $
                 $scope.isLoading = true;
 
                 $scope.row = 0;
-                $scope.limit = 20;
+                $scope.limit = 40;
                 $scope.isMore = true;
                 $scope.data = [];
 
@@ -263,12 +266,13 @@ app.controller('FormInvoicingController',function ($scope, $http, $q, $filter, $
 
     $scope.Calc_Detail = function(){
 
-        var totalVat = 0;
-        var totalNetOfVat = 0;
-        var totalAmount = 0;
+        $scope.FORM.TOTALVATAMOUNT = 0;
+        $scope.FORM.TOTALNETOFVAT = 0;
+        $scope.FORM.TOTALAMOUNT = 0;
 
         $scope.FORM.DETAILS.forEach((v)=>{
             if( !v.CANCELLED ){
+
                 v.AMOUNT = (v.PRICE * v.QUANTITY).decimal;
     
                 if( v.VAT ){
@@ -287,25 +291,25 @@ app.controller('FormInvoicingController',function ($scope, $http, $q, $filter, $
                 v.AMOUNT = 0;
             }   
             
-            totalVat += v.VATAMOUNT;
-            totalNetOfVat += v.NETOFVAT;
-            totalAmount += v.AMOUNT;
+            $scope.FORM.TOTALVATAMOUNT += v.VATAMOUNT;
+            $scope.FORM.TOTALNETOFVAT += v.NETOFVAT;
+            $scope.FORM.TOTALAMOUNT += v.AMOUNT;
         })
-
-        $scope.FORM.TOTALVATAMOUNT = totalVat;
-        $scope.FORM.TOTALNETOFVAT = totalNetOfVat;
-        $scope.FORM.TOTALAMOUNT = totalAmount;
     }
 
     
     $scope.Posted_Date = function(){
         if ($scope.FORM.POSTED) {
+
+            $scope.FORM.POSTEDBY = Global.Me().ID;
+            
             if( $scope.FORM.POSTEDDATETIME == null){
                 $scope.FORM.POSTEDDATETIME = new Date();
             }
         }
         else{
-            $scope.FORM.POSTEDDATETIME = '';
+            $scope.FORM.POSTEDBY = null;
+            $scope.FORM.POSTEDDATETIME = null;
         }
     } 
 
@@ -313,7 +317,7 @@ app.controller('FormInvoicingController',function ($scope, $http, $q, $filter, $
 
         var confirm = $mdDialog.confirm()
         .title('Confirmation')
-        .textContent('Are you sure to un-post transaction Invoice No. ' + $scope.FORM.ID +'?')
+        .textContent('Are you sure to un-post transaction Invoice ID. ' + $scope.FORM.ID +'?')
         .ariaLabel('UNPOST')
         .ok('Yes')
         .cancel('No');
@@ -327,14 +331,23 @@ app.controller('FormInvoicingController',function ($scope, $http, $q, $filter, $
         }, function () {
            
         });
-
     }
 
 
     $scope.Upload_File = function(){
         if( $scope.FORM.ID > 0){
-            FileServices.Add_File(Global.BaseUrl('invoicing/upload-file/'+ $scope.FORM.ID), $scope.FORM);
-            InvoicingServices.Clear_Data();
+            FileServices.Add_File(Global.BaseUrl('invoicing/upload-file/'+ $scope.FORM.ID), false).then(function(result){
+                if( result ){
+                    $scope.FORM.UPLOAD = Global.BaseUrl(result.UPLOAD);
+
+                    // UPDATE IN THE LIST IF FOUND
+                    InvoicingServices.Data().forEach((v)=>{
+                        if( v.ID == $scope.FORM.ID){
+                            v.UPLOAD = $scope.FORM.UPLOAD;
+                        }
+                    })
+                }
+            })            
         }
         else{
             Global.Alert('Please save first the transaction before uploading files');
@@ -346,7 +359,7 @@ app.controller('FormInvoicingController',function ($scope, $http, $q, $filter, $
     }
     
     $scope.View_Report = function(){
-        FileServices.View_File(Global.BaseUrl('invoicing/invoice-report/'+ $scope.FORM.ID), 'Invoice Report');
+        FileServices.View_Report(Global.BaseUrl('invoicing/invoice-report/'+ $scope.FORM.ID), 'Invoice Report');
     }
 
     $scope.Submit_Form = function(e){
@@ -363,12 +376,24 @@ app.controller('FormInvoicingController',function ($scope, $http, $q, $filter, $
             else{
                 Global.Toast('SAVE');
 
-                InvoicingServices.Clear_Data();
-
+                
                 if( $scope.FORM.ID == 0){
                     $scope.FORM.ID = parseInt(response.data.SUCCESS.ID);
                 }
 
+                CustomerServices.List().forEach((v)=>{
+                    if(v.ID == $scope.FORM.CUSTOMERID){ $scope.FORM.CUSTOMERNAME = v.CUSTOMERNAME; }
+                })
+
+                UsersServices.List().forEach((v)=>{
+                    if(v.ID == $scope.FORM.SALESREPID){ 
+                        $scope.FORM.SALESREPNAME = v.NAME; 
+                        $scope.FORM.DESIGNATION = v.DESIGNATION; 
+                        $scope.FORM.AVATAR = v.AVATAR;
+                    }
+                })
+
+                InvoicingServices.Update_Data($scope.FORM);
                 $scope.Init_Form($scope.FORM.ID);
             }         
 
@@ -380,7 +405,7 @@ app.controller('FormInvoicingController',function ($scope, $http, $q, $filter, $
 
 
     $scope.Is_Read_Only = function(){
-        if( $scope.FORM.POSTED || $scope.FORM.readOnly){
+        if( $scope.FORM.POSTED || $scope.FORM.readOnly || Global.Page().isLoading){
             return true;
         }
         else{
@@ -389,6 +414,8 @@ app.controller('FormInvoicingController',function ($scope, $http, $q, $filter, $
     }
 
     $scope.Init_Form = function(ID){
+        
+        Global.Page().isLoading = true;
 
         InvoicingServices.Load_Form(ID).then(function(response){
             if( response ){
@@ -403,60 +430,68 @@ app.controller('FormInvoicingController',function ($scope, $http, $q, $filter, $
                     $scope.FORM.isDI = false;
                 }
 
-                if( $scope.FORM.POSTED ){
-                    $scope.FORM.readOnly = true;
-
-                    if( !Global.Me().isAdmin && Global.Me().ID != $scope.FORM.INVOICESALESREP ){
-                        Global.Alert('Sorry, you dont have privilege to view the record.');
-                        $location.url('/invoicing');
-                    }
-
-                }
-                else{
-                    $scope.FORM.readOnly = false;
-
-                    if( !Global.Me().isAdmin ){
-                        Global.Alert('Sorry, the transaction still un-posted.');
-                        $location.url('/invoicing');
-                    }
-                }
-
+                $scope.Privilege();
             }
             else{
                 Global.Alert('Invalid Data');
                 $location.url('/invoicing');
             }
 
-            $scope.isLoading = false;
+            Global.Page().isLoading = false;
         })
     }
 
     $scope.Init = function(){
 
-        $scope.isLoading = true;
-        
+        Global.Page().isLoading = true;
+       
         $q.all([
             CustomerServices.Load_List(),
             UsersServices.Load_List(),
             ItemsServices.Load_List(),
             PricesServices.Load_List(),
             UnitServices.Load_List(),
-        ]).then(function(result){
+        ]).then(function(result){           
             
             if( $routeParams.PID > 0 ){
                   
                 $scope.Init_Form($routeParams.PID);
             }
             else{
-
-                if( Global.Me().isAdmin ){
-                    $scope.isLoading = false;
-                }
-                else{
-                    $location.url('/invoicing');
-                }
+                Global.Page().isLoading = false;
+                $scope.Privilege();
             }            
         })        
+    }
+
+    $scope.Privilege = function(){
+
+        if( Global.Me().isPurchasing || Global.Me().isEngineer || Global.Me().isLogistics ){
+            Global.Alert('Sorry, you dont have privilege');
+            $location.url('/invoicing');
+        }
+        else if( Global.Me().isSales ){
+            if( $scope.FORM.POSTED ){
+                $scope.FORM.readOnly = true;
+
+                if( Global.Me().ID != $scope.FORM.SALESREPID ){
+                    Global.Alert('Sorry, you dont have privilege to view the record.');
+                    $location.url('/invoicing');
+                }
+            }
+            else{
+                Global.Alert('Sorry, the transaction still un-posted.');
+                $location.url('/invoicing');
+            }
+        }
+        else{
+            if( $scope.FORM.ID > 0 && $scope.FORM.POSTED ){
+                $scope.FORM.readOnly = true;
+            }
+            else{
+                $scope.FORM.readOnly = false;
+            }
+        }        
     }
 
 })

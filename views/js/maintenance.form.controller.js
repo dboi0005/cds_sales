@@ -1,7 +1,6 @@
 app.controller('FormMaintenanceController',function ($scope, $filter, $element, $http, $routeParams, $mdDialog, $location, Global, CustomersList, ItemsList, MaintenanceStatusList, OrderedByList, UsersList, OfficialReceiptList, SalesRepresentativeList, CustomerPurchaseOrderList, InvoiceNoList, CustomerOrderItemsList){
 
-    Global.pagetitle = 'Maintenance | Maintenance Details';
-    $scope.FORM.H_MAINTENANCE = true;
+    Global.Set_Page('Maintenance | Form');
 
     $scope.isLoading = false; 
     $scope.Edit_Me = function(){

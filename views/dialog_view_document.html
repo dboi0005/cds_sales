@@ -3,14 +3,27 @@
         <div class="md-toolbar-tools">
             <h2 class="md-title">{{TITLE}}</h2>
             <span flex></span>
-            <md-button ng-click="Close()" class="md-icon-button">
-                <md-icon class="material-icons">close</md-icon>
-            </md-button>
+            <div layout="row" layout-align="end center">
+                <md-button ng-if="isDeleteAvailable" ng-click="Delete()" class="md-icon-button md-warn">
+                    <md-icon class="material-icons">delete</md-icon>
+                </md-button>
+                <md-button ng-click="Close()" class="md-icon-button">
+                    <md-icon class="material-icons">close</md-icon>
+                </md-button>
+            </div>
         </div>
     </md-toolbar>
-    <md-dialog-content style="min-height: 100px;">
+    <md-dialog-content style="min-height: 100px;" class="scroll">
 
-        <iframe ng-src="{{URL}}" class="view_iframe"></iframe>
-
+        <div style="position: absolute; z-index: 10; bottom: 5px; left: 20%; right: 20%; padding: 0 10px; border-radius: 10px; background-color: rgb(207 207 207 / 50%);">
+            <md-slider-container>
+                <md-slider ng-model="scale" ng-change="Change_Scale()" min="10" max="100" aria-label="red" class="md-warn"> </md-slider>
+            </md-slider-container>
+        </div>
+        
+        <div style="min-height: 70vh;">
+            <img ng-src="{{URL}}" alt="Image" style="display: block; margin: auto;" ng-style="{'width': scaleStyle }">
+        </div>
+        
     </md-dialog-content>
 </md-dialog>

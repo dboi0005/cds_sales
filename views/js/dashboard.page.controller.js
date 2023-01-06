@@ -1,22 +1,23 @@
 app.controller('PageDashboardController',function ($rootScope, $q, $scope, $filter, $http, $mdDialog, Global){
 
+    Global.Set_Page('Dashboard');
     Global.pagetitle = 'Dashboard';
-    $scope.FORM.H_DASHBOARD = true;
 
     $scope.isLoading = false; 
+
     $scope.Edit_Me = function(){
         return Global.Edit_Get_Me();
     }
 
     $scope.Identify_User_Category = function(){  
         
-        $scope.USERCATEGORIES = GLOBAL_USER_CATEGORIES;
-        if($scope.USERCATEGORIES == 2 || $scope.USERCATEGORIES == 3 ){
-            $scope.CATEGORYVALUE = 1;
-        }
-        else{
-            $scope.CATEGORYVALUE = 0;
-        }
+        // $scope.USERCATEGORIES = GLOBAL_USER_CATEGORIES;
+        // if($scope.USERCATEGORIES == 2 || $scope.USERCATEGORIES == 3 ){
+        //     $scope.CATEGORYVALUE = 1;
+        // }
+        // else{
+        // }
+        $scope.CATEGORYVALUE = 1;
       
     } 
 

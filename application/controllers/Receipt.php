@@ -25,7 +25,41 @@ class Receipt extends CI_Controller {
 	} 
  
 	private function Client($i1, $i2, $i3, $i4, $i5){ 
-		if( $i1 == 'receipt-list' ){
+
+
+		if( $i1 == 'search' ){
+			$this->load->model('m_receipt');
+			echo json_encode($this->m_receipt->Search()); 
+		}
+		else if( $i1 == 'list-customer-invoice' ){
+			$this->load->model('m_receipt');
+			echo json_encode($this->m_receipt->List_Customer_Invoice()); 
+		}
+		else if( $i1 == 'form' && is_numeric($i2)){
+			$this->load->model('m_receipt');
+			echo json_encode($this->m_receipt->Form($i2)); 
+		}
+		else if( $i1 == 'submit-form'){
+			$this->load->model('m_receipt');
+			echo json_encode($this->m_receipt->Submit_Form()); 
+		}
+		else if( $i1 == 'submit-delete'){
+			$this->load->model('m_receipt');
+			echo json_encode($this->m_receipt->Submit_Delete()); 
+		}
+		else if( $i1 == 'upload-file' && is_numeric($i2) ){
+			$this->load->model('m_receipt');
+			echo json_encode($this->m_receipt->Upload_File($i2)); 
+		}
+		else if( $i1 == 'list-invoice-or-logs' && is_numeric($i2) ){
+			$this->load->model('m_receipt');
+			echo json_encode($this->m_receipt->List_Invoice_OR_Logs($i2)); 
+		}
+
+		// ============ below is deprecated ============
+
+
+		else if( $i1 == 'receipt-list' ){
 			$this->load->model('m_receipt'); 
             echo json_encode($this->m_receipt->Receipt_List());  
 		}

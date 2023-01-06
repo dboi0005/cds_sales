@@ -13,32 +13,51 @@ class M_account extends CI_Model{
         }
     }
 
-    public function Submit_Account(){
+    
+    public function Form(){
+
+        $sql = $this->db->query("SELECT * FROM users WHERE ID=? LIMIT 1", array($this->session->ID))->row();
+
+        return $sql;
+    }
+
+
+
+    public function Submit_Form(){
 
         $data = array('ERROR' => '', 'SUCCESS'=> array());
 
         $this->load->library('form_validation');
         $this->form_validation->set_rules('ID','ID','trim');
         $this->form_validation->set_rules('NAME','Name','trim|required');
+        $this->form_validation->set_rules('DESIGNATION','Designation','trim|required');
         $this->form_validation->set_rules('USERNAME','Username','trim|required');
-        $this->form_validation->set_rules('PASSWORD','Password','trim');
 
         if ( $this->form_validation->run() ) { 
 
-            $FORM = array(
-                'NAME'     => $this->input->post('NAME'), 
-                'USERNAME' => $this->input->post('USERNAME'),
-                'PASSWORD' => password_hash($this->input->post('PASSWORD'), PASSWORD_DEFAULT)
-            );
-            
-            if( $this->input->post('ID') > 0 ){
+            $sql = $this->db->query("SELECT NAME FROM users WHERE ID!=? AND USERNAME=? LIMIT 1 ",array(
+                $this->session->ID,
+                $this->input->post('USERNAME')
+            ))->row();
 
-                // execute update
-                $FORM['UPDATEDBY']       = $this->session->ID;
-                $FORM['UPDATEDDATETIME'] = date('Y-m-d H:i:s', time());
+            if( $sql ){
+                $data['ERROR'] = 'Sorry, username is already registered. Please try again.';
+            }
+            else{
+
+                $FORM = array(
+                    'NAME'          => $this->input->post('NAME'), 
+                    'DESIGNATION'   => $this->input->post('DESIGNATION'), 
+                    'USERNAME'      => $this->input->post('USERNAME')
+                );
+                
                 $this->db->update('users',$FORM, array( 
-                    'ID' => $this->input->post('ID')
+                    'ID' => $this->session->ID
                 ));                
+    
+                $this->session->NAME = $this->input->post('NAME');
+                $this->session->DESIGNATION = $this->input->post('DESIGNATION');
+                $this->session->USER_NAME = $this->input->post('USERNAME');
             }
         }
 
@@ -46,94 +65,113 @@ class M_account extends CI_Model{
         return $data;
     }
 
-    public function Forgot_Password(){ 
+    public function Submit_Password(){
 
         $data = array('ERROR' => '', 'SUCCESS'=> array());
 
         $this->load->library('form_validation');
-        $this->form_validation->set_rules('RECOVERUSERNAME','Name','trim');
-        $this->form_validation->set_rules('RECOVERNUMBER','Username','trim');
+        $this->form_validation->set_rules('NPASSWORD','New Passowrd','trim|required');
 
         if ( $this->form_validation->run() ) { 
 
-            $FORM = array(
-                'USERNAME' => $this->input->post('RECOVERUSERNAME'), 
-                'PASSWORD' => $this->input->post('RECOVERNUMBER')
-            );
-
-            $recoveraccount = $this->db->query('SELECT DISTINCT ID, USERNAME FROM users WHERE USERNAME=? AND CANCELLED=0',array(
-                $this->input->post('RECOVERUSERNAME')
-            ))->result();
-            
-            if( COUNT($recoveraccount) == 1 ){
-
-                // execute update
-                $generate_pass    = date('HbiCs', time());
-                $FORM['USERNAME'] = $recoveraccount[0]->USERNAME;
-                $FORM['PASSWORD'] = $generate_pass;
-                $this->db->update('users',$FORM, array( 
-                    'ID' => $recoveraccount[0]->ID
-                ));
-
-                // execute sms to recover account 
-                $msgmobileno = '0'. $this->input->post('RECOVERNUMBER');
-                $msgmobileno = preg_replace('/\D/', '', $msgmobileno);
-                $date        = new DateTime();
-
-                if( strlen($msgmobileno) == 11){
-
-                    $sms = array(
-                        'CLIENT'        => "Sales Management System",
-                        'TITLE'         => "Recover Your Password" . "-" . $date->format("Y-m-d H:i:s.v"),
-                        'HEADERID'      => $recoveraccount[0]->ID,
-                        'MOBILENO'      => $msgmobileno, 
-                        'BODY'          => "Hi " . $recoveraccount[0]->USERNAME . ',' .
-                                           "\n\nThe password for your Sales Account was recently changed, your new password is '" 
-                                           . $generate_pass . "' with username '" . $recoveraccount[0]->USERNAME . "'",
-                        'DATETOPROCESS' => $date->format("Y-m-d H:i:s.v"),
-                        'DATECREATED'   => $date->format("Y-m-d H:i:s.v"),
-                        'STATUS'        => 'QUEUE',
-                        'PRIORITYLEVEL' => 2
-                    );
-
-                    $options = array(
-                        'http' => array(
-                            'header'  => "Content-type: application/x-www-form-urlencoded\r\n",
-                            'method'  => 'POST',
-                            'content' => http_build_query($sms)
-                        )
-                    ); 
-
-                    if( @fsockopen("www.example.com",80) ){
-
-                        $url = 'http://sms.solarestech.com/api/insert';
-
-                        $context  = stream_context_create($options);
-                        $result = file_get_contents($url, false, $context);
-
-                        // if ($result === FALSE) { 
-                        //     return false;
-                        // }
-                        // else{  
-                        //     return true;
-                        // }
-                    }
-                }else{
-                    // return false;
-                } 
-
-            }
+            $this->db->update('users',array(
+                'PASSWORD' => password_hash($this->input->post('NPASSWORD'), PASSWORD_DEFAULT)
+            ), array( 
+                'ID' => $this->session->ID
+            ));                
         }
 
         $data['ERROR'] .= validation_errors();
         return $data;
     }
-   
-    public function Get_Form_Account_Info(){
-        
-        $sql = $this->db->query("SELECT * FROM users WHERE ID=? AND CANCELLED=0", array($_POST['ID']))->row();
 
-        return array('FORM' => $sql);
+
+    
+    public function Upload_Avatar(){
+
+        $response = '';
+
+        $webPath = 'uploads/account';
+        if ( !is_dir($webPath) ) {
+
+            $mkdirErrorArray = array();
+
+            if(! @mkdir($webPath, 0777, $recursive = true)){
+                $mkdirErrorArray = error_get_last();
+                var_dump($mkdirErrorArray); 
+            }
+        }
+
+        $webPath = $webPath.'/'.$this->session->ID;
+        
+        if ( !is_dir($webPath) ) {
+
+            $mkdirErrorArray = array();
+
+            if(! @mkdir($webPath, 0777, $recursive = true)){
+                $mkdirErrorArray = error_get_last();
+                var_dump($mkdirErrorArray);
+            }
+        }
+
+        $webPath = $webPath.'/';
+
+        $config['upload_path'] = $webPath;
+        $config['allowed_types'] = '*';
+        $config['overwrite'] = FALSE;
+        $config['remove_spaces'] = TRUE;
+        $config['max_size'] = 6000;
+
+        $fileName = str_replace(array('Ñ','ñ',),'N', $_FILES["file"]['name']);
+
+        $config['file_name'] = $fileName;
+
+
+        $this->load->library('upload', $config);
+        $this->upload->initialize($config);
+
+        if ( ! $this->upload->do_upload('file')) {
+            $response = $this->upload->display_errors(' ',' ');
+        }
+        else {
+
+            $data = $this->upload->data();
+
+            $webPath = $webPath.$data['file_name'];
+
+            $this->db->update('users', array('AVATAR' => $webPath), array('ID'=> $this->session->ID));
+            
+            $this->session->AVATAR = $webPath;
+
+            clearstatcache();
+
+            $response = array('UPLOAD' => $webPath);          
+        }
+
+        return $response;
     }
 
+
+    public function Submit_Crop(){
+
+        $path = 'uploads/account/'.$this->session->ID;
+
+        $data = str_replace('data:image/png;base64,','', $this->input->post('base64'));
+        $data = str_replace('[removed]','', $data);
+
+        if( ! empty($data) ){
+
+            $data = base64_decode($data);
+
+            $newFileName = $path.'/user_avatar_'.$this->session->ID.'.png';
+            
+            file_put_contents($newFileName, $data);
+
+            $this->db->update('users', array(
+                'AVATAR' => $newFileName
+            ),array('ID' => $this->session->ID));
+
+            $this->session->AVATAR = $newFileName;
+        }
+    }
 }

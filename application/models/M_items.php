@@ -16,7 +16,36 @@ class M_items extends CI_Model{
 
     public function Search(){
 
+        $arrayData = array(
+            '%'.$_POST['name'].'%'
+        );
+
+       
+        if( $_POST['machineID'] > 0 ){
+            $machQry = " AND I.MACHINEID=? ";
+            $arrayData[] = $_POST['machineID'];
+        }
+        else{
+            $machQry = "";
+        }
+
+        $arrayData[] = $_POST['LIMIT'];
+        $arrayData[] = $_POST['ROW'];
+
+
+        $sql = $this->db->query("SELECT  I.ID, I.ITEM_NAME, I.ACTIVE, M.MACHINE_NAME                         
+                    
+            FROM items I 
+            INNER JOIN machines M ON M.ID = I.MACHINEID 
+            WHERE  I.ITEM_NAME LIKE ? 
+            $machQry
+            AND I.CANCELLED=0
+            ORDER BY I.ITEM_NAME
+            LIMIT ? OFFSET ?", $arrayData)->result();
+
+        return $sql;
     }
+
 
     public function List(){
 
@@ -30,12 +59,65 @@ class M_items extends CI_Model{
     }
 
 
+    public function Form($ID){
+
+        $sql = $this->db->query("SELECT * FROM items WHERE ID=? AND CANCELLED=0", array($ID))->row();        
+        
+        return $sql;
+    }
+
+
     public function Submit_Form(){
+
+        $data = array('ERROR' => '', 'SUCCESS'=> array());    
+ 
+        $this->load->library('form_validation'); 
+        $this->form_validation->set_rules('ID','ID','trim');
+        $this->form_validation->set_rules('ITEM_NAME','Item Name','trim|required');
+        $this->form_validation->set_rules('MACHINEID','Classification','trim|required');
+        $this->form_validation->set_rules('DESCRIPTION','Description','trim');
+        $this->form_validation->set_rules('ACTIVE','Active','trim');
+
+
+        if ( $this->form_validation->run() ) {   
+
+            $FORM = array(
+                'ITEM_NAME'      => $this->input->post('ITEM_NAME'),
+                'MACHINEID'      => $this->input->post('MACHINEID'),
+                'DESCRIPTION'    => $this->input->post('DESCRIPTION'),
+                'ACTIVE'         => (Boolean)$this->input->post('ACTIVE') ? 1 : 0
+            );
+
+            if( $this->input->post('ID') > 0 ){
+                $FORM['ID'] = $this->input->post('ID');
+                $FORM['UPDATEDBY'] = $this->session->ID;
+                $FORM['UPDATEDDATETIME'] = date('Y-m-d H:i:s',time());
+
+                $this->db->update('items', $FORM, array('ID' => $FORM['ID']));
+            }
+            else{
+                
+                $FORM['CANCELLED'] = 0;
+                $FORM['CREATEDBY'] = $this->session->ID;
+                $FORM['CREATEDDATETIME'] = date('Y-m-d H:i:s',time());
+
+                $this->db->insert('items', $FORM);
+
+                $FORM['ID'] = $this->db->insert_id();
+
+            }
+
+            $data['SUCCESS']['ID'] = $FORM['ID'];
+
+        }
+
+        $data['ERROR'] .= validation_errors();
+        return $data;
 
     }
 
 
-    public function Submit_Cancel(){
+    public function Submit_Delete(){
 
     }
 

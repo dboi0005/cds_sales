@@ -53,12 +53,29 @@ $route['default_controller'] = 'main';
 $route['404_override'] = '';
 $route['translate_uri_dashes'] = FALSE;
 
-$route['login/(.*)/(.*)/(.*)/(.*)/(.*)'] = 'login/index/$1/$2/$3/$4/$5';
-$route['login/(.*)/(.*)/(.*)/(.*)'] = 'login/index/$1/$2/$3/$4';
-$route['login/(.*)/(.*)/(.*)'] = 'login/index/$1/$2/$3';
-$route['login/(.*)/(.*)'] = 'login/index/$1/$2';
-$route['login/(.*)'] = 'login/index/$1';
-$route['login'] = 'login/index';
+
+// future Controller: Inventory
+
+
+$route['inventory/(.*)/(.*)/(.*)/(.*)/(.*)'] = 'inventory/index/$1/$2/$3/$4/$5';
+$route['inventory/(.*)/(.*)/(.*)/(.*)'] = 'inventory/index/$1/$2/$3/$4';
+$route['inventory/(.*)/(.*)/(.*)'] = 'inventory/index/$1/$2/$3';
+$route['inventory/(.*)/(.*)'] = 'inventory/index/$1/$2';
+$route['inventory/(.*)'] = 'inventory/index/$1';
+$route['inventory'] = 'inventory/index';
+
+$route['orders/(.*)/(.*)/(.*)/(.*)/(.*)'] = 'orders/index/$1/$2/$3/$4/$5';
+$route['orders/(.*)/(.*)/(.*)/(.*)'] = 'orders/index/$1/$2/$3/$4';
+$route['orders/(.*)/(.*)/(.*)'] = 'orders/index/$1/$2/$3';
+$route['orders/(.*)/(.*)'] = 'orders/index/$1/$2';
+$route['orders/(.*)'] = 'orders/index/$1';
+$route['orders'] = 'orders/index';
+
+
+// future Controller: Sales
+// future Controller: Receivable
+// future Controller: Report
+// future Controller: Settings
 
 $route['dashboard/(.*)/(.*)/(.*)/(.*)/(.*)'] = 'dashboard/index/$1/$2/$3/$4/$5';
 $route['dashboard/(.*)/(.*)/(.*)/(.*)'] = 'dashboard/index/$1/$2/$3/$4';
@@ -95,19 +112,6 @@ $route['price/(.*)/(.*)'] = 'price/index/$1/$2';
 $route['price/(.*)'] = 'price/index/$1';
 $route['price'] = 'price/index';
 
-$route['orders/(.*)/(.*)/(.*)/(.*)/(.*)'] = 'orders/index/$1/$2/$3/$4/$5';
-$route['orders/(.*)/(.*)/(.*)/(.*)'] = 'orders/index/$1/$2/$3/$4';
-$route['orders/(.*)/(.*)/(.*)'] = 'orders/index/$1/$2/$3';
-$route['orders/(.*)/(.*)'] = 'orders/index/$1/$2';
-$route['orders/(.*)'] = 'orders/index/$1';
-$route['orders'] = 'orders/index';
-
-$route['stockout/(.*)/(.*)/(.*)/(.*)/(.*)'] = 'stockout/index/$1/$2/$3/$4/$5';
-$route['stockout/(.*)/(.*)/(.*)/(.*)'] = 'stockout/index/$1/$2/$3/$4';
-$route['stockout/(.*)/(.*)/(.*)'] = 'stockout/index/$1/$2/$3';
-$route['stockout/(.*)/(.*)'] = 'stockout/index/$1/$2';
-$route['stockout/(.*)'] = 'stockout/index/$1';
-$route['stockout'] = 'stockout/index';
 
 $route['invoicing/(.*)/(.*)/(.*)/(.*)/(.*)'] = 'invoicing/index/$1/$2/$3/$4/$5';
 $route['invoicing/(.*)/(.*)/(.*)/(.*)'] = 'invoicing/index/$1/$2/$3/$4';
@@ -116,12 +120,6 @@ $route['invoicing/(.*)/(.*)'] = 'invoicing/index/$1/$2';
 $route['invoicing/(.*)'] = 'invoicing/index/$1';
 $route['invoicing'] = 'invoicing/index';
 
-$route['directinvoicing/(.*)/(.*)/(.*)/(.*)/(.*)'] = 'directinvoicing/index/$1/$2/$3/$4/$5';
-$route['directinvoicing/(.*)/(.*)/(.*)/(.*)'] = 'directinvoicing/index/$1/$2/$3/$4';
-$route['directinvoicing/(.*)/(.*)/(.*)'] = 'directinvoicing/index/$1/$2/$3';
-$route['directinvoicing/(.*)/(.*)'] = 'directinvoicing/index/$1/$2';
-$route['directinvoicing/(.*)'] = 'directinvoicing/index/$1';
-$route['directinvoicing'] = 'directinvoicing/index'; 
 
 $route['billing/(.*)/(.*)/(.*)/(.*)/(.*)'] = 'billing/index/$1/$2/$3/$4/$5';
 $route['billing/(.*)/(.*)/(.*)/(.*)'] = 'billing/index/$1/$2/$3/$4';
@@ -165,12 +163,6 @@ $route['activity/(.*)/(.*)'] = 'activity/index/$1/$2';
 $route['activity/(.*)'] = 'activity/index/$1';
 $route['activity'] = 'activity/index';
 
-$route['inventory/(.*)/(.*)/(.*)/(.*)/(.*)'] = 'inventory/index/$1/$2/$3/$4/$5';
-$route['inventory/(.*)/(.*)/(.*)/(.*)'] = 'inventory/index/$1/$2/$3/$4';
-$route['inventory/(.*)/(.*)/(.*)'] = 'inventory/index/$1/$2/$3';
-$route['inventory/(.*)/(.*)'] = 'inventory/index/$1/$2';
-$route['inventory/(.*)'] = 'inventory/index/$1';
-$route['inventory'] = 'inventory/index';
 
 $route['summary/(.*)/(.*)/(.*)/(.*)/(.*)'] = 'summary/index/$1/$2/$3/$4/$5';
 $route['summary/(.*)/(.*)/(.*)/(.*)'] = 'summary/index/$1/$2/$3/$4';
@@ -186,6 +178,13 @@ $route['salessummary/(.*)/(.*)'] = 'salessummary/index/$1/$2';
 $route['salessummary/(.*)'] = 'salessummary/index/$1';
 $route['salessummary'] = 'salessummary/index';
 
+$route['sales/(.*)/(.*)/(.*)/(.*)/(.*)'] = 'sales/index/$1/$2/$3/$4/$5';
+$route['sales/(.*)/(.*)/(.*)/(.*)'] = 'sales/index/$1/$2/$3/$4';
+$route['sales/(.*)/(.*)/(.*)'] = 'sales/index/$1/$2/$3';
+$route['sales/(.*)/(.*)'] = 'sales/index/$1/$2';
+$route['sales/(.*)'] = 'sales/index/$1';
+$route['sales'] = 'sales/index';
+
 $route['activityreport/(.*)/(.*)/(.*)/(.*)/(.*)'] = 'activityreport/index/$1/$2/$3/$4/$5';
 $route['activityreport/(.*)/(.*)/(.*)/(.*)'] = 'activityreport/index/$1/$2/$3/$4';
 $route['activityreport/(.*)/(.*)/(.*)'] = 'activityreport/index/$1/$2/$3';
@@ -193,12 +192,6 @@ $route['activityreport/(.*)/(.*)'] = 'activityreport/index/$1/$2';
 $route['activityreport/(.*)'] = 'activityreport/index/$1';
 $route['activityreport'] = 'activityreport/index';
 
-$route['usercategories/(.*)/(.*)/(.*)/(.*)/(.*)'] = 'usercategories/index/$1/$2/$3/$4/$5';
-$route['usercategories/(.*)/(.*)/(.*)/(.*)'] = 'usercategories/index/$1/$2/$3/$4';
-$route['usercategories/(.*)/(.*)/(.*)'] = 'usercategories/index/$1/$2/$3';
-$route['usercategories/(.*)/(.*)'] = 'usercategories/index/$1/$2';
-$route['usercategories/(.*)'] = 'usercategories/index/$1';
-$route['usercategories'] = 'usercategories/index';
 
 $route['users/(.*)/(.*)/(.*)/(.*)/(.*)'] = 'users/index/$1/$2/$3/$4/$5';
 $route['users/(.*)/(.*)/(.*)/(.*)'] = 'users/index/$1/$2/$3/$4';
@@ -227,6 +220,18 @@ $route['account/(.*)/(.*)/(.*)'] = 'account/index/$1/$2/$3';
 $route['account/(.*)/(.*)'] = 'account/index/$1/$2';
 $route['account/(.*)'] = 'account/index/$1';
 $route['account'] = 'account/index';
+
+$route['settings/(.*)/(.*)/(.*)/(.*)/(.*)'] = 'settings/index/$1/$2/$3/$4/$5';
+$route['settings/(.*)/(.*)/(.*)/(.*)'] = 'settings/index/$1/$2/$3/$4';
+$route['settings/(.*)/(.*)/(.*)'] = 'settings/index/$1/$2/$3';
+$route['settings/(.*)/(.*)'] = 'settings/index/$1/$2';
+$route['settings/(.*)'] = 'settings/index/$1';
+$route['settings'] = 'settings/index';
+
+$route['firebase/(.*)/(.*)/(.*)'] = 'firebase/index/$1/$2/$3';
+$route['firebase/(.*)/(.*)'] = 'firebase/index/$1/$2';
+$route['firebase/(.*)'] = 'firebase/index/$1';
+$route['firebase'] = 'firebase/index';
 
 $route['(.*)/(.*)/(.*)/(.*)/(.*)'] = 'main/index/$1/$2/$3/$4/$5';
 $route['(.*)/(.*)/(.*)/(.*)'] = 'main/index/$1/$2/$3/$4';

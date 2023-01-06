@@ -28,9 +28,21 @@ class Customers extends CI_Controller {
 	private function Client($i1, $i2, $i3, $i4, $i5){
 
 
-		if( $i1 == 'list' ){
+		if( $i1 == 'search'){
+			$this->load->model('m_customers');
+			echo json_encode($this->m_customers->Search()); 
+		}
+		else if( $i1 == 'list' ){
 			$this->load->model('m_customers');
             echo json_encode($this->m_customers->List());
+		}
+		else if( $i1 == 'form' && is_numeric($i2)){
+			$this->load->model('m_customers');
+			echo json_encode($this->m_customers->Form($i2)); 
+		}
+		else if( $i1 == 'submit-form'){
+			$this->load->model('m_customers');
+			echo json_encode($this->m_customers->Submit_Form()); 
 		}
 
 		// ============ BELOW IS DEPRECATED

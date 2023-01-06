@@ -1,59 +1,51 @@
-<section ng-controller="PageAccountController" ng-init="Init();" layout="row" layout-align="center center" class="main-section">
+<section ng-controller="PageAccountController" ng-init="Init()">
+    <div class="container-xs md-padding">
 
-    <md-card class="entry-content">
-        <md-card-title>
-            <md-card-title-text>
-                <p class="md-title remove-margin">
-                    <span>Account Details</span>
-                </p>
-            </md-card-title-text>
-        </md-card-title>
-        <form name="fform" ng-submit="Submit_Form_Account()">
-            <md-card-content layout="column">
 
-                <div layout="column" layout-gt-xs="row">
-
-                     <div layout="column" flex="100"> 
-                        <md-input-container>
-                            <input type="text" ng-model="FORM.NAME" placeholder="Name" ng-disabled="FORM.isSubmit" required>
-                            <div ng-messages="fform.NAME.$error" role="alert" md-auto-hide="false">
-                                <div ng-message="required">Required</div>
-                            </div>
-                        </md-input-container>
-                     </div>
-
-                </div> 
-
-                <div layout="column" layout-gt-xs="row">
-
-                     <div layout="column" flex="50"> 
-                        <md-input-container>
-                            <input type="text" ng-model="FORM.USERNAME" placeholder="User Name" ng-disabled="FORM.isSubmit" required>
-                            <div ng-messages="fform.USERNAME.$error" role="alert" md-auto-hide="false">
-                                <div ng-message="required">Required</div>
-                            </div>
-                        </md-input-container> 
-                     </div>
-                     
-                     <div layout="column" flex="50"> 
-                        <md-input-container> 
-                            <input type="password" ng-model="FORM.PASSWORD" placeholder="New Password" ng-disabled="FORM.isSubmit" required>
-                            <div ng-messages="fform.PASSWORD.$error" role="alert" md-auto-hide="false">
-                                <div ng-message="required">Required</div>
-                            </div>
-                        </md-input-container>
-                     </div>
-
+        <md-card class="account-card" >
+            <md-card-content>
+                <div class="img-wrapper">
+                    <img ng-src="{{Me().AVATAR}}" alt="user Profile">
                 </div>
+                
+                <h4>{{Me().NAME}}</h4>
+                <h6>{{Me().DESIGNATION}}</h6>
 
+                <div layout="row">
+                    <div flex="50" class="text-center">
+                        <label for="">User Level</label>
+                        <p>{{data.USERLEVEL}}</p>
+                    </div>
+                    <div flex="50" class="text-center">
+                        <label for="">Username</label>
+                        <p>{{data.USERNAME}}</p>
+                    </div>
+                </div>
+                <div layout="row">
+                    <div flex="50" class="text-center">
+                        <label for="">Mobile No</label>
+                        <p>{{data.MOBILENO}}</p>
+                    </div>
+                    <div flex="50" class="text-center">
+                        <label for="">Date Created</label>
+                        <p>{{data.CREATEDDATETIME|date:'M/d/y'}}</p>
+                    </div>
+                </div>
             </md-card-content>
-            <md-dialog-actions layout="column" layout-gt-xs="row" layout-align-gt-xs="end center">
-                <md-button ng-disabled="FORM.isSubmit || fform.$invalid" type="submit" class="md-primary md-raised" layout="row" layout-align="center center">
-                    <span ng-hide="FORM.isSubmit">UPDATE</span>
-                    <md-progress-circular ng-show="FORM.isSubmit" md-mode="indeterminate" md-diameter="20" class="mx-auto"></md-progress-circular>
-                </md-button>
-            </md-dialog-actions>
-        </form>
-    </md-card>
 
+
+            <md-card-content layout="row" layout-align="space-between center">
+                <div>
+                    <md-button ng-click="Upload_File()" class="md-icon-button md-primary"><md-icon>add_a_photo</md-icon></md-button>
+                    <md-button ng-click="Crop_Avatar()" class="md-icon-button md-primary"><md-icon>crop_free</md-icon></md-button>
+                </div> 
+                <div>
+                    <md-button ng-click="Edit_Account()" class="md-icon-button md-primary"><md-icon>manage_accounts</md-icon></md-button>
+                    <md-button ng-click="Change_Password()" class="md-icon-button md-primary"><md-icon>lock_reset</md-icon></md-button>
+                </div>
+            </md-card-content>
+        </md-card>
+
+
+    </div>
 </section>

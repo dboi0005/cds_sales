@@ -14,28 +14,128 @@ class M_users extends CI_Model{
     }
 
     public function Search(){
+        
+        $sql = $this->db->query("SELECT  U.ID, U.NAME, U.DESIGNATION, U.USERNAME, U.USERLEVEL, U.MOBILENO, U.AVATAR, U.ISACTIVE
+
+            FROM users U
+            WHERE U.NAME LIKE ? AND U.CANCELLED=0
+            ORDER BY U.NAME
+            LIMIT ? OFFSET ?", array(
+                '%'.$_POST['name'].'%',
+                $_POST['LIMIT'],
+                $_POST['ROW']
+            ))->result();
+
+        return $sql;
 
     }
 
+
     public function List(){
 
-        $sql = $this->db->query("SELECT U.ID, U.NAME,
-                C.CATEGORYNAME
+        $sql = $this->db->query("SELECT U.ID, U.NAME, U.DESIGNATION, U.USERLEVEL, U.AVATAR, U.ISACTIVE
             FROM users U
-            LEFT JOIN usercategories C ON C.ID = U.USERCATEGORIESID
             WHERE U.CANCELLED=0
             ORDER BY U.NAME")->result();
 
         return $sql;
     }
 
+    public function Form($ID){
 
-    public function Submit_Form(){
-
+        $sql = $this->db->query("SELECT * FROM users WHERE ID=? AND CANCELLED=0", array($ID))->row();        
+        
+        return $sql;
     }
 
 
-    public function Submit_Cancel(){
+    public function Submit_Form(){
+
+        $data = array('ERROR' => '', 'SUCCESS'=> array());
+
+        $this->load->library('form_validation');
+        $this->form_validation->set_rules('ID','ID','trim');
+        $this->form_validation->set_rules('NAME','Name','trim');
+        $this->form_validation->set_rules('DESIGNATION','Designation','trim');
+        $this->form_validation->set_rules('USERNAME','Username','trim');
+        $this->form_validation->set_rules('PASSWORD','Password','trim');
+        $this->form_validation->set_rules('USERLEVEL','User Level','trim');
+        $this->form_validation->set_rules('MOBILENO','Mobile No','trim');
+        $this->form_validation->set_rules('ISACTIVE','Active','trim');
+
+        if ( $this->form_validation->run() ) { 
+
+            $FORM = array(
+                'NAME'              => $this->input->post('NAME'),
+                'DESIGNATION'       => $this->input->post('DESIGNATION'),
+                'USERNAME'          => $this->input->post('USERNAME'),
+                'USERLEVEL'         => $this->input->post('USERLEVEL'),
+                'MOBILENO'          => $this->input->post('MOBILENO'),
+                'ISACTIVE'          => (Boolean)$this->input->post('ISACTIVE') ? 1 : 0
+            );
+
+            $sql = $this->db->query("SELECT NAME FROM users WHERE ID!=? AND USERNAME=? LIMIT 1 ",array(
+                $this->input->post('ID'),
+                $this->input->post('USERNAME')
+            ))->row();
+
+            if( $sql ){
+                $data['ERROR'] = 'Sorry, username is already registered. Please try again.';
+            }
+            else{
+             
+                if( $this->input->post('ID') > 0 ){
+
+                    $FORM['ID'] = $this->input->post('ID');
+                    $FORM['UPDATEDBY'] = $this->session->ID;
+                    $FORM['UPDATEDDATETIME'] = date('Y-m-d H:i:s',time());
+
+                    $this->db->update('users', $FORM, array('ID' => $FORM['ID']));              
+                }
+                else{
+                    
+                    $FORM['PASSWORD'] = password_hash('12345', PASSWORD_DEFAULT);
+
+                    $FORM['CANCELLED'] = 0;
+                    $FORM['CREATEDBY'] = $this->session->ID;
+                    $FORM['CREATEDDATETIME'] = date('Y-m-d H:i:s',time());
+
+                    $this->db->insert('users', $FORM);
+
+                    $FORM['ID'] = $this->db->insert_id();
+                }
+
+                $data['SUCCESS']['ID'] = $FORM['ID'];
+            }
+        }
+
+        $data['ERROR'] .= validation_errors();
+
+        return $data;
+    }
+
+
+    public function Submit_Reset_Password(){
+
+        $data = array('ERROR' => '', 'SUCCESS'=> array());
+
+        $this->load->library('form_validation');
+        $this->form_validation->set_rules('ID','ID','trim');
+
+        if ( $this->form_validation->run() ) { 
+
+            $this->db->update('users', array(
+                'PASSWORD' => password_hash('12345', PASSWORD_DEFAULT)
+            ), array('ID' => $this->input->post('ID'))); 
+
+        }
+
+        $data['ERROR'] .= validation_errors();
+
+        return $data;
+    }
+
+    public function Submit_Delete(){
 
     }
 

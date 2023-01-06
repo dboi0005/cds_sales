@@ -14,16 +14,17 @@ class PDF extends TCPDF{
         
         $this->SetXY(0,0);
 
-        $this->SetTextColor(40, 40, 40);
-        $this->SetFont('calibri', 'B', 20);
-
-        $this->Ln(0.3);
+        $this->SetTextColor(60, 60, 60);
+        $this->SetFont('arial', 'B', 28);
+        
+        $this->Ln(0.4);
         $this->Cell(0, 0,'INVOICE', 0, 1, 'R');
+
+        $this->Image( $this->imagePath.'footer.jpg', 0, $this->getPageHeight() - 2.15, $this->getPageWidth(), 0); 
     }
   
 
     public function Footer() {        
-        $this->Image( $this->imagePath.'footer.jpg', 0, $this->getPageHeight() - 2.15, $this->getPageWidth(), 0); 
     }
 }
 
@@ -46,7 +47,7 @@ class M_report_invoice extends CI_Model {
         $pdf->SetKeywords('Invoice');
 
         $pdf->setPrintHeader(true);
-        $pdf->setPrintFooter(true);
+        $pdf->setPrintFooter(false);
         $pdf->SetHeaderMargin(0);
         $pdf->SetFooterMargin(0);
 
@@ -73,33 +74,31 @@ class M_report_invoice extends CI_Model {
                 U.NAME AS SALESREPNAME
             FROM invoicing I
             INNER JOIN customers C ON C.ID = I.CUSTOMERID
-            INNER JOIN users U ON U.ID = I.INVOICESALESREP
+            INNER JOIN users U ON U.ID = I.SALESREPID
             WHERE I.ID=? AND I.POSTED=1 AND I.CANCELLED=0", array($ID))->row();
 
         if( $sql ){
-
-            $details = $this->db->query("SELECT D.QUANTITY, D.PRICE, D.VAT, D.NETOFVAT, D.VATAMOUNT, D.AMOUNT,
-                    I.ITEM_NAME,
-                    U.UNIT
-                FROM invoicingdetails D
-                INNER JOIN items I ON I.ID = D.ITEMID
-                LEFT JOIN unit U ON U.ID = D.UNITID
-                WHERE D.INVOICEID=? AND D.CANCELLED=0
-                ORDER BY I.ITEM_NAME ",array($ID))->result();
+           
 
             $pdf->SetTextColor(15, 15, 15);
             
             $pdf->SetFont('calibri', 'B', 11);
-            $pdf->Cell(0.8,0, 'Customer: ', 0, 0);
+            $pdf->Cell(0.8,0, 'Client: ', 0, 0);
             
             $pdf->SetFont('calibri', '', 11);
             $pdf->Cell(4,0, $sql->CUSTOMERNAME, 0, 0);
             
+            // $pdf->SetFont('calibri', 'B', 11);
+            // $pdf->Cell(0.8,0, 'Invoice ID: ', 0, 0);
+            
+            // $pdf->SetFont('calibri', '', 11);
+            // $pdf->Cell(0,0, $sql->ID, 0, 1);
+
             $pdf->SetFont('calibri', 'B', 11);
             $pdf->Cell(0.8,0, 'Invoice No: ', 0, 0);
             
             $pdf->SetFont('calibri', '', 11);
-            $pdf->Cell(0,0, $sql->ID, 0, 1);
+            $pdf->Cell(0,0, $sql->CSINO, 0, 1);
 
             // ----
             $pdf->SetFont('calibri', 'B', 11);
@@ -109,10 +108,12 @@ class M_report_invoice extends CI_Model {
             $pdf->Cell(4,0, $sql->ADDRESS, 0, 0);
 
             $pdf->SetFont('calibri', 'B', 11);
-            $pdf->Cell(0.45,0, 'SI No: ', 0, 0);
+            $pdf->Cell(0.45,0, 'Date: ', 0, 0);
             
             $pdf->SetFont('calibri', '', 11);
-            $pdf->Cell(0,0, $sql->CSINO, 0, 1);
+            $pdf->Cell(0,0, date('m/d/Y', strtotime($sql->DELIVERYDATE)), 0, 1);
+
+            
             
             // ----    
             
@@ -128,20 +129,24 @@ class M_report_invoice extends CI_Model {
             $pdf->SetFont('calibri', '', 11);
             $pdf->Cell(0,0, $sql->TERMS, 0, 1);
             
-            // ---------
-            
-            $pdf->Cell(4.8,0, '' , 0, 0);
-
-            $pdf->SetFont('calibri', 'B', 11);
-            $pdf->Cell(0.45,0, 'Date: ', 0, 0);
-            
-            $pdf->SetFont('calibri', '', 11);
-            $pdf->Cell(0,0, date('m/d/Y', strtotime($sql->DELIVERYDATE)), 0, 1);
+            $pdf->Ln(0.2);
 
             // ------
+
+            
+
+
+            $details = $this->db->query("SELECT D.QUANTITY, D.PRICE, D.VAT, D.NETOFVAT, D.VATAMOUNT, D.AMOUNT,
+                    I.ITEM_NAME,
+                    U.UNIT
+                FROM invoicingdetails D
+                INNER JOIN items I ON I.ID = D.ITEMID
+                LEFT JOIN unit U ON U.ID = D.UNITID
+                WHERE D.INVOICEID=? AND D.CANCELLED=0
+                ORDER BY I.ITEM_NAME ",array($ID))->result();
             
             $pdf->SetFont('times', 'I', 8);
-            $pdf->Cell(0,0, 'INVOICE DETAIL:', 0, 1);
+            $pdf->Cell(0,0, 'Invoice Details:', 0, 1);
             
             $pdf->SetFont('calibri', '', 9);
             $tbl ='
@@ -207,11 +212,11 @@ class M_report_invoice extends CI_Model {
             
 
 
-            ob_end_clean();
+            // ob_end_clean();
             $pdf->Output('Invoice_'.$ID.'.pdf', 'I');
         }
         else{
-            ob_end_clean();
+            // ob_end_clean();
             $pdf->Output('Invalid_Invoice.pdf', 'I');
         }
 

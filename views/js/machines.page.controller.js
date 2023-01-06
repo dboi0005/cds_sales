@@ -1,90 +1,79 @@
-app.controller('PageMachineController',function ($scope, $http, $mdDialog, Global){
+app.controller('PageMachineController',function ($scope, $q, $location, Global, MachinesServices){
 
-    Global.pagetitle = 'Classification';
-    $scope.FORM.H_MACHINE = true;
-    
-    $scope.isLoading = false;
-    $scope.dataSource = [];
- 
-    $scope.search = {
-        name: '', 
-        limit: 20,
-        current: 1,
+    Global.Set_Page('Classification'); 
+
+    $scope.Me = function(){
+        return Global.Me();
     }
 
-    // display table icon
-    $scope.Table_Display_Default = function(){
-        $scope.DISPLAYGRID = 'on-hide';
-    
-        $scope.XSHIDE      = 'xs-show';
-        $scope.XSSHOW      = 'xs-hide';
+    $scope.search_Class = '';
+
+    $scope.search = { 
+        name: '',
+        LIMIT: 50,
+        ROW: 0,
+        isMore: true
     }
 
-    $scope.Table_Display_List = function(){
-        $scope.DISPLAYLIST = 'on-hide';
-        $scope.DISPLAYGRID = 'on-show';
 
-        $scope.XSHIDE      = 'xs-hide';
-        $scope.XSSHOW      = 'xs-show';
+    $scope.Search_Reset_Form = function(){
+        $scope.search.ROW = 0;
+        $scope.Search_Form();
     }
 
-    $scope.Table_Display_Grid = function(){
-        $scope.DISPLAYLIST = 'on-show';
-        $scope.DISPLAYGRID = 'on-hide';
 
-        $scope.XSHIDE      = 'xs-show';
-        $scope.XSSHOW      = 'xs-hide';
-    } 
+    $scope.Search_Form = function(){
+        Global.Page().isLoading = true;
 
-    // dialog pop up
-    $scope.View_Machine = function (ev, VIEW) { 
-
-        $mdDialog.show({ 
-
-            templateUrl: 'views/dialog_view_machine.html',
-            locals:{dataToPass : VIEW},
-            clickOutsideToClose: true,
-            fullscreen: true, // Only for -xs, -sm breakpoints.
-
-            controller: function($scope,dataToPass){
-                $scope.PASS = dataToPass;
-
-                $scope.cancel = function () {
-                  $mdDialog.cancel();
-                };
-            },
-
-        });
-
-    };
-
-    $scope.Get_Machine = function(){
-
-        $scope.isLoading = true;
-
-        $http.post( Global.BaseUrl() + 'machine/machine-list', $scope.search, Global.AjaxConfig()).then(function(response){
-
-            $scope.dataSource = response.data.LIST;
-
-            $scope.FORM.COUNT = 0;
-            angular.forEach($scope.dataSource, function(v,k){
-                v.ACTIVE = v.ACTIVE == 1? true: false;
-                v.isDeleting = false;
-
-                $scope.FORM.COUNT = $scope.dataSource.length;
-            })
-
-            $scope.isLoading = false;
-
-        }, function(err){ 
-            Global.Alert(err.statusText,'System'); 
-            $scope.isLoading = false;
-        })
+        MachinesServices.Search($scope.search).then((function(v){
+            Global.Page().isLoading = false;
+        }))
     }
-    
+
+
+    $scope.Search_More = function(){
+        $scope.search.ROW += $scope.search.LIMIT;
+        $scope.Search_Form();
+    }
+
+
+    $scope.Data = function(){
+        return MachinesServices.Data();
+    }
+
+
+    $scope.New = function(){
+        $location.url('/classification/new');
+    }
+
+
+    $scope.Edit = function(ITEM){
+        $location.url('/classification/'+ ITEM.ID);
+    }
+
+
+
+    $scope.Delete = function(key, ITEM){
+
+        
+    }
+
+
     $scope.Init = function(){
-        $scope.Get_Machine();
-        $scope.Table_Display_Default();
+        
+        if( MachinesServices.Search_Data() ){ $scope.search = MachinesServices.Search_Data();  }        
+        if( MachinesServices.Data().length == 0){ $scope.Search_Form(); }
+
+        $scope.Privilege();
     }  
+    
+
+    $scope.Privilege = function(){
+
+        if( Global.Me().isSales || Global.Me().isEngineer  || Global.Me().isLogistics){
+            Global.Alert('Sorry, you dont have privilege');
+            $location.url('/dashboard');
+        }
+    }
 
 })

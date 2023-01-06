@@ -1,5 +1,6 @@
 app.controller('PageBankController',function ($scope, $http, $mdDialog, Global){
 
+    Global.Set_Page('Bank');
     Global.pagetitle = 'Bank';
     $scope.FORM.H_BANK = true;
 

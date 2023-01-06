@@ -1,0 +1,170 @@
+<?php
+defined('BASEPATH') OR exit('No direct script access allowed');
+
+class M_sales extends CI_Model{
+
+    function __construct(){ 
+ 
+        $this->load->database(); 
+
+        if(isset($_SERVER["CONTENT_TYPE"]) && strpos($_SERVER["CONTENT_TYPE"], "application/json") !== false) {
+            $_POST = array_merge($_POST, (array) json_decode(trim(file_get_contents('php://input')), true));
+        }
+    }
+
+
+    public function Sales_Inventory_Report(){
+
+
+        $sql = $this->db->query("SELECT I.ITEM_NAME , 
+
+                (SELECT SUM(D.QUANTITY) FROM orders H INNER JOIN orderdetails D ON D.HEADERID=H.ID
+                    WHERE H.POSTED=1 AND D.CANCELLED=0 AND D.ITEMID=I.ID AND H.PODATE BETWEEN ? AND ? LIMIT 1) AS SO_QTY,
+                (SELECT SUM(D.QUANTITY) FROM invoicing H INNER JOIN invoicingdetails D ON D.INVOICEID=H.ID
+                    WHERE H.POSTED=1 AND D.CANCELLED=0 AND D.ITEMID=I.ID AND H.DELIVERYDATE BETWEEN ? AND ? LIMIT 1) AS INVOICE_QTY,
+                (SELECT SUM(D.AMOUNT) FROM invoicing H INNER JOIN invoicingdetails D ON D.INVOICEID=H.ID
+                    WHERE H.POSTED=1 AND D.CANCELLED=0 AND D.ITEMID=I.ID AND H.DELIVERYDATE BETWEEN ? AND ? LIMIT 1) AS TOTAL_AMOUNT
+
+            FROM items I 
+            WHERE I.ITEM_NAME LIKE ? AND  I.CANCELLED=0
+            ORDER BY I.ITEM_NAME ",array(
+                date('Y-m-d',strtotime($_POST['dateFrom'])), date('Y-m-d',strtotime($_POST['dateTo'])),
+                date('Y-m-d',strtotime($_POST['dateFrom'])), date('Y-m-d',strtotime($_POST['dateTo'])),
+                date('Y-m-d',strtotime($_POST['dateFrom'])), date('Y-m-d',strtotime($_POST['dateTo'])),
+                '%'.$_POST['name'].'%'
+            ))->result();
+
+
+        return $sql;
+    }
+
+
+
+    public function Sales_Register_Report(){
+
+        $sql = $this->db->query("SELECT I.CSINO, I.DELIVERYDATE,
+            C.CUSTOMERNAME,
+            U.NAME AS SALESREPNAME, U.AVATAR,
+            T.ITEM_NAME,
+            D.QUANTITY,
+            D.PRICE,
+            D.VATAMOUNT,
+            D.AMOUNT
+
+
+            FROM invoicing I
+            INNER JOIN invoicingdetails D ON D.INVOICEID = I.ID
+            INNER JOIN items T ON T.ID = D.ITEMID
+            INNER JOIN customers C ON C.ID = I.CUSTOMERID
+            INNER JOIN users U ON U.ID = I.SALESREPID
+
+            WHERE I.DELIVERYDATE BETWEEN ? AND ? 
+            AND (I.CSINO = ? OR C.CUSTOMERNAME LIKE ? OR  U.NAME LIKE ? OR T.ITEM_NAME LIKE ?)
+            AND I.POSTED=1 AND  I.CANCELLED=0 AND D.CANCELLED=0
+            ORDER BY I.CSINO ",array(
+                date('Y-m-d',strtotime($_POST['dateFrom'])), date('Y-m-d',strtotime($_POST['dateTo'])),
+                $_POST['name'],
+                '%'.$_POST['name'].'%',
+                '%'.$_POST['name'].'%',
+                '%'.$_POST['name'].'%'
+            ))->result();
+
+        return $sql;
+    }
+
+
+
+    public function Sales_Summary_Report(){
+
+        $arrayData = array(
+            date('Y-m-d',strtotime($_POST['dateFrom'])), 
+            date('Y-m-d',strtotime($_POST['dateTo'])),
+            '%'.$_POST['name'].'%'
+        );
+
+        if( !is_null($_POST['customerID']) ){
+            $custQry = " AND I.CUSTOMERID=? ";
+            $arrayData[] = $_POST['customerID'];
+        }
+        else{
+            $custQry = "";
+        }
+
+        if( !is_null($_POST['machineID']) ){
+            $machQry = " AND M.ID=? ";
+            $arrayData[] = $_POST['machineID'];
+        }
+        else{
+            $machQry = "";
+        }
+
+        $sql = $this->db->query("SELECT 
+                C.CUSTOMERNAME,
+                U.NAME AS SALESREPNAME, U.AVATAR,
+                M.MACHINE_NAME,
+                SUM(D.AMOUNT) AS AMOUNT
+
+            FROM invoicing I
+            INNER JOIN invoicingdetails D ON D.INVOICEID = I.ID
+            INNER JOIN items T ON T.ID = D.ITEMID
+            INNER JOIN machines M ON M.ID = T.MACHINEID
+            INNER JOIN customers C ON C.ID = I.CUSTOMERID
+            INNER JOIN users U ON U.ID = I.SALESREPID
+
+            WHERE I.POSTED=1 AND I.DELIVERYDATE BETWEEN ? AND ? 
+            AND U.NAME LIKE ? 
+            $custQry
+            $machQry
+            AND I.CANCELLED=0 AND D.CANCELLED=0
+            GROUP BY I.CUSTOMERID, I.SALESREPID, M.ID
+            ORDER BY C.CUSTOMERNAME, U.NAME, M.MACHINE_NAME ", $arrayData)->result();
+
+        return $sql;
+    }
+
+
+    public function Sales_AR_Aging_Report(){
+
+        $arrayData = array(
+            date('Y-m-d',strtotime($_POST['dateFrom'])), 
+            date('Y-m-d',strtotime($_POST['dateTo'])),
+            $_POST['name'],
+            '%'.$_POST['name'].'%'
+        );
+
+        if( !is_null($_POST['customerID']) ){
+            $custQry = " AND I.CUSTOMERID=? ";
+            $arrayData[] = $_POST['customerID'];
+        }
+        else{
+            $custQry = "";
+        }
+
+        $sql = $this->db->query("SELECT I.ID, I.CSINO, I.DELIVERYDATE, I.TOTALVATAMOUNT, I.TOTALNETOFVAT, I.TOTALAMOUNT,
+            C.CUSTOMERNAME,
+            U.NAME AS SALESREPNAME, U.AVATAR,
+
+            (SELECT SUM(RD.NETAMOUNT) 
+                    FROM receipt R
+                    LEFT JOIN receiptdetails RD ON RD.RECEIPTID = R.ID
+                    WHERE R.POSTED=1 AND RD.INVOICEID=I.ID AND R.CANCELLED=0 AND RD.CANCELLED=0  LIMIT 1) AS PAIDAMOUNT
+
+
+            FROM invoicing I
+            INNER JOIN customers C ON C.ID = I.CUSTOMERID
+            INNER JOIN users U ON U.ID = I.SALESREPID
+
+            WHERE I.DELIVERYDATE BETWEEN ? AND ? 
+            AND (I.CSINO = ? OR U.NAME LIKE ? )
+            $custQry
+            AND I.POSTED=1 AND  I.CANCELLED=0 
+            ORDER BY U.NAME, C.CUSTOMERNAME, I.DELIVERYDATE, I.CSINO ",$arrayData)->result();
+
+        foreach ($sql as $key => $value) {
+            $diff = date_diff( date_create(date('Y-m-d',strtotime($value->DELIVERYDATE))), date_create(date('Y-m-d', time())) );
+            $value->AGING = $diff->format("%a");
+        }
+
+        return $sql;
+    }
+}

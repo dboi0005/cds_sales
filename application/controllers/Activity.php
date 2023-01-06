@@ -4,52 +4,35 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 class Activity extends CI_Controller {
 
 	public function index($i1='', $i2='', $i3='', $i4='', $i5=''){
-		// already login with session
-		if( isset($this->session->USERID) ){
 
-			if( $this->session->POSITION == 'ADMINISTRATOR' ){
-				$this->Admin($i1, $i2, $i3, $i4, $i5);
+		if( isset($this->session->ID) ){
+
+			if( $i1 == 'search' ){
+				$this->load->model('M_activity');
+				echo json_encode($this->M_activity->Search()); 
 			}
-			else{
-				$this->Client($i1, $i2, $i3, $i4, $i5);
+			else if( $i1 == 'form' && is_numeric($i2)){
+				$this->load->model('M_activity');
+				echo json_encode($this->M_activity->Form($i2)); 
 			}
-		}	
-		else{
-			// no session / sample			
-			$this->Client($i1, $i2, $i3, $i4, $i5);
-		}
-	}
+			else if( $i1 == 'submit-form'){
+				$this->load->model('M_activity');
+				echo json_encode($this->M_activity->Submit_Form()); 
+			}
+			else if( $i1 == 'submit-delete'){
+				$this->load->model('M_activity');
+				echo json_encode($this->M_activity->Submit_Delete()); 
+			}
+			else if( $i1 == 'upload-file' && is_numeric($i2) ){
+				$this->load->model('M_activity');
+				echo json_encode($this->M_activity->Upload_File($i2)); 
+			}
+			else if( $i1 == 'delete-file' && is_numeric($i2) ){
+				$this->load->model('M_activity');
+				echo json_encode($this->M_activity->Delete_File($i2)); 
+			}
 
-	private function Admin($i1, $i2, $i3, $i4, $i5){
-
-	}
-
-	private function Client($i1, $i2, $i3, $i4, $i5){
-		if( $i1 == 'activity-list' ){
-			$this->load->model('m_activity');
-            echo json_encode($this->m_activity->Activity_List());
 		}
-		else if( $i1 == 'get-activity-visit-list'){
-			$this->load->model('m_activity');
-            echo json_encode($this->m_activity->Get_Activity_Visit_List());
-		}
-		else if( $i1 == 'get-classification-list'){
-			$this->load->model('m_activity');
-            echo json_encode($this->m_activity->Get_Classification_List());
-		}
-		else if( $i1 == 'get-hospital-list'){
-			$this->load->model('m_activity');
-            echo json_encode($this->m_activity->Get_Hospital_List());
-		}
-		else if( $i1 == 'get-form-activity-info'){
-			$this->load->model('m_activity');
-            echo json_encode($this->m_activity->Get_Form_Activity_Info());
-		}
-		else if( $i1 == 'submit-activity'){ 
-			$this->load->model('m_activity');
-            echo json_encode($this->m_activity->Submit_Activity());
-		}
-     
 	}
 
 }

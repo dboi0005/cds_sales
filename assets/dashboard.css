@@ -305,11 +305,7 @@ body td.right{
 .dashboard-cards table, .dashboard-cards td {
     border: 0!important;
 }
-.mdl-layout__drawer{
-    background-color: #ffffff;
-    border-top-right-radius: 20px;
-    border-bottom-right-radius: 20px;
-}
+
 .mdl-layout{
     background: #e5e8f5;
 }

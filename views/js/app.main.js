@@ -5,79 +5,25 @@ Object.defineProperty(Number.prototype, "decimal", {
     }
 });
 
+var app = angular.module('my-app', ['ngMaterial', 'ngMessages', 'ngSanitize', 'ngRoute', 'thatisuday.dropzone']); 
 
-var app = angular.module('my-app', ['ngMaterial', 'ngMessages', 'ngSanitize', 'ngRoute', 'ngPrint', 'thatisuday.dropzone']); 
 
-
-// ================ Themes
-app.config(function($mdThemingProvider, $provide) {
-   
+app.config(function($mdThemingProvider, $provide) {   
     $mdThemingProvider.theme('default')
     .primaryPalette('indigo')
     .accentPalette('blue')
     .warnPalette('red')
     .backgroundPalette('grey');
-
 }); 
 
 
-// deprecated
-app.directive('forceSelectFocus', function() {
-  return {
-    restrict: 'A',
-    require: ['^^mdSelect', '^ngModel'],
-    link: function(scope, element, controller) {
-      scope.$watch(function () {
-        let foundElement = element;
-        while (!foundElement.hasClass('md-select-menu-container')) {
-          foundElement = foundElement.parent();
-        }
-        return foundElement.hasClass('md-active');
-      }, function (newVal) {
-        if (newVal) {
-            element.focus();
-        }
-      })
-    }
-  }
-});
- 
-// deprecated
-app.directive('fileModel', function ($parse) {
-    return {
-        restrict: 'A',
-        link: function (scope, element, attrs) {
-            var model       = $parse(attrs.fileModel);
-            var modelSetter = model.assign;
-
-            element.bind('change', function () {
-                scope.$apply(function () {
-                    modelSetter(scope, element[0].files[0]);
-                });  
-            });
-        } 
-    }; 
-});
-
-// selection for multiple upload of images
-app.directive('ngFile', ['$parse', function ($parse) {
-  return {
-   restrict: 'A',
-   link: function(scope, element, attrs) {
-     element.bind('change', function(){
-
-     $parse(attrs.ngFile).assign(scope,element[0].files)
-     scope.$apply();
-   });
-  }
- };
-}]);
-
-// deprecated
 app.config(function ($routeProvider, $locationProvider) {
 
 	$routeProvider 
     .when("/", {
+		templateUrl: "views/page_dashboard.html"
+	})
+    .when("/dashboard", {
 		templateUrl: "views/page_dashboard.html"
 	})
 
@@ -86,47 +32,23 @@ app.config(function ($routeProvider, $locationProvider) {
         templateUrl: "views/page_login.html" 
     }) 
 
-    // machine
-    .when("/machine", {
-        templateUrl: "views/page_machine.html"
-    })
-    .when("/machine/:PID", {
-        templateUrl: "views/form_add_machine.html" 
-    })
+    
 
-    // items 
-    .when("/items", {
-        templateUrl: "views/page_items.html"
-    })
-    .when("/items/:PID", {
-        templateUrl: "views/form_add_items.html" 
-    })
-
-    // customers
-    .when("/customers", {
-        templateUrl: "views/page_customers.html"
-    })
-    .when("/customers/:PID", {
-        templateUrl: "views/form_add_customers.html"
-    })
-
-    // price
-    .when("/price", {
+    .when("/prices", {
         templateUrl: "views/page_price.html"
     })
-    .when("/price/:PID", {
+    .when("/prices/:PID", {
         templateUrl: "views/form_add_price.html"
     })
 
-    // orders       
-    .when("/orders", {
+   
+    .when("/sales-order", {
         templateUrl: "views/page_orders.html"
     })
-    .when("/orders/:PID", {
+    .when("/sales-order/:PID", {
         templateUrl: "views/form_add_orders.html"
     })
-
-    // stockout       
+   
     .when("/stockout", {
         templateUrl: "views/page_stock_out.html"
     })
@@ -134,31 +56,23 @@ app.config(function ($routeProvider, $locationProvider) {
         templateUrl: "views/form_add_stock_out.html"
     })
 
-    // invoicing       
+  
     .when("/invoicing", {
         templateUrl: "views/page_invoicing.html"
     })
     .when("/invoicing/:PID", {
         templateUrl: "views/form_add_invoicing.html"
     })
-    .when("/directinvoicing/:PID", {
-        templateUrl: "views/form_add_direct_invoicing.html"
-    })
-
-    // billing
     .when("/billing", {
         templateUrl: "views/page_billing.html"
-    })
-
-    // receipt       
+    })  
     .when("/receipt", {
         templateUrl: "views/page_receipt.html"
     })
     .when("/receipt/:PID", {
         templateUrl: "views/form_add_receipt.html"
     })
-
-    // payment
+    
     .when("/payment", {
         templateUrl: "views/page_payment.html"
     })
@@ -183,38 +97,69 @@ app.config(function ($routeProvider, $locationProvider) {
     })
 
     // activity
-    .when("/activity", {
+    .when("/daily-activity", {
         templateUrl: "views/page_activity.html"
     })
-    .when("/activity/:PID", {
+    .when("/daily-activity/:PID", {
         templateUrl: "views/form_add_activity.html"
     })
 
-    // usercategories 
-    .when("/usercategories", {
-        templateUrl: "views/page_user_categories.html"
+    
+
+    .when("/sales-inventory", {
+        templateUrl: "views/page_sales_inventory.html"
     })
-    .when("/usercategories/:PID", {
-        templateUrl: "views/form_add_user_categories.html"
+    .when("/sales-register", {
+        templateUrl: "views/page_sales_register.html"
+    })
+    .when("/sales-summary", {
+        templateUrl: "views/page_sales_summary.html"
+    })
+    .when("/sales-ar-aging", {
+        templateUrl: "views/page_sales_ar_aging.html"
+    })
+    .when("/dar", {
+        templateUrl: "views/page_activity_report.html"
     })
 
-    // users
+
+
+    .when("/account", {
+        templateUrl: "views/page_account.html"
+    })
+    .when("/account/:PID", {
+        templateUrl: "views/page_account.html"
+    })
     .when("/users", {
         templateUrl: "views/page_users.html"
     })
     .when("/users/:PID", {
         templateUrl: "views/form_add_users.html"
     })
-
-    // unit
-    .when("/unit", {
+    .when("/classification", {
+        templateUrl: "views/page_machine.html"
+    })
+    .when("/classification/:PID", {
+        templateUrl: "views/form_add_machine.html" 
+    })
+    .when("/items", {
+        templateUrl: "views/page_items.html"
+    })
+    .when("/items/:PID", {
+        templateUrl: "views/form_add_items.html" 
+    })
+    .when("/clients", {
+        templateUrl: "views/page_customers.html"
+    })
+    .when("/clients/:PID", {
+        templateUrl: "views/form_add_customers.html"
+    })
+    .when("/units", {
         templateUrl: "views/page_unit.html"
     })
-    .when("/unit/:PID", {
+    .when("/units/:PID", {
         templateUrl: "views/form_add_unit.html"
     })
-
-    // bank
     .when("/bank", {
         templateUrl: "views/page_bank.html"
     })
@@ -222,37 +167,16 @@ app.config(function ($routeProvider, $locationProvider) {
         templateUrl: "views/form_add_bank.html"
     })
 
-    // inventory
-    .when("/inventory", {
-        templateUrl: "views/page_inventory.html"
-    })
 
-    // summary
-    .when("/summary", {
-        templateUrl: "views/page_summary.html"
-    })
-
-    // sales summary
-    .when("/sales-summary", {
-        templateUrl: "views/page_sales_summary.html"
-    })
-
-    // activity report
-    .when("/activity-report", {
-        templateUrl: "views/page_activity_report.html"
-    })
-
-    // account
-    .when("/account", {
-        templateUrl: "views/page_account.html"
-    })
-    .when("/account/:PID", {
-        templateUrl: "views/page_account.html"
-    })
 
     // on error
 	.when("/error-404", {
-		templateUrl: "views/page_error.html"
+		templateUrl: "views/page_error.html",
+        controller: function($scope, Global){
+            Global.Set_Page('Error 404');
+
+            $scope.imagePath = Global.BaseUrl('assets/images/no_access.svg');
+        }
 	})
 	.otherwise("/error-404");
 
@@ -260,746 +184,67 @@ app.config(function ($routeProvider, $locationProvider) {
 
 
 
-app.controller('NavigationController',function ($scope, $mdDialog, Global){
+app.controller('NavigationController',function ($scope, $mdDialog, Global, LogServices){
 
 
     Global.Set_Me();
-    
-    $scope.isLoading = false; 
 
-
-
-    $scope.FORM = {
-        H_DASHBOARD:false,
-        H_PRICE:false,
-        H_ORDERS:false,
-        H_STOCKOUT:false,
-        H_INVOICING:false,
-        H_BILLING:false,
-        H_RECEIPT:false,
-        H_PAYMENT:false,
-        H_DEPOSIT:false,
-        H_MAINTENANCE:false,
-        H_ACTIVITY:false,
-        H_INVENTORY:false,
-        H_SUMMARY:false,
-        H_SALESSUMMARY:false,
-        H_ACTIVITYREPORT:false,
-        H_USERCATEGORIES:false,
-        H_USERS:false,
-        H_MACHINE:false,
-        H_ITEMS:false,
-        H_CUSTOMERS:false,
-        H_UNIT:false,
-        H_BANK:false
-    }
-    
-    $scope.Dashboard = function(){
-        
-        $scope.FORM.H_DASHBOARD   = true;
-        $scope.FORM.H_PRICE       = false;
-        $scope.FORM.H_ORDERS      = false;
-        $scope.FORM.H_STOCKOUT    = false;
-        $scope.FORM.H_INVOICING   = false;
-        $scope.FORM.H_BILLING     = false;
-        $scope.FORM.H_RECEIPT     = false;
-        $scope.FORM.H_PAYMENT     = false;
-        $scope.FORM.H_DEPOSIT     = false;
-        $scope.FORM.H_MAINTENANCE = false;
-        $scope.FORM.H_ACTIVITY    = false;
-
-        $scope.FORM.H_INVENTORY    = false;
-        $scope.FORM.H_SUMMARY      = false;
-        $scope.FORM.H_SALESSUMMARY = false;
-        $scope.FORM.H_ACTIVITYREPORT = false;
-
-        $scope.FORM.H_USERCATEGORIES = false;
-        $scope.FORM.H_USERS          = false;
-        $scope.FORM.H_MACHINE        = false;
-        $scope.FORM.H_ITEMS          = false;
-        $scope.FORM.H_CUSTOMERS      = false;
-        $scope.FORM.H_UNIT           = false;
-        $scope.FORM.H_BANK           = false;
-
+    $scope.Me = function(){
+        return Global.Me();
     }
 
-    $scope.Price = function(){
-
-        $scope.FORM.H_DASHBOARD   = false;
-        $scope.FORM.H_PRICE       = true;
-        $scope.FORM.H_ORDERS      = false;
-        $scope.FORM.H_STOCKOUT    = false;
-        $scope.FORM.H_INVOICING   = false;
-        $scope.FORM.H_BILLING     = false;
-        $scope.FORM.H_RECEIPT     = false;
-        $scope.FORM.H_PAYMENT     = false;
-        $scope.FORM.H_DEPOSIT     = false;
-        $scope.FORM.H_MAINTENANCE = false;
-        $scope.FORM.H_ACTIVITY    = false;
-
-        $scope.FORM.H_INVENTORY    = false;
-        $scope.FORM.H_SUMMARY      = false;
-        $scope.FORM.H_SALESSUMMARY = false;
-        $scope.FORM.H_ACTIVITYREPORT = false;
-
-        $scope.FORM.H_USERCATEGORIES = false;
-        $scope.FORM.H_USERS          = false;
-        $scope.FORM.H_MACHINE        = false;
-        $scope.FORM.H_ITEMS          = false;
-        $scope.FORM.H_CUSTOMERS      = false;
-        $scope.FORM.H_UNIT           = false;
-        $scope.FORM.H_BANK           = false;
+    $scope.Page = function(){
+        return Global.Page();
     }
 
-    $scope.Orders = function(){
 
-        $scope.FORM.H_DASHBOARD   = false;
-        $scope.FORM.H_PRICE       = false;
-        $scope.FORM.H_ORDERS      = true;
-        $scope.FORM.H_STOCKOUT    = false;
-        $scope.FORM.H_INVOICING   = false;
-        $scope.FORM.H_BILLING     = false;
-        $scope.FORM.H_RECEIPT     = false;
-        $scope.FORM.H_PAYMENT     = false;
-        $scope.FORM.H_DEPOSIT     = false;
-        $scope.FORM.H_MAINTENANCE = false;
-        $scope.FORM.H_ACTIVITY    = false;
+    $scope.Report_Is_Active = function(){
 
-        $scope.FORM.H_INVENTORY    = false;
-        $scope.FORM.H_SUMMARY      = false;
-        $scope.FORM.H_SALESSUMMARY = false;
-        $scope.FORM.H_ACTIVITYREPORT = false;
-
-        $scope.FORM.H_USERCATEGORIES = false;
-        $scope.FORM.H_USERS          = false;
-        $scope.FORM.H_MACHINE        = false;
-        $scope.FORM.H_ITEMS          = false;
-        $scope.FORM.H_CUSTOMERS      = false;
-        $scope.FORM.H_UNIT           = false;
-        $scope.FORM.H_BANK           = false;
-
-    }
-
-    $scope.Stockout = function(){
-
-        $scope.FORM.H_DASHBOARD   = false;
-        $scope.FORM.H_PRICE       = false;
-        $scope.FORM.H_ORDERS      = false;
-        $scope.FORM.H_STOCKOUT    = true;
-        $scope.FORM.H_INVOICING   = false;
-        $scope.FORM.H_BILLING     = false;
-        $scope.FORM.H_RECEIPT     = false;
-        $scope.FORM.H_PAYMENT     = false;
-        $scope.FORM.H_DEPOSIT     = false;
-        $scope.FORM.H_MAINTENANCE = false;
-        $scope.FORM.H_ACTIVITY    = false;
-
-        $scope.FORM.H_INVENTORY    = false;
-        $scope.FORM.H_SUMMARY      = false;
-        $scope.FORM.H_SALESSUMMARY = false;
-        $scope.FORM.H_ACTIVITYREPORT = false;
-
-        $scope.FORM.H_USERCATEGORIES = false;
-        $scope.FORM.H_USERS          = false;
-        $scope.FORM.H_MACHINE        = false;
-        $scope.FORM.H_ITEMS          = false;
-        $scope.FORM.H_CUSTOMERS      = false;
-        $scope.FORM.H_UNIT           = false;
-        $scope.FORM.H_BANK           = false;
-
-    }
-
-    $scope.Invoicing = function(){
-
-        $scope.FORM.H_DASHBOARD   = false;
-        $scope.FORM.H_PRICE       = false;
-        $scope.FORM.H_ORDERS      = false;
-        $scope.FORM.H_STOCKOUT    = false;
-        $scope.FORM.H_INVOICING   = true;
-        $scope.FORM.H_BILLING     = false;
-        $scope.FORM.H_RECEIPT     = false;
-        $scope.FORM.H_PAYMENT     = false;
-        $scope.FORM.H_DEPOSIT     = false;
-        $scope.FORM.H_MAINTENANCE = false;
-        $scope.FORM.H_ACTIVITY    = false;
-
-        $scope.FORM.H_INVENTORY    = false;
-        $scope.FORM.H_SUMMARY      = false;
-        $scope.FORM.H_SALESSUMMARY = false;
-        $scope.FORM.H_ACTIVITYREPORT = false;
-
-        $scope.FORM.H_USERCATEGORIES = false;
-        $scope.FORM.H_USERS          = false;
-        $scope.FORM.H_MACHINE        = false;
-        $scope.FORM.H_ITEMS          = false;
-        $scope.FORM.H_CUSTOMERS      = false;
-        $scope.FORM.H_UNIT           = false;
-        $scope.FORM.H_BANK           = false;
-
-    }
-
-    $scope.Billing = function(){
-
-        $scope.FORM.H_DASHBOARD   = false;
-        $scope.FORM.H_PRICE       = false;
-        $scope.FORM.H_ORDERS      = false;
-        $scope.FORM.H_STOCKOUT    = false;
-        $scope.FORM.H_INVOICING   = false;
-        $scope.FORM.H_BILLING     = true;
-        $scope.FORM.H_RECEIPT     = false;
-        $scope.FORM.H_PAYMENT     = false;
-        $scope.FORM.H_DEPOSIT     = false;
-        $scope.FORM.H_MAINTENANCE = false;
-        $scope.FORM.H_ACTIVITY    = false;
-
-        $scope.FORM.H_INVENTORY    = false;
-        $scope.FORM.H_SUMMARY      = false;
-        $scope.FORM.H_SALESSUMMARY = false;
-        $scope.FORM.H_ACTIVITYREPORT = false;
-
-        $scope.FORM.H_USERCATEGORIES = false;
-        $scope.FORM.H_USERS          = false;
-        $scope.FORM.H_MACHINE        = false;
-        $scope.FORM.H_ITEMS          = false;
-        $scope.FORM.H_CUSTOMERS      = false;
-        $scope.FORM.H_UNIT           = false;
-        $scope.FORM.H_BANK           = false;
-
-    }
-
-    $scope.Receipt = function(){
-
-        $scope.FORM.H_DASHBOARD   = false;
-        $scope.FORM.H_PRICE       = false;
-        $scope.FORM.H_ORDERS      = false;
-        $scope.FORM.H_STOCKOUT    = false;
-        $scope.FORM.H_INVOICING   = false;
-        $scope.FORM.H_BILLING     = false;
-        $scope.FORM.H_RECEIPT     = true;
-        $scope.FORM.H_PAYMENT     = false;
-        $scope.FORM.H_DEPOSIT     = false;
-        $scope.FORM.H_MAINTENANCE = false;
-        $scope.FORM.H_ACTIVITY    = false;
-
-        $scope.FORM.H_INVENTORY    = false;
-        $scope.FORM.H_SUMMARY      = false;
-        $scope.FORM.H_SALESSUMMARY = false;
-        $scope.FORM.H_ACTIVITYREPORT = false;
-
-        $scope.FORM.H_USERCATEGORIES = false;
-        $scope.FORM.H_USERS          = false;
-        $scope.FORM.H_MACHINE        = false;
-        $scope.FORM.H_ITEMS          = false;
-        $scope.FORM.H_CUSTOMERS      = false;
-        $scope.FORM.H_UNIT           = false;
-        $scope.FORM.H_BANK           = false;
-
-    }
-
-    $scope.Payment = function(){
-
-        $scope.FORM.H_DASHBOARD   = false;
-        $scope.FORM.H_PRICE       = false;
-        $scope.FORM.H_ORDERS      = false;
-        $scope.FORM.H_STOCKOUT    = false;
-        $scope.FORM.H_INVOICING   = false;
-        $scope.FORM.H_BILLING     = false;
-        $scope.FORM.H_RECEIPT     = false;
-        $scope.FORM.H_PAYMENT     = true;
-        $scope.FORM.H_DEPOSIT     = false;
-        $scope.FORM.H_MAINTENANCE = false;
-        $scope.FORM.H_ACTIVITY    = false;
-
-        $scope.FORM.H_INVENTORY    = false;
-        $scope.FORM.H_SUMMARY      = false;
-        $scope.FORM.H_SALESSUMMARY = false;
-        $scope.FORM.H_ACTIVITYREPORT = false;
-
-        $scope.FORM.H_USERCATEGORIES = false;
-        $scope.FORM.H_USERS          = false;
-        $scope.FORM.H_MACHINE        = false;
-        $scope.FORM.H_ITEMS          = false;
-        $scope.FORM.H_CUSTOMERS      = false;
-        $scope.FORM.H_UNIT           = false;
-        $scope.FORM.H_BANK           = false;
-
-    }
-
-    $scope.Deposit = function(){
-
-        $scope.FORM.H_DASHBOARD   = false;
-        $scope.FORM.H_PRICE       = false;
-        $scope.FORM.H_ORDERS      = false;
-        $scope.FORM.H_STOCKOUT    = false;
-        $scope.FORM.H_INVOICING   = false;
-        $scope.FORM.H_BILLING     = false;
-        $scope.FORM.H_RECEIPT     = false;
-        $scope.FORM.H_PAYMENT     = false;
-        $scope.FORM.H_DEPOSIT     = true;
-        $scope.FORM.H_MAINTENANCE = false;
-        $scope.FORM.H_ACTIVITY    = false;
-
-        $scope.FORM.H_INVENTORY    = false;
-        $scope.FORM.H_SUMMARY      = false;
-        $scope.FORM.H_SALESSUMMARY = false;
-        $scope.FORM.H_ACTIVITYREPORT = false;
-
-        $scope.FORM.H_USERCATEGORIES = false;
-        $scope.FORM.H_USERS          = false;
-        $scope.FORM.H_MACHINE        = false;
-        $scope.FORM.H_ITEMS          = false;
-        $scope.FORM.H_CUSTOMERS      = false;
-        $scope.FORM.H_UNIT           = false;
-        $scope.FORM.H_BANK           = false;
-
-    }
-
-    $scope.Maintenance = function(){
-
-        $scope.FORM.H_DASHBOARD   = false;
-        $scope.FORM.H_PRICE       = false;
-        $scope.FORM.H_ORDERS      = false;
-        $scope.FORM.H_STOCKOUT    = false;
-        $scope.FORM.H_INVOICING   = false;
-        $scope.FORM.H_BILLING     = false;
-        $scope.FORM.H_RECEIPT     = false;
-        $scope.FORM.H_PAYMENT     = false;
-        $scope.FORM.H_DEPOSIT     = false;
-        $scope.FORM.H_MAINTENANCE = true;
-        $scope.FORM.H_ACTIVITY    = false;
-
-        $scope.FORM.H_INVENTORY    = false;
-        $scope.FORM.H_SUMMARY      = false;
-        $scope.FORM.H_SALESSUMMARY = false;
-        $scope.FORM.H_ACTIVITYREPORT = false;
-
-        $scope.FORM.H_USERCATEGORIES = false;
-        $scope.FORM.H_USERS          = false;
-        $scope.FORM.H_MACHINE        = false;
-        $scope.FORM.H_ITEMS          = false;
-        $scope.FORM.H_CUSTOMERS      = false;
-        $scope.FORM.H_UNIT           = false;
-        $scope.FORM.H_BANK           = false;
-
-    }
-
-    $scope.Activity = function(){
-
-        $scope.FORM.H_DASHBOARD   = false;
-        $scope.FORM.H_PRICE       = false;
-        $scope.FORM.H_ORDERS      = false;
-        $scope.FORM.H_STOCKOUT    = false;
-        $scope.FORM.H_INVOICING   = false;
-        $scope.FORM.H_BILLING     = false;
-        $scope.FORM.H_RECEIPT     = false;
-        $scope.FORM.H_PAYMENT     = false;
-        $scope.FORM.H_DEPOSIT     = false;
-        $scope.FORM.H_MAINTENANCE = false;
-        $scope.FORM.H_ACTIVITY    = true;
-
-        $scope.FORM.H_INVENTORY    = false;
-        $scope.FORM.H_SUMMARY      = false;
-        $scope.FORM.H_SALESSUMMARY = false;
-        $scope.FORM.H_ACTIVITYREPORT = false;
-
-        $scope.FORM.H_USERCATEGORIES = false;
-        $scope.FORM.H_USERS          = false;
-        $scope.FORM.H_MACHINE        = false;
-        $scope.FORM.H_ITEMS          = false;
-        $scope.FORM.H_CUSTOMERS      = false;
-        $scope.FORM.H_UNIT           = false;
-        $scope.FORM.H_BANK           = false;
-
-    }
-
-    $scope.Inventory = function(){
-
-        $scope.FORM.H_DASHBOARD   = false;
-        $scope.FORM.H_PRICE       = false;
-        $scope.FORM.H_ORDERS      = false;
-        $scope.FORM.H_STOCKOUT    = false;
-        $scope.FORM.H_INVOICING   = false;
-        $scope.FORM.H_BILLING     = false;
-        $scope.FORM.H_RECEIPT     = false;
-        $scope.FORM.H_PAYMENT     = false;
-        $scope.FORM.H_DEPOSIT     = false;
-        $scope.FORM.H_MAINTENANCE = false;
-        $scope.FORM.H_ACTIVITY    = false;
-
-        $scope.FORM.H_INVENTORY    = true;
-        $scope.FORM.H_SUMMARY      = false;
-        $scope.FORM.H_SALESSUMMARY = false;
-        $scope.FORM.H_ACTIVITYREPORT = false;
-
-        $scope.FORM.H_USERCATEGORIES = false;
-        $scope.FORM.H_USERS          = false;
-        $scope.FORM.H_MACHINE        = false;
-        $scope.FORM.H_ITEMS          = false;
-        $scope.FORM.H_CUSTOMERS      = false;
-        $scope.FORM.H_UNIT           = false;
-        $scope.FORM.H_BANK           = false;
-
-    }
-
-    $scope.Summary = function(){
-
-        $scope.FORM.H_DASHBOARD   = false;
-        $scope.FORM.H_PRICE       = false;
-        $scope.FORM.H_ORDERS      = false;
-        $scope.FORM.H_STOCKOUT    = false;
-        $scope.FORM.H_INVOICING   = false;
-        $scope.FORM.H_BILLING     = false;
-        $scope.FORM.H_RECEIPT     = false;
-        $scope.FORM.H_PAYMENT     = false;
-        $scope.FORM.H_DEPOSIT     = false;
-        $scope.FORM.H_MAINTENANCE = false;
-        $scope.FORM.H_ACTIVITY    = false;
-
-        $scope.FORM.H_INVENTORY    = false;
-        $scope.FORM.H_SUMMARY      = true;
-        $scope.FORM.H_SALESSUMMARY = false;
-        $scope.FORM.H_ACTIVITYREPORT = false;
-
-        $scope.FORM.H_USERCATEGORIES = false;
-        $scope.FORM.H_USERS          = false;
-        $scope.FORM.H_MACHINE        = false;
-        $scope.FORM.H_ITEMS          = false;
-        $scope.FORM.H_CUSTOMERS      = false;
-        $scope.FORM.H_UNIT           = false;
-        $scope.FORM.H_BANK           = false;
-
-    }
-
-    $scope.Salessummary = function(){
-
-        $scope.FORM.H_DASHBOARD   = false;
-        $scope.FORM.H_PRICE       = false;
-        $scope.FORM.H_ORDERS      = false;
-        $scope.FORM.H_STOCKOUT    = false;
-        $scope.FORM.H_INVOICING   = false;
-        $scope.FORM.H_BILLING     = false;
-        $scope.FORM.H_RECEIPT     = false;
-        $scope.FORM.H_PAYMENT     = false;
-        $scope.FORM.H_DEPOSIT     = false;
-        $scope.FORM.H_MAINTENANCE = false;
-        $scope.FORM.H_ACTIVITY    = false;
-
-        $scope.FORM.H_INVENTORY    = false;
-        $scope.FORM.H_SUMMARY      = false;
-        $scope.FORM.H_SALESSUMMARY = true;
-        $scope.FORM.H_ACTIVITYREPORT = false;
-
-        $scope.FORM.H_USERCATEGORIES = false;
-        $scope.FORM.H_USERS          = false;
-        $scope.FORM.H_MACHINE        = false;
-        $scope.FORM.H_ITEMS          = false;
-        $scope.FORM.H_CUSTOMERS      = false;
-        $scope.FORM.H_UNIT           = false;
-        $scope.FORM.H_BANK           = false;
-
-    }
-
-    $scope.Activityreport = function(){
-
-        $scope.FORM.H_DASHBOARD   = false;
-        $scope.FORM.H_PRICE       = false;
-        $scope.FORM.H_ORDERS      = false;
-        $scope.FORM.H_STOCKOUT    = false;
-        $scope.FORM.H_INVOICING   = false;
-        $scope.FORM.H_BILLING     = false;
-        $scope.FORM.H_RECEIPT     = false;
-        $scope.FORM.H_PAYMENT     = false;
-        $scope.FORM.H_DEPOSIT     = false;
-        $scope.FORM.H_MAINTENANCE = false;
-        $scope.FORM.H_ACTIVITY    = false;
-
-        $scope.FORM.H_INVENTORY    = false;
-        $scope.FORM.H_SUMMARY      = false;
-        $scope.FORM.H_SALESSUMMARY = false;
-        $scope.FORM.H_ACTIVITYREPORT = true;
-
-        $scope.FORM.H_USERCATEGORIES = false;
-        $scope.FORM.H_USERS          = false;
-        $scope.FORM.H_MACHINE        = false;
-        $scope.FORM.H_ITEMS          = false;
-        $scope.FORM.H_CUSTOMERS      = false;
-        $scope.FORM.H_UNIT           = false;
-        $scope.FORM.H_BANK           = false;
-
-    }
-
-    $scope.Usercategories = function(){
-
-        $scope.FORM.H_DASHBOARD   = false;
-        $scope.FORM.H_PRICE       = false;
-        $scope.FORM.H_ORDERS      = false;
-        $scope.FORM.H_STOCKOUT    = false;
-        $scope.FORM.H_INVOICING   = false;
-        $scope.FORM.H_BILLING     = false;
-        $scope.FORM.H_RECEIPT     = false;
-        $scope.FORM.H_PAYMENT     = false;
-        $scope.FORM.H_DEPOSIT     = false;
-        $scope.FORM.H_MAINTENANCE = false;
-        $scope.FORM.H_ACTIVITY    = false;
-
-        $scope.FORM.H_INVENTORY    = false;
-        $scope.FORM.H_SUMMARY      = false;
-        $scope.FORM.H_SALESSUMMARY = false;
-        $scope.FORM.H_ACTIVITYREPORT = false;
-
-        $scope.FORM.H_USERCATEGORIES = true;
-        $scope.FORM.H_USERS          = false;
-        $scope.FORM.H_MACHINE        = false;
-        $scope.FORM.H_ITEMS          = false;
-        $scope.FORM.H_CUSTOMERS      = false;
-        $scope.FORM.H_UNIT           = false;
-        $scope.FORM.H_BANK           = false;
-
-    }
-
-    $scope.Users = function(){
-
-        $scope.FORM.H_DASHBOARD   = false;
-        $scope.FORM.H_PRICE       = false;
-        $scope.FORM.H_ORDERS      = false;
-        $scope.FORM.H_STOCKOUT    = false;
-        $scope.FORM.H_INVOICING   = false;
-        $scope.FORM.H_BILLING     = false;
-        $scope.FORM.H_RECEIPT     = false;
-        $scope.FORM.H_PAYMENT     = false;
-        $scope.FORM.H_DEPOSIT     = false;
-        $scope.FORM.H_MAINTENANCE = false;
-        $scope.FORM.H_ACTIVITY    = false;
-
-        $scope.FORM.H_INVENTORY    = false;
-        $scope.FORM.H_SUMMARY      = false;
-        $scope.FORM.H_SALESSUMMARY = false;
-        $scope.FORM.H_ACTIVITYREPORT = false;
-
-        $scope.FORM.H_USERCATEGORIES = false;
-        $scope.FORM.H_USERS          = true;
-        $scope.FORM.H_MACHINE        = false;
-        $scope.FORM.H_ITEMS          = false;
-        $scope.FORM.H_CUSTOMERS      = false;
-        $scope.FORM.H_UNIT           = false;
-        $scope.FORM.H_BANK           = false;
-
-    }
-
-    $scope.Machine = function(){
-
-        $scope.FORM.H_DASHBOARD   = false;
-        $scope.FORM.H_PRICE       = false;
-        $scope.FORM.H_ORDERS      = false;
-        $scope.FORM.H_STOCKOUT    = false;
-        $scope.FORM.H_INVOICING   = false;
-        $scope.FORM.H_BILLING     = false;
-        $scope.FORM.H_RECEIPT     = false;
-        $scope.FORM.H_PAYMENT     = false;
-        $scope.FORM.H_DEPOSIT     = false;
-        $scope.FORM.H_MAINTENANCE = false;
-        $scope.FORM.H_ACTIVITY    = false;
-
-        $scope.FORM.H_INVENTORY    = false;
-        $scope.FORM.H_SUMMARY      = false;
-        $scope.FORM.H_SALESSUMMARY = false;
-        $scope.FORM.H_ACTIVITYREPORT = false;
-
-        $scope.FORM.H_USERCATEGORIES = false;
-        $scope.FORM.H_USERS          = false;
-        $scope.FORM.H_MACHINE        = true;
-        $scope.FORM.H_ITEMS          = false;
-        $scope.FORM.H_CUSTOMERS      = false;
-        $scope.FORM.H_UNIT           = false;
-        $scope.FORM.H_BANK           = false;
-
-    }
-
-    $scope.Items = function(){
-
-        $scope.FORM.H_DASHBOARD   = false;
-        $scope.FORM.H_PRICE       = false;
-        $scope.FORM.H_ORDERS      = false;
-        $scope.FORM.H_STOCKOUT    = false;
-        $scope.FORM.H_INVOICING   = false;
-        $scope.FORM.H_BILLING     = false;
-        $scope.FORM.H_RECEIPT     = false;
-        $scope.FORM.H_PAYMENT     = false;
-        $scope.FORM.H_DEPOSIT     = false;
-        $scope.FORM.H_MAINTENANCE = false;
-        $scope.FORM.H_ACTIVITY    = false;
-
-        $scope.FORM.H_INVENTORY    = false;
-        $scope.FORM.H_SUMMARY      = false;
-        $scope.FORM.H_SALESSUMMARY = false;
-        $scope.FORM.H_ACTIVITYREPORT = false;
-
-        $scope.FORM.H_USERCATEGORIES = false;
-        $scope.FORM.H_USERS          = false;
-        $scope.FORM.H_MACHINE        = false;
-        $scope.FORM.H_ITEMS          = true;
-        $scope.FORM.H_CUSTOMERS      = false;
-        $scope.FORM.H_UNIT           = false;
-        $scope.FORM.H_BANK           = false;
-
-    }
-
-    $scope.Customers = function(){
-
-        $scope.FORM.H_DASHBOARD   = false;
-        $scope.FORM.H_PRICE       = false;
-        $scope.FORM.H_ORDERS      = false;
-        $scope.FORM.H_STOCKOUT    = false;
-        $scope.FORM.H_INVOICING   = false;
-        $scope.FORM.H_BILLING     = false;
-        $scope.FORM.H_RECEIPT     = false;
-        $scope.FORM.H_PAYMENT     = false;
-        $scope.FORM.H_DEPOSIT     = false;
-        $scope.FORM.H_MAINTENANCE = false;
-        $scope.FORM.H_ACTIVITY    = false;
-
-        $scope.FORM.H_INVENTORY    = false;
-        $scope.FORM.H_SUMMARY      = false;
-        $scope.FORM.H_SALESSUMMARY = false;
-        $scope.FORM.H_ACTIVITYREPORT = false;
-
-        $scope.FORM.H_USERCATEGORIES = false;
-        $scope.FORM.H_USERS          = false;
-        $scope.FORM.H_MACHINE        = false;
-        $scope.FORM.H_ITEMS          = false;
-        $scope.FORM.H_CUSTOMERS      = true;
-        $scope.FORM.H_UNIT           = false;
-        $scope.FORM.H_BANK           = false;
-
-    }
-
-    $scope.Unit = function(){
-
-        $scope.FORM.H_DASHBOARD   = false;
-        $scope.FORM.H_PRICE       = false;
-        $scope.FORM.H_ORDERS      = false;
-        $scope.FORM.H_STOCKOUT    = false;
-        $scope.FORM.H_INVOICING   = false;
-        $scope.FORM.H_BILLING     = false;
-        $scope.FORM.H_RECEIPT     = false;
-        $scope.FORM.H_PAYMENT     = false;
-        $scope.FORM.H_DEPOSIT     = false;
-        $scope.FORM.H_MAINTENANCE = false;
-        $scope.FORM.H_ACTIVITY    = false;
-
-        $scope.FORM.H_INVENTORY    = false;
-        $scope.FORM.H_SUMMARY      = false;
-        $scope.FORM.H_SALESSUMMARY = false;
-        $scope.FORM.H_ACTIVITYREPORT = false;
-
-        $scope.FORM.H_USERCATEGORIES = false;
-        $scope.FORM.H_USERS          = false;
-        $scope.FORM.H_MACHINE        = false;
-        $scope.FORM.H_ITEMS          = false;
-        $scope.FORM.H_CUSTOMERS      = false;
-        $scope.FORM.H_UNIT           = true;
-        $scope.FORM.H_BANK           = false;
-
-    }
-
-    $scope.Bank = function(){
-
-        $scope.FORM.H_DASHBOARD   = false;
-        $scope.FORM.H_PRICE       = false;
-        $scope.FORM.H_ORDERS      = false;
-        $scope.FORM.H_STOCKOUT    = false;
-        $scope.FORM.H_INVOICING   = false;
-        $scope.FORM.H_BILLING     = false;
-        $scope.FORM.H_RECEIPT     = false;
-        $scope.FORM.H_PAYMENT     = false;
-        $scope.FORM.H_DEPOSIT     = false;
-        $scope.FORM.H_MAINTENANCE = false;
-        $scope.FORM.H_ACTIVITY    = false;
-
-        $scope.FORM.H_INVENTORY    = false;
-        $scope.FORM.H_SUMMARY      = false;
-        $scope.FORM.H_SALESSUMMARY = false;
-        $scope.FORM.H_ACTIVITYREPORT = false;
-
-        $scope.FORM.H_USERCATEGORIES = false;
-        $scope.FORM.H_USERS          = false;
-        $scope.FORM.H_MACHINE        = false;
-        $scope.FORM.H_ITEMS          = false;
-        $scope.FORM.H_CUSTOMERS      = false;
-        $scope.FORM.H_UNIT           = false;
-        $scope.FORM.H_BANK           = true;
-
-    }
-
-    $scope.My_Account = function(){    
-        $scope.FORM = {
-            H_DASHBOARD:false,
-            H_PRICE:false,
-            H_ORDERS:false,
-            H_STOCKOUT:false,
-            H_INVOICING:false,
-            H_BILLING:false,
-            H_RECEIPT:false,
-            H_PAYMENT:false,
-            H_DEPOSIT:false,
-            H_MAINTENANCE:false,
-            H_ACTIVITY:false,
-            H_INVENTORY:false,
-            H_SUMMARY:false,
-            H_SALESSUMMARY:false,
-            H_ACTIVITYREPORT:false,
-            H_USERCATEGORIES:false,
-            H_USERS:false,
-            H_MACHINE:false,
-            H_ITEMS:false,
-            H_CUSTOMERS:false,
-            H_UNIT:false,
-            H_BANK:false
+        if( Global.Page().title == 'Sales Inventory' || Global.Page().title == 'Sales Register' || Global.Page().title == 'Sales Summary' || Global.Page().title == 'AR Aging' || Global.Page().title == 'Daily Activity Report' ){
+            return true;
+        }
+        else{
+            return false;
         }
     }
 
-    //user category
-    $scope.USERCATEGORIES = GLOBAL_USER_CATEGORIES;
+    $scope.Settings_Is_Active = function(){
 
-    // 2 accounting, 3 admin
-    if($scope.USERCATEGORIES == 2 || $scope.USERCATEGORIES == 3){
-        $scope.CATEGORYVALUE = 1;
-    }
-    else{
-        $scope.CATEGORYVALUE = 0;
-    }
-
-    $scope.Session_Me = function(){ 
-        return Global.Session_Get_Me();
+        if( Global.Page().title == 'Users' || Global.Page().title == 'Clients' || Global.Page().title == 'Classification' || Global.Page().title == 'Items' || Global.Page().title == 'Units'  ){
+            return true;
+        }
+        else{
+            return false;
+        }
     }
 
-    $scope.Page = function(){  
-        return Global.Page();
-    }
- 
-    $scope.Init = function(){  
-        Global.Session_Set_Me();
+    $scope.Is_Noti_Status = function(){
+        return LogServices.Is_Noti_Status();
     }
 
-    $scope.PageTitle = function(){
-        return Global.pagetitle;
-    }
+    $scope.Request_Notification = function(){
+        LogServices.Request_Notification(true);
+    } 
 
-    $scope.status = '';
-    $scope.customFullscreen = false;
-    $scope.showAlert = function (ev) {
-        $mdDialog.show(
-          $mdDialog.alert()
-            .parent(angular.element(document.querySelector('#popupContainer')))
-            .clickOutsideToClose(true)
-            .title('Username')
-            .textContent(GLOBAL_USER_NAME)
-            .ariaLabel('Profile Dialog')
-            .ok('Cancel')
-            .targetEvent(ev)
-        );
-    };
-    
+    $scope.Init = function(){         
+        LogServices.Request_Notification();
+    }   
+
 });
 
+
+
+function Mdl_Content_Scroll(){
+    var positionTop = document.getElementById('mdlContent').scrollTop;
+    if( positionTop > 100 ){
+        $('#mdlHeader').addClass('scrollShadow');
+    }
+    else{            
+        $('#mdlHeader').removeClass('scrollShadow');            
+    }
+}
+
+$(window).on('hashchange', function(e){
+    $('#mdlHeader').removeClass('scrollShadow');         
+});
 

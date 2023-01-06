@@ -1,130 +1,48 @@
-app.controller('FormActivityController', function ($scope, $document, $element, $mdDialog, $http, $routeParams, $location, Global, CustomersList, ActivityVisitList, ClassificationList, HospitalList, SalesRepresentativeList , UserCategoriesList){
+app.controller('FormActivityController', function ($scope, $routeParams, $location, $http, $q, Global, FileServices, ActivityServices, CustomerServices, OtherServices ){
 
-    Global.pagetitle = 'DAR | DAR Details';
-    $scope.FORM.H_ACTIVITY = true; 
+    Global.Set_Page('Daily Activity | Form', '#!/daily-activity');
 
-    $scope.isLoading = false; 
-    $scope.Edit_Me = function(){
-        return Global.Edit_Get_Me(); 
+    $scope.Me = function(){
+        return Global.Me();
     }
+
+    $scope.search_CLIENT = '';
 
     $scope.FORM = {
         ID: 0,
-        NAME: '',
-        ACTIVITYVISITID:'',
+        ACTIVITYVISITID: null,
+        DATECOVERED: new Date(),
+        SALESREPID: Global.Me().ID,
+        CLASSIFICATIONID: null,
         TERRITORY: '',
-        HOSPITALID:'',
+        HOSPITALID: null,
         CLIENTNAME: '',
         CLIENTPOSITION: '',
         TELEPHONE: '',
         ACTIVITY: '',
-        USERNAME: '', 
-        USERCATEGORIESID: '',
         REMARKS: '',
-        SIGNATURE:'',
-        REVIEW: false,
+        SIGNATURE: null,
+        SIGNATUREDATETIME: null,
+        UPLOAD: null,
+        UPLOADDATETIME: null,
         POSTED: false,
-        hasUPLOAD: null,
-        uploadfiles:'',
-        REMOVEUPLOAD:[],
-        file:[],
-        DAR: true,
-        isSubmit: false    
+        POSTEDBY: null,
+        POSTEDDATETIME: null,        
+        FILES: [],
+        isSubmit: false,
+        readOnly: false,
+        isRecapture: false
     } 
  
-    $scope.SearchRep = '';
-    $scope.SearchHospital = '';
-    $scope.SearchActivityVisit = ''; 
 
-    $scope.ClearSearchRep = function () {
-        $scope.SearchRep = '';
-    } 
- 
-    $scope.ClearSearchHospital = function () {
-        $scope.SearchHospital = '';
+    $scope.OtherServices_List_Visit_Type = function(){
+        return OtherServices.List_Visit_Type();
     }
 
-    $scope.ClearSearchActivityVisit = function () {
-        $scope.SearchActivityVisit = '';
+    $scope.CustomerServices_List = function(){
+        return CustomerServices.List();
     }
 
-    $element.find('input').on('keydown', function (ev) {
-        ev.stopPropagation();
-    })  
-
-    $scope.Usercategories_List = function(){  
-        return UserCategoriesList.Usercategories_List(); 
-    }
-
-    $scope.SalesRepresentativeList = function(){        
-        return SalesRepresentativeList.List();
-    }
-
-    $scope.Hospital_List = function(){         
-        return HospitalList.List();
-    }
-
-    $scope.Activity_Visit_List = function(){         
-        return ActivityVisitList.List();
-    }
-
-    $scope.Classification_List = function(){         
-        return ClassificationList.List();
-    }
-
-    $scope.Posted_Date = function () {
-        if ($scope.FORM.POSTED) {
-            $scope.FORM.POSTEDDATETIME = new Date();
-        }
-        else{
-            $scope.FORM.POSTEDDATETIME = '';
-        }
-    }
-
-    $scope.SelectFile = function (e){
-
-        var reader = new FileReader();
-        reader.onload = function (e){
-            $scope.PreviewImage = e.target.result;
-            $scope.$apply();
-        };
-        reader.readAsDataURL(e.target.files[0]);
-    };   
-
-    $scope.Zoom_Activity_Image = function (ev, VIEW) { 
-
-        $mdDialog.show({
-            templateUrl: 'views/dialog_image_attachment.html',
-            locals:{dataToPass : VIEW},
-            clickOutsideToClose: true,
-            fullscreen: true,
-            controller: function($scope,dataToPass){
-
-                $scope.PASS = dataToPass;
-                $scope.cancel = function () {
-                  $mdDialog.cancel();
-                };
-            },
-        });
-
-    };
-
-    $scope.Get_Assessment = function (ev, FORM) { 
-
-        $mdDialog.show({
-            templateUrl: 'views/dialog_assessment.html',
-            locals:{dataToPass : FORM},
-            clickOutsideToClose: true,
-            fullscreen: true, 
-            controller: function($scope,dataToPass){
-
-                $scope.PASS = dataToPass;
-                $scope.cancel = function () {
-                  $mdDialog.cancel();
-                };
-            },
-        })
-    };
 
     $scope.Signature_Pad = function (ev, DATA) { 
         Global.SignaturePad(ev, DATA).then((response)=>{
@@ -132,145 +50,182 @@ app.controller('FormActivityController', function ($scope, $document, $element, 
         });
     }
 
-    $scope.Get_Current_User = function(){
-        $scope.FORM.REPID = GLOBAL_USER_ID; 
-        $scope.NAME = GLOBAL_NAME;
-    }
+    $scope.View_File = function(key, ID, url){
 
-    $scope.Get_Form_Data_Activity = function(ID){
-        
-        $scope.isLoading = true;
-        $http.post( Global.BaseUrl() +'activity/get-form-activity-info',{ID:ID}, Global.AjaxConfig()).then(function(response){
-    
-            $scope.FORM = response.data.FORM;
+        if( ID ){
+            FileServices.View_File(url, null, Global.BaseUrl('activity/delete-file/' + ID) ).then(function(result){
+                if( result){
+                    $scope.FORM.FILES.splice(key, 1);
 
-            // convert Boolean, From database is 1 or 0
-            $scope.FORM.POSTED   = $scope.FORM.POSTED == 1? true : false;
-            $scope.FORM.REVIEW   = $scope.FORM.REVIEW == 1? true : false;
-            $scope.FORM.POSTED = $scope.FORM.POSTED ? true : false;
-
-            if(GLOBAL_USER_CATEGORIES != 2 && GLOBAL_USER_CATEGORIES != 3){
-
-                $scope.FORM.readOnly    = $scope.FORM.POSTED      ? true : false ;
-            }
-
-            if($scope.FORM.POSTEDDATETIME == null){
-                $scope.FORM.POSTEDDATETIME = '';
-            }
-            else{
-                $scope.FORM.POSTEDDATETIME = new Date($scope.FORM.POSTEDDATETIME);
-            }
-
-            $scope.FORM.DAR = true;
-            $scope.FORM.hasUPLOAD = $scope.FORM.UPLOAD;
-            $scope.FORM.SHOWSIGNATURE = $scope.FORM.SIGNATURE;
-
-            $scope.FORM.isSubmit = false;
-            $scope.isLoading = false;
-
-            Global.Edit_Set_Me(ID);
-            $scope.Edit_Me();
-
-        }, function(err){
-            Global.Alert(err.statusText,'System');
-            $scope.isLoading = false;
-        })
-    }
-
-    $scope.Submit_Form_Activity = function(e){
-
-        e.preventDefault();
-        $scope.FORM.isSubmit = true;
-        var fd = new FormData();
-        if($routeParams.PID > 0 ){
-            fd.append('ID',$routeParams.PID);
-        }
-        fd.append('REPID',$scope.FORM.REPID);
-        fd.append('ACTIVITYVISITID',$scope.FORM.ACTIVITYVISITID);
-        fd.append('TERRITORY',$scope.FORM.TERRITORY);
-        fd.append('HOSPITALID',$scope.FORM.HOSPITALID);
-        fd.append('CLIENTNAME',$scope.FORM.CLIENTNAME);
-        fd.append('CLIENTPOSITION',$scope.FORM.CLIENTPOSITION);
-        fd.append('TELEPHONE',$scope.FORM.TELEPHONE);
-        fd.append('ACTIVITY',$scope.FORM.ACTIVITY);
-        fd.append('SIGNATURE',$scope.FORM.SIGNATURE);
-        fd.append('REMARKS',$scope.FORM.REMARKS);
-        fd.append('POSTED',$scope.FORM.POSTED);
-        fd.append('REVIEW',$scope.FORM.REVIEW);
-        fd.append('REMOVEUPLOAD',JSON.stringify($scope.FORM.REMOVEUPLOAD));
-        fd.append('CANCELLED',$scope.FORM.CANCELLED);
-
-        angular.forEach($scope.uploadfiles,function(file){
-            fd.append('file[]',file);
-        });
-
-        $http.post( Global.BaseUrl() +'activity/submit-activity',fd,{ headers: { 'Content-Type': undefined } }, $scope.FORM, Global.AjaxConfig()).then(function(response){
-
-            $scope.FORM.isSubmit = false;
-            if( response.data.ERROR != '' ){
-                Global.Alert(response.data.ERROR, 'System');
-            }
-            else{
-                Global.Toast('SUCCESSFULLY DONE');
-                $location.url('/activity');
-            }           
-
-        }, function(err){
-            Global.Alert(err.statusText,'System');
-            $scope.FORM.isSubmit = false; 
-        })
-    }
-
-    $scope.Remove_File_Upload = function(k){
-
-        if ($scope.FORM.FILEUPLOADS[k].ID > 0) { 
-
-            $scope.FORM.FILEUPLOADS[k].CANCELLED = !$scope.FORM.FILEUPLOADS[k].CANCELLED;
-
-            var confirm = $mdDialog.confirm()
-            .title('Confirmation')
-            .htmlContent('Would you like to continue remove?')
-            .ariaLabel('Remove Upload')
-            .ok('Yes')
-            .cancel('No');
-
-            $mdDialog.show(confirm).then(function() {
-
-                if($scope.FORM.REMOVEUPLOAD == undefined){
-                    $scope.FORM.REMOVEUPLOAD = [];
+                    // update data list
+                    ActivityServices.Data().forEach((v)=>{
+                        if(v.ID == $scope.FORM.ID){
+                            v.FILES = $scope.FORM.FILES;
+                        }
+                    })
                 }
-                $scope.FORM.REMOVEUPLOAD.push({
-                    ID: $scope.FORM.FILEUPLOADS[k].ID
-                });
-
-                $scope.FORM.FILEUPLOADS.splice(k,1);
-                Global.Toast('REMOVE');
-            }, 
-            function(){ 
-                
-            });
-
+            })
         }
-        else{ 
-            $scope.FORM.FILEUPLOADS.splice(k,1); 
+        else{
+            FileServices.View_File(url);
         }
-
     }
+
+
+    $scope.Upload_File = function(){
+        if( $scope.FORM.ID > 0){
+
+            FileServices.Add_File(Global.BaseUrl('activity/upload-file/'+ $scope.FORM.ID), true).then(function(result){                
+                if( result ){ 
+                    result.forEach((v)=>{
+                        $scope.FORM.FILES.push({
+                            ID: parseInt(v.ID),
+                            UPLOAD : Global.BaseUrl(v.UPLOAD),
+                            CANCELLED: false
+                        })
+                    })
+
+                    // update data list
+                    ActivityServices.Data().forEach((v)=>{
+                        if(v.ID == $scope.FORM.ID){
+                            v.FILES = $scope.FORM.FILES;
+                        }
+                    })
+                }                
+            })
+
+        }
+        else{
+            Global.Alert('Please save first the form before uploading files');
+        }
+    }
+
+
+
+    $scope.Recapture_Signature = function(){
+        Global.SignaturePad(null, $scope.FORM.SIGNATURE).then(function(result){
+            if( result != false ){
+                $scope.FORM.SIGNATURE = result;
+            }
+        })
+    }
+
+
+    $scope.Submit_Form = function(e){
+
+        $scope.FORM.isSubmit = true;
+       
+        $http.post( Global.BaseUrl('activity/submit-form'), $scope.FORM , Global.httpConfig ).then(function(response){
+
+            $scope.FORM.isSubmit = false;
+
+            if( response.data.ERROR != '' ){
+                Global.Alert(response.data.ERROR,'System');
+            }
+            else{
+                Global.Toast('SAVE');
+
+                
+                if( $scope.FORM.ID == 0){
+                    $scope.FORM.ID = parseInt(response.data.SUCCESS.ID);
+                }
+
+                CustomerServices.List().forEach((v)=>{
+                    if(v.ID == $scope.FORM.HOSPITALID){ $scope.FORM.CUSTOMERNAME = v.CUSTOMERNAME; }
+                })
+
+                OtherServices.List_Visit_Type().forEach((v)=>{
+                    if(v.ID == $scope.FORM.ACTIVITYVISITID){ 
+                        $scope.FORM.TYPEOFVISIT = v.TYPEOFVISIT; 
+                    }
+                })
+
+
+                $scope.FORM.SALESREPNAME = Global.Me().NAME; 
+                $scope.FORM.DESIGNATION = Global.Me().DESIGNATION; 
+                $scope.FORM.AVATAR = Global.Avatar_Check(Global.Me().UNFILTER_AVATAR);
+
+
+                ActivityServices.Update_Data($scope.FORM);
+                $scope.Privilege();
+            }         
+
+        }, function(err){
+            Global.Alert(err.statusText,'System');
+            $scope.FORM.isSubmit = false;  
+        })
+    }
+
+
+    $scope.Is_Read_Only = function(){
+        if( $scope.FORM.POSTED || $scope.FORM.readOnly || Global.Page().isLoading){
+            return true;
+        }
+        else{
+            return false;
+        }
+    }
+
 
     $scope.Init = function(){
 
-        if( $routeParams.PID > 0 ){
-            $scope.Get_Form_Data_Activity($routeParams.PID);
+        Global.Page().isLoading = true;
+
+        $q.all([
+            CustomerServices.Load_List(),
+            OtherServices.Load_List_Visit_Type()
+        ]).then(function(result){
+
+            if( $routeParams.PID > 0 ){
+                  
+                ActivityServices.Load_Form($routeParams.PID).then(function(response){
+                    Global.Page().isLoading = false;
+
+                    if( response ){
+                        $scope.FORM = response;
+                        $scope.FORM.isSubmit = false;
+                        $scope.FORM.readOnly = false;
+                        $scope.FORM.isRecapture = false;
+                        
+                       
+                        $scope.Privilege();
+                    }
+                    else{
+                        Global.Alert('Invalid Data');
+                        $location.url('/daily-activity');
+                    }
+
+                })
+            }   
+            else{
+                Global.Page().isLoading = false;
+                $scope.Privilege();
+            }
+        });
+    }
+
+    $scope.Privilege = function(){
+
+        if( Global.Me().isAdmin || Global.Me().isAccounting || Global.Me().isPurchasing || Global.Me().isEngineer || Global.Me().isLogistics ){
+            Global.Alert('Sorry, you dont have privilege');
+            $location.url('/daily-activity');
         }
-        else{
-             Global.Edit_Set_Me(0);
+        else if( Global.Me().isSales){
+
+            if( Global.Me().ID != $scope.FORM.SALESREPID && $scope.FORM.SALESREPID  ){
+                Global.Alert('Sorry, you dont have privilege');
+                $location.url('/daily-activity');
+            }
+            else{
+                if( $scope.FORM.POSTED ){
+                    $scope.FORM.readOnly = true;
+                }
+                else{
+                    $scope.FORM.readOnly = false;
+                }
+            }
+
         }
-        SalesRepresentativeList.Load_Sales();
-        HospitalList.Load_Hospital();
-        ActivityVisitList.Load_Activity_Visit();
-        ClassificationList.Load_Classification();
-        UserCategoriesList.Load_Userscategories();
-        $scope.Get_Current_User();
     }
     
 })

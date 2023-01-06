@@ -5,7 +5,7 @@ class Bank extends CI_Controller {
  
 	public function index($i1='', $i2='', $i3='', $i4='', $i5=''){ 
 		// already login with session
-		if( isset($this->session->USERID) ){
+		if( isset($this->session->ID) ){
 
 			if( $this->session->POSITION == 'ADMINISTRATOR' ){
 				$this->Admin($i1, $i2, $i3, $i4, $i5);
@@ -14,10 +14,6 @@ class Bank extends CI_Controller {
 				$this->Client($i1, $i2, $i3, $i4, $i5); 
 			}
 		}	
-		else{
-			// no session / sample			
-			$this->Client($i1, $i2, $i3, $i4, $i5);
-		}
 	}
 
 	private function Admin($i1, $i2, $i3, $i4, $i5){ 
