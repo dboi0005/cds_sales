@@ -31,8 +31,10 @@ app.factory('LogServices',function ($http, $window, Global ) {
             Notification.requestPermission()
             .then(permission => {
                 Global.Toast('Notification '+permission);
+
                 if (permission === "granted") {
                     isNotificationOn = true;
+                    
                     if( isRefresh){
                         $window.location.reload();
                     }

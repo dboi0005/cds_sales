@@ -1,7 +1,7 @@
 <section ng-controller="PageStockOutController" ng-init="Init();"> 
  
     <form ng-submit="Search_Form()">
-        <div class="container md-padding pt-0" layout="row" layout-align="space-between start">
+        <div class="container-sm md-padding pt-0" layout="row" layout-align="space-between start">
 
             <div layout="row" layout-align="start center">
                 <div layout="column" layout-gt-xs="row">
@@ -26,8 +26,8 @@
                 </md-button>
             </div>
 
-            <div ng-if="Me().isAdmin || Me().isSales" class="new-btn-wrapper">
-                <md-button ng-click="View_Unstock_Orders()" class="md-raised md-primary">View</md-button>
+            <div ng-if="Me().isAdmin || Me().isPurchasing" class="new-btn-wrapper">
+                <md-button ng-click="New()" class="md-stroked md-primary">New</md-button>
                 <md-button ng-click="New()" class="md-fab md-mini md-primary m-0">
                     <md-icon class="material-icons">add</md-icon>
                 </md-button>
@@ -35,18 +35,16 @@
         </div>
     </form>
 
-    <div class="container md-padding py-0">
+    <div class="container-sm md-padding py-0">
 
         <div class="table-responsive mobile scroll" style="max-height: calc(100vh - 170px);">
             <table class="mdl-data-table fixed">
                 <thead>
                     <tr>
-                        <th>Prep.</th>
+                        <th>Prep/SRep</th>
                         <th>ID</th>
-                        <th>Date</th>
-                        <th>Client</th>
-                        <th>SO|PO NO.</th>
-                        <th>SRep</th>
+                        <th>Stock-out Date</th>
+                        <th>SO#</th>
                         <th>Status</th>
                         <th class="actions">
 
@@ -56,42 +54,39 @@
                 <tbody>
                     <tr ng-repeat="(key, A) in Data()" class="caption">
                         <td class="caption-info">
-                            <div class="avatar ava-sm"  ng-class="{'image-sm-only': A.AVATAR.isValid, 'text-sm-only': !A.AVATAR.isValid}">
+                            
+                            <div class="avatar ava-sm"  ng-class="{'image-only': A.AVATAR1.isValid, 'text-only': !A.AVATAR1.isValid}">
+                                <img ng-src="{{A.AVATAR1.url}}"  title="{{A.STOCKNAME}}" alt="user avatar">
+                                <h5>{{A.FLCHAR1}}</h5>
+                                <div class="info">
+                                    <div>{{A.STOCKNAME}}</div>
+                                    <span  md-colors="{color: 'grey-600'}">{{A.DESIGNATION1}}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="avatar ava-sm"  ng-class="{'image-only': A.AVATAR.isValid, 'text-only': !A.AVATAR.isValid}">
                                 <img ng-src="{{A.AVATAR.url}}"  title="{{A.SALESREPNAME}}" alt="user avatar">
+                                <h5>{{A.FLCHAR}}</h5>
                                 <div class="info">
                                     <div>{{A.SALESREPNAME}}</div>
-                                    <span  md-colors="{color: 'grey-600'}">{{A.DESIGNATION}}</span>
+                                    <label>{{A.DESIGNATION}}</label>
                                 </div>
                             </div>
                         </td>
 
                         <th>ID</th>
                         <td>{{A.ID}}</td>
-                        <th>PO Date</th>
-                        <td>{{A.PODATE|date:'MM/dd/y'}}</td>
-                        <th>PO No</th>
-                        <td>{{A.PONO}}</td>
-                        <th>Client</th>
-                        <td>{{A.CUSTOMERNAME}}</td>
-                        <th>VAT</th>
+
+                        <th>Stock-out Date</th>
+                        <td>{{A.STOCKDATE|date:'MM/dd/y'}}</td>
+                        <th>SO#</th>
                         <td>
-                            <div class="text-sm-right">{{A.TOTALVATAMOUNT|number:2}}</div>
+                            <span ng-repeat="(key1, B) in A.SOLIST">{{B}},</span>
                         </td>
-                        <th>Amount</th>
-                        <td>
-                            <div class="text-sm-right">{{A.TOTALAMOUNT|number:2}}</div>
-                        </td>                       
-                        
                         <th>Status</th>
                         <td>
                             <span ng-if="!A.POSTED" md-colors="{background:'grey-200'}" class="pills">POST</span>
-                            <span ng-if="A.POSTED" md-colors="{background:'blue-200'}" class="pills">POST</span>    
-
-                            <span ng-if="A.LOGSTATUS" md-colors="{background:'deep-orange-200'}" class="pills">{{A.LOGSTATUS}}</span>                            
-                           
-                            <md-button ng-if="A.UPLOAD" ng-click="View_File(A.ID, A.UPLOAD)" class="md-icon-button md-primary md-mini">
-                                <md-icon  class="material-icons">image</md-icon>
-                            </md-button>
+                            <span ng-if="A.POSTED" md-colors="{background:'blue-200'}" class="pills">POST</span>
                         </td>
                         <td class="actions">
                             <div ng-if="!A.isCancelling" layout="row" layout-align="end center">
@@ -102,7 +97,9 @@
                                     <md-icon class="material-icons">edit</md-icon>
                                 </md-button>
                             </div>
-                            <md-progress-circular ng-if="A.isCancelling" class="md-warn" md-diameter="20"></md-progress-circular>
+                            <div ng-if="A.isCancelling" layout="row" layout-align="end center" class="p-2">
+                                <md-progress-circular class="md-warn" md-diameter="20"></md-progress-circular>
+                            </div>
                         </td>
                     </tr>
                     <tr ng-if="Data().length == 0">
@@ -114,14 +111,6 @@
                         <th>Count</th>
                         <td colspan="5">
                             <div>{{summary.count|number:0}}</div>
-                        </td>
-                        <th>EWT</th>
-                        <td>
-                            <div class="text-right">{{summary.totalVat|number:2}}</div>
-                        </td>
-                        <th>Amount</th>
-                        <td>
-                            <div class="text-right">{{summary.totalAmount|number:2}}</div>
                         </td>
                         <td colspan="10"></td>
                     </tr>

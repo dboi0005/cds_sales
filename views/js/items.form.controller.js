@@ -1,4 +1,4 @@
-app.controller('FormItemsController',function ($scope, $http, $q, $routeParams, $location, Global, ItemsServices, MachinesServices){
+app.controller('FormItemsController',function ($scope, $http, $q, $routeParams, $location, Global, ItemsServices, MachinesServices, UnitServices){
 
     Global.Set_Page('Items | Form', '#!/items');
 
@@ -9,6 +9,7 @@ app.controller('FormItemsController',function ($scope, $http, $q, $routeParams, 
     $scope.FORM = {
         ID: 0,
         ITEM_NAME: '',
+        UNITID: null,
         MACHINEID: null,
         DESCRIPTION: '',
         ACTIVE: false,
@@ -16,6 +17,10 @@ app.controller('FormItemsController',function ($scope, $http, $q, $routeParams, 
         readOnly: false  
     }
 
+
+    $scope.UnitServices_List = function(){
+        return UnitServices.List();
+    }
 
     $scope.MachinesServices_List = function(){
         return MachinesServices.List();
@@ -25,7 +30,7 @@ app.controller('FormItemsController',function ($scope, $http, $q, $routeParams, 
 
         $scope.FORM.isSubmit = true;
        
-        $http.post( Global.BaseUrl('items/submit-form'), $scope.FORM , Global.httpConfig ).then(function(response){
+        $http.post( Global.BaseUrl('settings/items/submit-form'), $scope.FORM , Global.httpConfig ).then(function(response){
 
             $scope.FORM.isSubmit = false;
 
@@ -42,6 +47,13 @@ app.controller('FormItemsController',function ($scope, $http, $q, $routeParams, 
 
                 MachinesServices.List().forEach(v => {
                     if( v.ID == $scope.FORM.MACHINEID){  $scope.FORM.MACHINE_NAME = v.MACHINE_NAME;}
+                });
+
+                UnitServices.List().forEach(v => {
+                    if( v.ID == $scope.FORM.UNITID){  
+                        $scope.FORM.UNIT = v.UNIT;
+                        $scope.FORM.CODE = v.CODE;
+                    }
                 });
                 
 
@@ -60,7 +72,8 @@ app.controller('FormItemsController',function ($scope, $http, $q, $routeParams, 
         Global.Page().isLoading = true;
 
         $q.all([
-            MachinesServices.Load_List()
+            MachinesServices.Load_List(),
+            UnitServices.Load_List()
         ]).then(function(result){
 
             if( $routeParams.PID > 0 ){

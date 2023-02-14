@@ -127,9 +127,9 @@
                                     <tbody>
                                         <tr ng-repeat="(key,A) in FORM.DETAILS">                                          
                                             <td>{{A.ITEM_NAME}}</td>
-                                            <td>{{A.UNIT}}</td>
+                                            <td>{{A.CODE}}</td>
                                             <td><div class="p-2 text-right">{{A.PRICE|number:2}}</div></td>
-                                            <td style="max-width: 100px;">
+                                            <td style="width: 100px;">
                                                 <md-input-container>
                                                     <input ng-model="A.QUANTITY" type="number" ng-change="Calc_Detail();" ng-disabled="Is_Read_Only() || A.CANCELLED"  aria-label="price" min="0" ng-max="FORM.isDI ||  A.CANCELLED ? 1000 : A.MAX_QUANTITY"  required>
                                                 </md-input-container>
@@ -181,16 +181,20 @@
                             <table>
                                 <tr ng-repeat="(key, A) in FORM.LOGS">
                                     <td class="pb-2">
-                                        <div class="avatar ava-sm" >
+                                        <div class="avatar ava-sm image-only" >
                                             <img ng-src="{{A.AVATAR.url}}"  title="{{A.LOGNAME}}" alt="user avatar">
+                                            <h5>{{A.FLCHAR}}</h5>   
                                             <div class="info">
                                                 <div>{{A.LOGNAME}}</div>
-                                                <span  md-colors="{color: 'grey-600'}">{{A.LOGDATE|date:'M/d/y H:m a'}}</span>
-                                            </div>
+                                                <span  md-colors="{color: 'grey-600'}">{{A.DESIGNATION}}</span>
+                                            </div>                                         
                                         </div>
                                     </td>
                                     <td valign="top"> 
-                                        <span>{{A.LOGSTATUS}}</span>
+                                        <div class="pl-2">
+                                            <div>{{A.LOGSTATUS}}</div>
+                                            <span md-colors="{color: 'grey-600'}">{{A.LOGDATE|date:'M/d/y hh:mm a'}}</span>
+                                        </div>
                                     </td>
                                 </tr>
                             </table>

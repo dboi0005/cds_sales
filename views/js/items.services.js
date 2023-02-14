@@ -8,6 +8,7 @@ app.factory('ItemsServices',function ($http, Global ) {
     function Format(detail){
         detail.ID  = parseInt(detail.ID);
         detail.MACHINEID  = parseInt(detail.MACHINEID);
+        detail.UNITID  = parseInt(detail.UNITID);
 
         if ( typeof detail.ACTIVE != 'boolean' ){ detail.ACTIVE = detail.ACTIVE == 1 ? true : false; }        
 
@@ -18,7 +19,7 @@ app.factory('ItemsServices',function ($http, Global ) {
         Search: function(OPTIONS){
             searchData = OPTIONS;
             
-            return $http.post(Global.BaseUrl('items/search'), OPTIONS , Global.AjaxConfig()).then(function(response){      
+            return $http.post(Global.BaseUrl('settings/items/search'), Global.Form_Date_String_Format(OPTIONS) , Global.AjaxConfig()).then(function(response){      
                 if( OPTIONS.ROW == 0 ){ data = []; }
                 
                 if( response.data.length == OPTIONS.LIMIT ){
@@ -40,7 +41,7 @@ app.factory('ItemsServices',function ($http, Global ) {
             })
         },
         Load_List: function(){
-            return $http.get( Global.BaseUrl('items/list'), Global.AjaxConfig()).then(function(response){      
+            return $http.get( Global.BaseUrl('settings/items/list'), Global.AjaxConfig()).then(function(response){      
                 list = [];
 
                 response.data.forEach((v)=>{
@@ -58,7 +59,7 @@ app.factory('ItemsServices',function ($http, Global ) {
             })
         },
         Load_Form: function(ID){
-            return $http.post(Global.BaseUrl('items/form/'+ ID), Global.AjaxConfig()).then(function(response){      
+            return $http.post(Global.BaseUrl('settings/items/form/'+ ID), Global.AjaxConfig()).then(function(response){      
                 
                 if( response.data.ID ){
                     return Format(response.data);

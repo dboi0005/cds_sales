@@ -49,34 +49,31 @@ app.controller('PageStockOutController',function ($scope, $filter, $http, $locat
         return StockOutServices.Data();
     }
 
-    $scope.View_Unstock_Orders = function(){
-        StockOutServices.View_Unstock_Orders();
-    }
 
     $scope.New = function(){
-        $location.url('/sales-order/new');
+        $location.url('/stockout/new');
     }
 
     $scope.Edit = function(INVOICE){
-        $location.url('/sales-order/'+ INVOICE.ID);
+        $location.url('/stockout/'+ INVOICE.ID);
     }
 
-    $scope.Delete = function(key, ORDER){
+    $scope.Delete = function(key, STOCK){
 
-        if( Global.Me().isAdmin || Global.Me().isSales ){
+        if( Global.Me().isAdmin || Global.Me().isPurchasing ){
 
             var confirm = $mdDialog.confirm()
             .title('Confirmation')
-            .textContent('Are you sure to delete Sales Order ID ' + ORDER.ID +'?')
+            .textContent('Are you sure to delete Stock Out ID: ' + STOCK.ID +'?')
             .ariaLabel('Delete')
             .ok('Yes')
             .cancel('No');
     
             $mdDialog.show(confirm).then(function () {
-                ORDER.isCancelling = true;
+                STOCK.isCancelling = true;
             
-                StockOutServices.Delete(ORDER.ID).then(function(result){
-                    ORDER.isCancelling = false;
+                StockOutServices.Delete(STOCK.ID).then(function(result){
+                    STOCK.isCancelling = false;
                     
                     if(result){
                         StockOutServices.Data().splice(key, 1);
@@ -116,7 +113,7 @@ app.controller('PageStockOutController',function ($scope, $filter, $http, $locat
 
     $scope.Privilege = function(){
 
-        if( Global.Me().isSales || Global.Me().isEngineer || Global.Me().isLogistics ){
+        if( Global.isAccounting || Global.Me().isSales || Global.Me().isEngineer || Global.Me().isLogistics ){
             Global.Alert('Sorry, you dont have privilege');
             $location.url('/dashboard');
         }

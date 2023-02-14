@@ -91,12 +91,6 @@ $route['machine/(.*)/(.*)'] = 'machine/index/$1/$2';
 $route['machine/(.*)'] = 'machine/index/$1';
 $route['machine'] = 'machine/index';
 
-$route['items/(.*)/(.*)/(.*)/(.*)/(.*)'] = 'items/index/$1/$2/$3/$4/$5';
-$route['items/(.*)/(.*)/(.*)/(.*)'] = 'items/index/$1/$2/$3/$4';
-$route['items/(.*)/(.*)/(.*)'] = 'items/index/$1/$2/$3';
-$route['items/(.*)/(.*)'] = 'items/index/$1/$2';
-$route['items/(.*)'] = 'items/index/$1'; 
-$route['items'] = 'items/index';
 
 $route['customers/(.*)/(.*)/(.*)/(.*)/(.*)'] = 'customers/index/$1/$2/$3/$4/$5';
 $route['customers/(.*)/(.*)/(.*)/(.*)'] = 'customers/index/$1/$2/$3/$4';

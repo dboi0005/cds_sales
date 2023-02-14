@@ -170,7 +170,8 @@ class M_report_billing extends CI_Model {
 
                 $TOTAL = $TOTAL + $balanceAmt;
 
-                if( $value->AGE >= 30 && $value->AGE <= 60 ){ $total3060 += $balanceAmt; }
+                if( $value->AGE < 30 ){  }
+                else if( $value->AGE >= 30 && $value->AGE <= 60 ){ $total3060 += $balanceAmt; }
                 else if( $value->AGE >= 61 && $value->AGE <= 90 ){ $total6190 += $balanceAmt; }
                 else { $total91100 += $balanceAmt; }
             }

@@ -23,10 +23,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 | a PHP script and you can easily do that on your own.
 |
 */
-// $config['base_url'] = 'http://192.168.1.11:81/sales';  
-// $config['base_url'] = 'https://192.168.1.11/sales';  
-// $config['base_url'] = 'http://192.168.18.23:81/sales';  
-$config['base_url'] = 'https://192.168.18.23/sales';  
+$config['base_url'] = 'http://127.0.0.1:81/sales';    
 
 /*
 |--------------------------------------------------------------------------

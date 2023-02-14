@@ -1,5 +1,5 @@
 app.controller('FormInvoicingController',function ($scope, $http, $q, $filter, $routeParams, $mdDialog, $location, 
-    Global, InvoicingServices, CustomerServices, UsersServices, ItemsServices, PricesServices, UnitServices, FileServices){
+    Global, InvoicingServices, CustomerServices, UsersServices, ItemsServices, PricesServices, FileServices, LogServices){
 
     Global.Set_Page('Invoicing | Form', '#!/invoicing');
     
@@ -59,9 +59,6 @@ app.controller('FormInvoicingController',function ($scope, $http, $q, $filter, $
     }
 
     
-    $scope.UnitServices_List = function(){
-        return UnitServices.List();
-    }
 
     $scope.Change_Customer = function(){
 
@@ -110,10 +107,9 @@ app.controller('FormInvoicingController',function ($scope, $http, $q, $filter, $
             ID: 0,
             INVOICEID:  $scope.FORM.ID,
             SOID: null,
-            STOCKOUTID: null,
-            PONO: null,
+            STID: null,
+            STDID: null,
             ITEMID: null,
-            UNITID: null,
             STOCKOUTQUANTITY: 0,
             INVOICEQUANTITY: 0,
             QUANTITY: 1,
@@ -164,14 +160,13 @@ app.controller('FormInvoicingController',function ($scope, $http, $q, $filter, $
             templateUrl: 'views/dialog_invoice_select_source_item.html',
             locals:{
                 CUSTOMERID : $scope.FORM.CUSTOMERID,
-                SOURCETYPE: $scope.FORM.SOURCETYPE
+                SALESREPID : $scope.FORM.SALESREPID,
             },
             clickOutsideToClose: false,
             fullscreen: true,
 
-            controller: function($scope, $mdDialog, $filter, CUSTOMERID, SOURCETYPE, Global, InvoicingServices){
+            controller: function($scope, $mdDialog, $filter, CUSTOMERID, SALESREPID, Global, InvoicingServices){
 
-                $scope.SOURCETYPE = SOURCETYPE;
                 $scope.isLoading = true;
 
                 $scope.row = 0;
@@ -183,34 +178,29 @@ app.controller('FormInvoicingController',function ($scope, $http, $q, $filter, $
 
                     $scope.isLoading = true;
 
-                    if( SOURCETYPE == 'SO'){
-                        InvoicingServices.Load_List_Customer_SO({
-                            CUSTOMERID: CUSTOMERID,
-                            ROW: $scope.row,
-                            LIMIT: $scope.limit
-                        }).then(function(response){
+                    InvoicingServices.Load_List_Customer_SO({
+                        CUSTOMERID: CUSTOMERID,
+                        SALESREPID: SALESREPID,
+                        ROW: $scope.row,
+                        LIMIT: $scope.limit
+                    }).then(function(response){
 
-                            if( response ){
+                        if( response ){
 
-                                response.forEach((v)=>{
-                                    $scope.data.push(v);
-                                })
+                            response.forEach((v)=>{
+                                $scope.data.push(v);
+                            })
 
-                                if( response.length == $scope.limit ){ 
-                                    $scope.row += $scope.limit; 
-                                }
-                                else{
-                                    $scope.isMore = false; 
-                                }
+                            if( response.length == $scope.limit ){ 
+                                $scope.row += $scope.limit; 
                             }
+                            else{
+                                $scope.isMore = false; 
+                            }
+                        }
 
-                            $scope.isLoading = false;
-                        })
-                    }
-                    else{
                         $scope.isLoading = false;
-                        Global.Alert('Sorry, Stock-out source still in maintenance.');
-                    }
+                    })
                 }
 
                 $scope.Add = function(){
@@ -228,18 +218,19 @@ app.controller('FormInvoicingController',function ($scope, $http, $q, $filter, $
 
         }).then(function (answer) {
             
+            var noNotInclude = 0;
+
             answer.forEach((v)=>{
                 
-                if( $scope.FORM.DETAILS.filter(v1 => v1.ITEMID == v.ITEMID && v1.SOID == v.HEADERID ).length == 0 ){
+                if( $scope.FORM.DETAILS.filter(v1 => v1.STID == v.STID && v1.STDID == v.STDID ).length == 0 ){
                     $scope.FORM.DETAILS.push({
                         ID: null,
                         INVOICEID: $scope.FORM.ID,
-                        SOID: v.HEADERID,
-                        STOCKOUTID: null,
-                        PONO: v.PONO,
+                        SOID: v.SOID,
+                        STID: v.STID,
+                        STDID: v.STDID,
                         ITEMID: v.ITEMID,
                         ITEM_NAME: v.ITEM_NAME,
-                        UNITID: v.UNITID,
                         UNIT: v.UNIT,
                         CODE: v.CODE,
                         STOCKOUTQUANTITY: v.QUANTITY,
@@ -254,8 +245,15 @@ app.controller('FormInvoicingController',function ($scope, $http, $q, $filter, $
                         CANCELLED: false,
                         SEARCH_ITEM: ''
                     })
-                }                
+                }
+                else{
+                    noNotInclude += 1;
+                }             
             })
+
+            if( noNotInclude > 0){
+                Global.Alert(noNotInclude +' items not included because its already added.');
+            }
 
             $scope.Calc_Detail();
 
@@ -366,7 +364,7 @@ app.controller('FormInvoicingController',function ($scope, $http, $q, $filter, $
 
         $scope.FORM.isSubmit = true;
        
-        $http.post( Global.BaseUrl('invoicing/submit-form'), $scope.FORM , Global.httpConfig ).then(function(response){
+        $http.post( Global.BaseUrl('invoicing/submit-form'), Global.Form_Date_String_Format($scope.FORM) , Global.httpConfig ).then(function(response){
 
             $scope.FORM.isSubmit = false;
 
@@ -390,11 +388,27 @@ app.controller('FormInvoicingController',function ($scope, $http, $q, $filter, $
                         $scope.FORM.SALESREPNAME = v.NAME; 
                         $scope.FORM.DESIGNATION = v.DESIGNATION; 
                         $scope.FORM.AVATAR = v.AVATAR;
+                        $scope.FORM.FLCHAR = v.FLCHAR;
                     }
                 })
 
-                InvoicingServices.Update_Data($scope.FORM);
-                $scope.Init_Form($scope.FORM.ID);
+                
+                if( $scope.FORM.POSTED ){
+                    var SOList = $scope.FORM.DETAILS.map((v)=>{ return v.SOID}).filter((a,b,c) => c.indexOf(a) == b);
+                    
+                    SOList.forEach((v)=>{
+                        if(v){
+                            LogServices.New('SO', v, Global.Me().ID, 'INVOICED');
+                        }
+                    })
+                    
+                    InvoicingServices.Update_Data($scope.FORM);
+                    $scope.Init_Form($scope.FORM.ID);
+                }
+                else{
+                    InvoicingServices.Update_Data($scope.FORM);
+                    $scope.Init_Form($scope.FORM.ID);
+                }
             }         
 
         }, function(err){
@@ -449,8 +463,7 @@ app.controller('FormInvoicingController',function ($scope, $http, $q, $filter, $
             CustomerServices.Load_List(),
             UsersServices.Load_List(),
             ItemsServices.Load_List(),
-            PricesServices.Load_List(),
-            UnitServices.Load_List(),
+            PricesServices.Load_List()
         ]).then(function(result){           
             
             if( $routeParams.PID > 0 ){

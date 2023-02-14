@@ -35,7 +35,7 @@ app.controller('PageSalesARAgingController',function ($scope, $filter, $q, $http
    
         Global.Page().isLoading = true;
         
-        $http.post( Global.BaseUrl() + 'sales/sales-ar-aging-report', $scope.search, Global.AjaxConfig()).then(function(response){
+        $http.post( Global.BaseUrl() + 'sales/sales-ar-aging-report', Global.Form_Date_String_Format($scope.search), Global.AjaxConfig()).then(function(response){
             
             $scope.data = [];
 
@@ -78,6 +78,8 @@ app.controller('PageSalesARAgingController',function ($scope, $filter, $q, $http
                     $scope.data.push({
                         CUSTOMERNAME: v.CUSTOMERNAME,
                         SALESREPNAME: v.SALESREPNAME,
+                        DESIGNATION: v.DESIGNATION,
+                        FLCHAR: v.FLCHAR,
                         AVATAR: v.AVATAR,
                         INVOICES: [{
                             ID: v.ID,

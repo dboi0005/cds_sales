@@ -16,18 +16,28 @@ class M_sales extends CI_Model{
     public function Sales_Inventory_Report(){
 
 
-        $sql = $this->db->query("SELECT I.ITEM_NAME , 
+        $sql = $this->db->query("SELECT I.ITEM_NAME , U.CODE, U.UNIT,
 
                 (SELECT SUM(D.QUANTITY) FROM orders H INNER JOIN orderdetails D ON D.HEADERID=H.ID
-                    WHERE H.POSTED=1 AND D.CANCELLED=0 AND D.ITEMID=I.ID AND H.PODATE BETWEEN ? AND ? LIMIT 1) AS SO_QTY,
+                    WHERE H.POSTED=1 AND D.ITEMID=I.ID AND H.PODATE BETWEEN ? AND ? AND D.CANCELLED=0  LIMIT 1) AS SO_QTY,
+
+                (SELECT SUM(D.QUANTITY) 
+                    FROM stockout H 
+                    INNER JOIN stockoutdetails D ON D.HEADERID=H.ID
+                    INNER JOIN orderdetails OD ON OD.ID = D.SODID
+                    WHERE H.POSTED=1 AND OD.ITEMID=I.ID AND H.STOCKDATE BETWEEN ? AND ? AND D.CANCELLED=0 LIMIT 1) AS ST_QTY,
+
                 (SELECT SUM(D.QUANTITY) FROM invoicing H INNER JOIN invoicingdetails D ON D.INVOICEID=H.ID
-                    WHERE H.POSTED=1 AND D.CANCELLED=0 AND D.ITEMID=I.ID AND H.DELIVERYDATE BETWEEN ? AND ? LIMIT 1) AS INVOICE_QTY,
+                    WHERE H.POSTED=1 AND D.ITEMID=I.ID AND H.DELIVERYDATE BETWEEN ? AND ? AND D.CANCELLED=0 LIMIT 1) AS INVOICE_QTY,
+
                 (SELECT SUM(D.AMOUNT) FROM invoicing H INNER JOIN invoicingdetails D ON D.INVOICEID=H.ID
-                    WHERE H.POSTED=1 AND D.CANCELLED=0 AND D.ITEMID=I.ID AND H.DELIVERYDATE BETWEEN ? AND ? LIMIT 1) AS TOTAL_AMOUNT
+                    WHERE H.POSTED=1 AND D.ITEMID=I.ID AND H.DELIVERYDATE BETWEEN ? AND ? AND D.CANCELLED=0 LIMIT 1) AS TOTAL_AMOUNT
 
             FROM items I 
+            LEFT JOIN unit U ON U.ID = I.UNITID
             WHERE I.ITEM_NAME LIKE ? AND  I.CANCELLED=0
             ORDER BY I.ITEM_NAME ",array(
+                date('Y-m-d',strtotime($_POST['dateFrom'])), date('Y-m-d',strtotime($_POST['dateTo'])),
                 date('Y-m-d',strtotime($_POST['dateFrom'])), date('Y-m-d',strtotime($_POST['dateTo'])),
                 date('Y-m-d',strtotime($_POST['dateFrom'])), date('Y-m-d',strtotime($_POST['dateTo'])),
                 date('Y-m-d',strtotime($_POST['dateFrom'])), date('Y-m-d',strtotime($_POST['dateTo'])),
@@ -44,8 +54,9 @@ class M_sales extends CI_Model{
 
         $sql = $this->db->query("SELECT I.CSINO, I.DELIVERYDATE,
             C.CUSTOMERNAME,
-            U.NAME AS SALESREPNAME, U.AVATAR,
+            U.NAME AS SALESREPNAME, U.DESIGNATION, U.AVATAR, U.FLCHAR,
             T.ITEM_NAME,
+            UU.CODE, UU.UNIT,
             D.QUANTITY,
             D.PRICE,
             D.VATAMOUNT,
@@ -55,6 +66,7 @@ class M_sales extends CI_Model{
             FROM invoicing I
             INNER JOIN invoicingdetails D ON D.INVOICEID = I.ID
             INNER JOIN items T ON T.ID = D.ITEMID
+            LEFT JOIN unit UU ON UU.ID = T.UNITID
             INNER JOIN customers C ON C.ID = I.CUSTOMERID
             INNER JOIN users U ON U.ID = I.SALESREPID
 
@@ -100,7 +112,7 @@ class M_sales extends CI_Model{
 
         $sql = $this->db->query("SELECT 
                 C.CUSTOMERNAME,
-                U.NAME AS SALESREPNAME, U.AVATAR,
+                U.NAME AS SALESREPNAME, U.DESIGNATION, U.AVATAR, U.FLCHAR,
                 M.MACHINE_NAME,
                 SUM(D.AMOUNT) AS AMOUNT
 
@@ -142,7 +154,7 @@ class M_sales extends CI_Model{
 
         $sql = $this->db->query("SELECT I.ID, I.CSINO, I.DELIVERYDATE, I.TOTALVATAMOUNT, I.TOTALNETOFVAT, I.TOTALAMOUNT,
             C.CUSTOMERNAME,
-            U.NAME AS SALESREPNAME, U.AVATAR,
+            U.NAME AS SALESREPNAME, U.DESIGNATION, U.AVATAR, U.FLCHAR,
 
             (SELECT SUM(RD.NETAMOUNT) 
                     FROM receipt R

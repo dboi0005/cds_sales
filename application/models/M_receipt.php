@@ -40,7 +40,7 @@ class M_receipt extends CI_Model{
 
         $sql = $this->db->query("SELECT R.ID, R.SALESREPID,  R.ORNO, R.RECEIPTDATE, R.PAYMENTTYPE, R.CHEQUENO, R.TOTALAMOUNT, R.TOTALEWTAMOUNT, R.TOTALNETAMOUNT, R.ISRECEIVED, R.POSTED, R.POSTEDDATETIME, R.UPLOAD,
                 C.CUSTOMERNAME,
-                U.NAME AS SALESREPNAME, U.AVATAR, U.DESIGNATION
+                U.NAME AS SALESREPNAME, U.AVATAR, U.DESIGNATION, U.FLCHAR
             FROM receipt R
             INNER JOIN customers C ON C.ID = R.CUSTOMERID
             INNER JOIN users U ON U.ID = R.SALESREPID 
@@ -90,7 +90,7 @@ class M_receipt extends CI_Model{
     public function List_Invoice_OR_Logs($INVOICEID){
     
         $sql = $this->db->query("SELECT R.ID, R.ORNO, R.RECEIPTDATE, R.PAYMENTTYPE, R.BANKNAME, R.CHEQUENO, R.CHEQUEDATETIME, RD.EWTAMOUNT, RD.NETAMOUNT, R.ISRECEIVED,
-                U.NAME AS SALSREPNAME, U.AVATAR
+                U.NAME AS SALESREPNAME, U.AVATAR, U.DESIGNATION, U.FLCHAR
             FROM receipt R
             INNER JOIN receiptdetails RD ON RD.RECEIPTID = R.ID
             INNER JOIN users U ON U.ID = R.SALESREPID
@@ -245,27 +245,6 @@ class M_receipt extends CI_Model{
     }
 
 
-    private function Invoice_Paid($INVOICEID){
-
-        $sql = $this->db->query("SELECT I.ID, I.TOTALAMOUNT, 
-                    (SELECT SUM(RD.NETAMOUNT) 
-                        FROM receipt R
-                        LEFT JOIN receiptdetails RD ON RD.RECEIPTID = R.ID
-                        WHERE R.POSTED=1 AND RD.INVOICEID=I.ID AND RD.CANCELLED=0 LIMIT 1) AS PAIDAMOUNT
-
-                FROM invoicing I
-                WHERE I.ID=? AND I.CANCELLED=0 
-                LIMIT 1",array($INVOICEID))->row();
-
-        if( $sql ){
-            $this->db->update('invoicing', array(
-                'ISPAID' => $sql->TOTALAMOUNT == $sql->PAIDAMOUNT ? 1 : 0,
-                'ISPARTIAL' => $sql->PAIDAMOUNT != 0 ? 1 : 0
-            ),array('ID' => $sql->ID));
-        }
-    }
-
-
     public function Upload_File($RECEIPTID){
 
         $response = '';
@@ -376,6 +355,28 @@ class M_receipt extends CI_Model{
         return $data;
     }
 
+
+    
+
+    private function Invoice_Paid($INVOICEID){
+
+        $sql = $this->db->query("SELECT I.ID, I.TOTALAMOUNT, 
+                    (SELECT SUM(RD.NETAMOUNT) 
+                        FROM receipt R
+                        LEFT JOIN receiptdetails RD ON RD.RECEIPTID = R.ID
+                        WHERE R.POSTED=1 AND RD.INVOICEID=I.ID AND RD.CANCELLED=0 LIMIT 1) AS PAIDAMOUNT
+
+                FROM invoicing I
+                WHERE I.ID=? AND I.CANCELLED=0 
+                LIMIT 1",array($INVOICEID))->row();
+
+        if( $sql ){
+            $this->db->update('invoicing', array(
+                'ISPAID' => $sql->TOTALAMOUNT == $sql->PAIDAMOUNT ? 1 : 0,
+                'ISPARTIAL' => $sql->PAIDAMOUNT != 0 ? 1 : 0
+            ),array('ID' => $sql->ID));
+        }
+    }
 
     // ================================ below is deprecated
     

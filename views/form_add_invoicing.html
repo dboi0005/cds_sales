@@ -62,8 +62,7 @@
                                 <md-input-container flex="50">
                                     <label for="">Source</label>
                                     <md-select ng-model="FORM.SOURCETYPE" name="SOURCETYPE" ng-change="Change_Source()" ng-disabled="Is_Read_Only()" required>
-                                        <md-option value="SOUT">STOCK-OUT</md-option>
-                                        <md-option value="SO">SALES ORDER</md-option>
+                                        <md-option value="STOCK-OUT">STOCK-OUT</md-option>
                                         <md-option value="DI">DIRECT INVOICE</md-option>
                                     </md-select>
                                     <div ng-messages="fform.SOURCETYPE.$error" role="alert" md-auto-hide="false">
@@ -127,10 +126,10 @@
                                 <table class="mdl-data-table inputs">
                                     <thead>
                                         <tr>
-                                            <th>SO/Stock ID</th>
+                                            <th>SO/ST #</th>
                                             <th>Items</th>
-                                            <th>Unit</th>
-                                            <th ng-if="!FORM.isDI">Req. Qty</th>
+                                            <th ng-if="!FORM.isDI">Unit</th>
+                                            <th ng-if="!FORM.isDI">ST Qty</th>
                                             <th style="max-width: 120px;">Qty</th>
                                             <th>Price</th>
                                             <th>Net of VAT</th>
@@ -152,12 +151,11 @@
                                         <tr ng-repeat="(key,A) in FORM.DETAILS">
                                             <td>
                                                 <div layout="row">
-                                                    <span class="p-2">{{A.SOID}}</span>
-                                                    <span class="p-2">/</span>
-                                                    <span class="p-2">{{A.STOCKOUTID}}</span>
+                                                    <span>{{A.SOID}}</span>
+                                                    <span class="px-1">/</span>
+                                                    <span>{{A.STID}}</span>
                                                 </div>
-                                            </td>
-                                           
+                                            </td>                                           
                                             <td>
                                                 <span ng-if="!FORM.isDI" >{{A.ITEM_NAME}}</span>
                                                 <md-input-container ng-if="FORM.isDI">
@@ -165,17 +163,12 @@
                                                         <md-select-header>
                                                             <input ng-model="A.SEARCH_ITEM" ng-keydown="$event.stopPropagation()" type="search" class="md-text" aria-label="Search item"> 
                                                           </md-select-header>
-                                                        <md-option ng-repeat="(key1, B) in ItemsServices_List(A)" ng-value="B.ID">{{B.ITEM_NAME}}</md-option>
+                                                        <md-option ng-repeat="(key1, B) in ItemsServices_List(A)" ng-value="B.ID">{{B.ITEM_NAME}} [{{B.CODE}}]</md-option>
                                                     </md-select>
                                                 </md-input-container>
                                             </td>
-                                            <td>
-                                                <span ng-if="!FORM.isDI" >{{A.UNIT}}</span>
-                                                <md-input-container ng-if="FORM.isDI">
-                                                    <md-select ng-model="A.UNITID"  ng-disabled="Is_Read_Only() || A.CANCELLED" aria-label="Item" required>
-                                                        <md-option ng-repeat="(key1, B) in UnitServices_List(A)" ng-value="B.ID">{{B.CODE}}</md-option>
-                                                    </md-select>
-                                                </md-input-container>
+                                            <td  ng-if="!FORM.isDI">
+                                                <span >{{A.CODE}}</span>
                                             </td>
                                             <td ng-if="!FORM.isDI">
                                                 <div layout="row" layout-align="center center">
@@ -184,7 +177,7 @@
                                                     <span>{{A.STOCKOUTQUANTITY|number:0}}</span>
                                                 </div>
                                             </td>
-                                            <td style="max-width: 120px;">
+                                            <td style="width: 90px;">
                                                 <md-input-container>
                                                     <input ng-model="A.QUANTITY" type="number" ng-change="Calc_Detail();" ng-disabled="Is_Read_Only() || A.CANCELLED"  aria-label="price" min="0" ng-max="FORM.isDI ||  A.CANCELLED ? 1000 : A.MAX_QUANTITY"  required>
                                                 </md-input-container>

@@ -27,7 +27,7 @@
             </div>
 
             <div ng-if="Me().isAdmin || Me().isSales" class="new-btn-wrapper">
-                <md-button ng-click="New()" class="md-raised md-primary">New</md-button>
+                <md-button ng-click="New()" class="md-stroked md-primary">New</md-button>
                 <md-button ng-click="New()" class="md-fab md-mini md-primary m-0">
                     <md-icon class="material-icons">add</md-icon>
                 </md-button>
@@ -46,6 +46,7 @@
                         <th>PO Date</th>
                         <th>PO No</th>
                         <th>Client</th>
+                        <th>Target Date</th>
                         <th>VAT</th>
                         <th>Amount</th>
                         <th>Status</th>
@@ -57,11 +58,12 @@
                 <tbody>
                     <tr ng-repeat="(key, A) in Data()" class="caption">
                         <td class="caption-info">
-                            <div class="avatar ava-sm"  ng-class="{'image-sm-only': A.AVATAR.isValid, 'text-sm-only': !A.AVATAR.isValid}">
+                            <div class="avatar ava-sm"  ng-class="{'image-only': A.AVATAR.isValid, 'text-only': !A.AVATAR.isValid}">
                                 <img ng-src="{{A.AVATAR.url}}"  title="{{A.SALESREPNAME}}" alt="user avatar">
+                                <h5>{{A.FLCHAR}}</h5>
                                 <div class="info">
                                     <div>{{A.SALESREPNAME}}</div>
-                                    <span  md-colors="{color: 'grey-600'}">{{A.DESIGNATION}}</span>
+                                    <label>{{A.DESIGNATION}}</label>
                                 </div>
                             </div>
                         </td>
@@ -74,6 +76,8 @@
                         <td>{{A.PONO}}</td>
                         <th>Client</th>
                         <td>{{A.CUSTOMERNAME}}</td>
+                        <th>Target Date</th>
+                        <td>{{A.TARGETDELIVERY|date:'MM/dd/y'}}</td>
                         <th>VAT</th>
                         <td>
                             <div class="text-sm-right">{{A.TOTALVATAMOUNT|number:2}}</div>
@@ -87,6 +91,7 @@
                         <td>
                             <span ng-if="!A.POSTED" md-colors="{background:'grey-200'}" class="pills">POST</span>
                             <span ng-if="A.POSTED" md-colors="{background:'blue-200'}" class="pills">POST</span>    
+                            <span ng-if="A.ISCLOSED" md-colors="{background:'blue-200'}" class="pills">CLOSED</span>    
 
                             <span ng-if="A.LOGSTATUS" md-colors="{background:'deep-orange-200'}" class="pills">{{A.LOGSTATUS}}</span>                            
                            
@@ -96,14 +101,17 @@
                         </td>
                         <td class="actions">
                             <div ng-if="!A.isCancelling" layout="row" layout-align="end center">
-                                <md-button ng-if="!A.POSTED" ng-click="Delete(key, A);" class="md-icon-button md-warn md-hue-1">
+                                <md-button ng-if="!A.POSTED" ng-click="Delete(key, A);" ng-disabled="!Me().isAdmin && !Me().isSales" class="md-icon-button md-warn md-hue-1">
                                     <md-icon class="material-icons">delete</md-icon>
                                 </md-button>
                                 <md-button ng-click="Edit(A)" class="md-icon-button md-primary">
                                     <md-icon class="material-icons">edit</md-icon>
                                 </md-button>
                             </div>
-                            <md-progress-circular ng-if="A.isCancelling" class="md-warn" md-diameter="20"></md-progress-circular>
+                            
+                            <div ng-if="A.isCancelling" layout="row" layout-align="end center" class="p-2">
+                                <md-progress-circular class="md-warn" md-diameter="20"></md-progress-circular>
+                            </div>
                         </td>
                     </tr>
                     <tr ng-if="Data().length == 0">
@@ -113,7 +121,7 @@
                 <tfoot>
                     <tr>
                         <th>Count</th>
-                        <td colspan="5">
+                        <td colspan="6">
                             <div>{{summary.count|number:0}}</div>
                         </td>
                         <th>EWT</th>

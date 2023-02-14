@@ -1,4 +1,4 @@
-app.controller('FormPriceController',function ($scope, $http, $element, $q, $routeParams, $mdDialog, $location, Global, PricesServices, CustomerServices, ItemsServices, UnitServices){
+app.controller('FormPriceController',function ($scope, $http, $element, $q, $routeParams, $mdDialog, $location, Global, PricesServices, CustomerServices, ItemsServices){
 
     Global.Set_Page('Prices | Form', '#!/prices');
 
@@ -14,7 +14,6 @@ app.controller('FormPriceController',function ($scope, $http, $element, $q, $rou
         ID: 0,
         CUSTOMERID: null,
         ITEMID: null,
-        UNITID: null,
         COST: 0,
         PRICE: 0,
         VAT: false,
@@ -33,9 +32,6 @@ app.controller('FormPriceController',function ($scope, $http, $element, $q, $rou
         return ItemsServices.List();
     }
 
-    $scope.UnitServices_List = function(){
-        return UnitServices.List();
-    }
 
 
     $scope.Calc_Markup = function(){
@@ -56,7 +52,7 @@ app.controller('FormPriceController',function ($scope, $http, $element, $q, $rou
 
         $scope.FORM.isSubmit = true;
        
-        $http.post( Global.BaseUrl('price/submit-form'), $scope.FORM , Global.httpConfig ).then(function(response){
+        $http.post( Global.BaseUrl('price/submit-form'), Global.Form_Date_String_Format($scope.FORM) , Global.httpConfig ).then(function(response){
 
             $scope.FORM.isSubmit = false;
 
@@ -71,12 +67,6 @@ app.controller('FormPriceController',function ($scope, $http, $element, $q, $rou
                     $scope.FORM.ID = parseInt(response.data.SUCCESS.ID);
                 }
 
-                UnitServices.List().forEach(v => {
-                    if( v.ID == $scope.FORM.UNITID){
-                        $scope.FORM.CODE = v.CODE;
-                        $scope.FORM.UNIT = v.UNIT;
-                    }
-                });
                               
                 PricesServices.Update_Data($scope.FORM);
             }         
@@ -104,8 +94,7 @@ app.controller('FormPriceController',function ($scope, $http, $element, $q, $rou
 
         $q.all([
             CustomerServices.Load_List(),
-            ItemsServices.Load_List(),
-            UnitServices.Load_List(),
+            ItemsServices.Load_List()
         ]).then(function(result){
 
             if( $routeParams.PID > 0 ){

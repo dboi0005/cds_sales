@@ -9,8 +9,15 @@
             <div layout="column">
 
                 <md-input-container >
-                    <input ng-model="FORM.NAME" type="text" name="NAME" placeholder="Name" aria-label="Name" required autocomplete="doNotAutoComplete">
-                    <div ng-messages="fform.NAME.$error" role="alert" md-auto-hide="false">
+                    <input ng-model="FORM.FIRSTNAME" type="text" name="FIRSTNAME" placeholder="First Name" aria-label="First Name" required autocomplete="doNotAutoComplete">
+                    <div ng-messages="fform.FIRSTNAME.$error" role="alert" md-auto-hide="false">
+                        <div ng-message="required">Required</div> 
+                        <div ng-message="minlength">Minimum 5 characters</div> 
+                    </div>
+                </md-input-container>
+                <md-input-container >
+                    <input ng-model="FORM.LASTNAME" type="text" name="LASTNAME" placeholder="Last Name" aria-label="Last Name" required autocomplete="doNotAutoComplete">
+                    <div ng-messages="fform.LASTNAME.$error" role="alert" md-auto-hide="false">
                         <div ng-message="required">Required</div> 
                         <div ng-message="minlength">Minimum 5 characters</div> 
                     </div>

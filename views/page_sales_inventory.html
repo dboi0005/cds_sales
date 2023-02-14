@@ -48,6 +48,7 @@
                     <thead>
                         <tr>
                             <th>Items</th>
+                            <th>Unit</th>
                             <th>SO Qty</th>
                             <th>Stock Qty</th>
                             <th>Invoice Qty</th>
@@ -57,8 +58,9 @@
                     <tbody>
                         <tr ng-repeat="(key, A) in data  ">
                             <td>{{A.ITEM_NAME}}</td>
+                            <td>{{A.CODE}}</td>
                             <td><div class="text-center">{{A.SO_QTY|number:0}}</div></td>
-                            <td><div class="text-center">0</div></td>
+                            <td><div class="text-center">{{A.ST_QTY|number:0}}</div></td>
                             <td><div class="text-center">{{A.INVOICE_QTY|number:0}}</div></td>
                             <td><div class="text-right">{{A.TOTAL_AMOUNT|number:2}}</div></td>
                         </tr>
@@ -69,6 +71,7 @@
                     <tfoot>
                         <tr>
                             <td>{{data.length|number:0}}</td>
+                            <td></td>
                             <td>
                                 <div class="text-center">{{summary.totalSO_Qty|number:0}}</div>
                             </td>

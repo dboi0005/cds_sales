@@ -31,12 +31,13 @@ app.controller('PageSalesInventoryController',function ($scope, $filter, $http, 
    
         Global.Page().isLoading = true;
         
-        $http.post( Global.BaseUrl() + 'sales/sales-inventory-report', $scope.search, Global.AjaxConfig()).then(function(response){
+        $http.post( Global.BaseUrl() + 'sales/sales-inventory-report', Global.Form_Date_String_Format($scope.search), Global.AjaxConfig()).then(function(response){
             
             $scope.data1 = [];
 
             response.data.forEach((v)=>{
                 v.SO_QTY = v.SO_QTY != null ? parseInt(v.SO_QTY) : 0;
+                v.ST_QTY = v.ST_QTY != null ? parseInt(v.ST_QTY) : 0;
                 v.INVOICE_QTY = v.INVOICE_QTY != null ? parseInt(v.INVOICE_QTY) : 0;
                 v.TOTAL_AMOUNT = v.TOTAL_AMOUNT != null ? parseFloat(v.TOTAL_AMOUNT).decimal : 0;
 
@@ -83,6 +84,7 @@ app.controller('PageSalesInventoryController',function ($scope, $filter, $http, 
         
         $scope.data.forEach((v)=>{
             $scope.summary.totalSO_Qty += v.SO_QTY;
+            $scope.summary.totalStock_Qty += v.ST_QTY;
             $scope.summary.totalInvoice_Qty += v.INVOICE_QTY;
             $scope.summary.totalInvoice_Amt += v.TOTAL_AMOUNT;
         })

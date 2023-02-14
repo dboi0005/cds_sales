@@ -11,34 +11,39 @@ class Inventory extends CI_Controller {
 				$this->load->model('m_stockout');
 				echo json_encode($this->m_stockout->Search()); 
 			}
-			else if( $i1 == 'stockout' && $i2 == 'unstock-orders'){
+			else if( $i1 == 'stockout' && $i2 == 'pending-orders' && empty($i3)){
 				$this->load->model('m_stockout');
-				echo json_encode($this->m_stockout->Unstock_Orders()); 
+				echo json_encode($this->m_stockout->Pending_Orders()); 
 			}
+			else if( $i1 == 'stockout' && $i2 == 'pending-orders' && is_numeric($i3)){
+				$this->load->model('m_stockout');
+				echo json_encode($this->m_stockout->Pending_Orders($i3)); 
+			}
+			else if( $i1 == 'stockout' && $i2 == 'create-stockout-batch'){
+				$this->load->model('m_stockout');
+				echo json_encode($this->m_stockout->Create_Stockout_Batch()); 
+			}
+			else if( $i1 == 'stockout' && $i2 == 'form' && is_numeric($i3)){
+				$this->load->model('m_stockout');
+				echo json_encode($this->m_stockout->Form($i3)); 
+			}
+			else if( $i1 == 'stockout' && $i2 == 'submit-form'){
+				$this->load->model('m_stockout');
+				echo json_encode($this->m_stockout->Submit_Form()); 
+			}
+			else if( $i1 == 'stockout' && $i2 == 'submit-delete'){
+				$this->load->model('m_stockout');
+				echo json_encode($this->m_stockout->Submit_Delete()); 
+			}
+			else if( $i1 == 'stockout' && $i2 == 'is-available-unpost' && is_numeric($i3) ){
+				$this->load->model('m_stockout');
+				echo json_encode($this->m_stockout->Is_Available_Unpost($i3)); 
+			}
+			else if( $i1 == 'stockout' && $i2 == 'stockout-report' && is_numeric($i3) ){
+				$this->load->model('report/M_report_stockout');
+				$this->M_report_stockout->Index($i3); 
+			}	
 		}	
-	}
-
-	private function Admin($i1, $i2, $i3, $i4, $i5){  
- 
-	} 
- 
-	private function Client($i1, $i2, $i3, $i4, $i5){ 
-		if( $i1 == 'inventory-list' ){
-			$this->load->model('m_inventory'); 
-            echo json_encode($this->m_inventory->Inventory_List());  
-		}
-		else if( $i1 == 'sales-order-list' ){
-			$this->load->model('m_inventory'); 
-            echo json_encode($this->m_inventory->Sales_Order_List());  
-		}
-		else if( $i1 == 'stock-out-list' ){
-			$this->load->model('m_inventory'); 
-            echo json_encode($this->m_inventory->Stock_Out_List());  
-		}
-		else if( $i1 == 'invoice-list' ){
-			$this->load->model('m_inventory'); 
-            echo json_encode($this->m_inventory->Invoice_List());  
-		}
 	}
 
 }

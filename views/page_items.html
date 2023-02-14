@@ -29,7 +29,7 @@
             </div>
 
             <div class="new-btn-wrapper">
-                <md-button ng-click="New()" class="md-raised md-primary">New</md-button>
+                <md-button ng-click="New()" class="md-stroked md-primary">New</md-button>
                 <md-button ng-click="New()" class="md-fab md-mini md-primary m-0">
                     <md-icon class="material-icons">add</md-icon>
                 </md-button>
@@ -46,6 +46,7 @@
                     <tr>
                         <th>ID</th>
                         <th>Item</th>
+                        <th>Unit</th>
                         <th>Classification</th>
                         <th>Status</th>
                         <th class="actions">
@@ -59,6 +60,8 @@
                         <td>{{A.ID}}</td>
                         <th>Item</th>
                         <td>{{A.ITEM_NAME}}</td>
+                        <th>Unit</th>
+                        <td>{{A.CODE}}</td>
                         <th>Classification</th>
                         <td>{{A.MACHINE_NAME}}</td>
                         <th>Status</th>

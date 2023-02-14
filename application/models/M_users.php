@@ -15,7 +15,7 @@ class M_users extends CI_Model{
 
     public function Search(){
         
-        $sql = $this->db->query("SELECT  U.ID, U.NAME, U.DESIGNATION, U.USERNAME, U.USERLEVEL, U.MOBILENO, U.AVATAR, U.ISACTIVE
+        $sql = $this->db->query("SELECT  U.ID, U.NAME, U.DESIGNATION, U.USERNAME, U.USERLEVEL, U.MOBILENO, U.AVATAR, U.ISACTIVE, U.FLCHAR
 
             FROM users U
             WHERE U.NAME LIKE ? AND U.CANCELLED=0
@@ -33,7 +33,7 @@ class M_users extends CI_Model{
 
     public function List(){
 
-        $sql = $this->db->query("SELECT U.ID, U.NAME, U.DESIGNATION, U.USERLEVEL, U.AVATAR, U.ISACTIVE
+        $sql = $this->db->query("SELECT U.ID, U.NAME, U.DESIGNATION, U.FLCHAR, U.USERLEVEL, U.AVATAR, U.ISACTIVE
             FROM users U
             WHERE U.CANCELLED=0
             ORDER BY U.NAME")->result();
@@ -56,6 +56,8 @@ class M_users extends CI_Model{
         $this->load->library('form_validation');
         $this->form_validation->set_rules('ID','ID','trim');
         $this->form_validation->set_rules('NAME','Name','trim');
+        $this->form_validation->set_rules('FIRSTNAME','First Name','trim');
+        $this->form_validation->set_rules('LASTNAME','Last Name','trim');
         $this->form_validation->set_rules('DESIGNATION','Designation','trim');
         $this->form_validation->set_rules('USERNAME','Username','trim');
         $this->form_validation->set_rules('PASSWORD','Password','trim');
@@ -65,8 +67,13 @@ class M_users extends CI_Model{
 
         if ( $this->form_validation->run() ) { 
 
+            $fl = substr($this->input->post('FIRSTNAME'),0,1).substr($this->input->post('LASTNAME'),0,1);
+
             $FORM = array(
                 'NAME'              => $this->input->post('NAME'),
+                'FIRSTNAME'         => $this->input->post('FIRSTNAME'),
+                'LASTNAME'          => $this->input->post('LASTNAME'),
+                'FLCHAR'            => strtoupper($fl),
                 'DESIGNATION'       => $this->input->post('DESIGNATION'),
                 'USERNAME'          => $this->input->post('USERNAME'),
                 'USERLEVEL'         => $this->input->post('USERLEVEL'),

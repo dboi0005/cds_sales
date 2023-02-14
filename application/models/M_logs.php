@@ -115,10 +115,18 @@ class M_logs extends CI_Model{
 
 
             // notification
-            $sql = $this->db->query("SELECT U.MOBILENO, T.TOKEN
-                FROM users U
-                INNER JOIN usertoken T  ON T.USERID = U.ID
-                WHERE U.USERLEVEL=? AND U.ISACTIVE=1 AND T.CANCELLED=0", array( $this->input->post('RECEIVERLEVEL') ))->result();
+            if( !is_numeric($this->input->post('RECEIVERLEVEL'))){
+                $sql = $this->db->query("SELECT U.MOBILENO, T.TOKEN 
+                    FROM users U 
+                    INNER JOIN usertoken T  ON T.USERID = U.ID 
+                    WHERE U.USERLEVEL=? AND U.ISACTIVE=1 AND T.CANCELLED=0", array( $this->input->post('RECEIVERLEVEL') ))->result();
+            }
+            else{
+                $sql = $this->db->query("SELECT U.MOBILENO, T.TOKEN 
+                    FROM users U 
+                    INNER JOIN usertoken T  ON T.USERID = U.ID 
+                    WHERE U.ID=? AND U.ISACTIVE=1 AND T.CANCELLED=0", array( $this->input->post('RECEIVERLEVEL') ))->result();
+            }
     
             foreach ($sql as $key => $value) {
                 $value->MOBILENO = preg_replace('/\D/', '', trim($value->MOBILENO));
@@ -136,9 +144,12 @@ class M_logs extends CI_Model{
             }
 
             // mobile
-            $sql = $this->db->query("SELECT U.MOBILENO
-                FROM users U
-                WHERE U.USERLEVEL=? AND U.ISACTIVE=1", array( $this->input->post('RECEIVERLEVEL') ))->result();
+            if( !is_numeric($this->input->post('RECEIVERLEVEL'))){
+                $sql = $this->db->query("SELECT U.MOBILENO FROM users U WHERE U.USERLEVEL=? AND U.ISACTIVE=1", array( $this->input->post('RECEIVERLEVEL') ))->result();
+            }
+            else{
+                $sql = $this->db->query("SELECT U.MOBILENO FROM users U WHERE U.ID=? AND U.ISACTIVE=1", array( $this->input->post('RECEIVERLEVEL') ))->result();
+            }
     
             foreach ($sql as $key => $value) {
                 $value->MOBILENO = preg_replace('/\D/', '', trim($value->MOBILENO));
@@ -162,6 +173,7 @@ class M_logs extends CI_Model{
 
 
     private function Notification_Template($source, $refid, $status, $senderID){
+
         $data = array(
             'BODY' => '',
             'ICON' => '',
@@ -177,19 +189,54 @@ class M_logs extends CI_Model{
         if( $source == 'SO' ){
 
             $sql = $this->db->query("SELECT O.*,
-                    C.CUSTOMERNAME
+                    C.CUSTOMERNAME, U.NAME
                 FROM orders O
                 INNER JOIN customers C ON C.ID = O.CUSTOMERID
+                INNER JOIN users U ON U.ID = O.ORDEREDBY
                 WHERE O.ID=? LIMIT 1",array($refid))->row();
 
             if( $sql ){
                 if( $status == 'POST'){
-                    $data['BODY'] = "Sales Order ID: ".$sql->ID;                    
+                    $data['BODY'] = "SO No.: ".$sql->ID;                    
                     $data['BODY'] .= "\nClient: ".$sql->CUSTOMERNAME;                    
                     $data['BODY'] .= "\nPO No.: ".$sql->PONO;
                     $data['BODY'] .= "\nAmount: ". number_format($sql->TOTALAMOUNT, 2);
+                    $data['BODY'] .= "\nSO By: ".$sql->NAME;
+                    $data['BODY'] .= "\n\n[SYSTEM GENERATED]";
                     $data['ACTION'] = base_url('#!/sales-order/'.$sql->ID);
                 }
+                else {
+                    return null;
+                }
+            }
+            else{
+                return null;
+            }
+        }
+        else if( $source == 'STOCK-OUT' ){
+
+            $sql = $this->db->query("SELECT O.*, U.NAME
+                FROM stockout O
+                INNER JOIN users U ON U.ID = O.SALESREPID
+                WHERE O.ID=? LIMIT 1",array($refid))->row();
+
+            $sql1 = $this->db->query("SELECT SOID FROM stockoutdetails  WHERE HEADERID=? AND CANCELLED=0  GROUP BY SOID ORDER BY SOID", array($refid))->result();
+            $soList = [];
+            foreach ($sql1 as $key => $value) { $soList[] = $value->SOID; }
+            
+            if( $sql && $soList ){
+
+                if( $status == 'POST'){
+
+                    $data['BODY'] = "Good day ".$sql->NAME." your SO No.: ".implode(',', $soList)." are now prepared and pending for invoice. ";      
+                    $data['BODY'] .= "Please visit the website for more information.";    
+                    $data['BODY'] .= "\n\n[SYSTEM GENERATED]";  
+                    $data['ACTION'] = base_url();
+                }
+                else {
+                    return null;
+                }
+
             }
             else{
                 return null;

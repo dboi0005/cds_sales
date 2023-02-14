@@ -29,7 +29,7 @@ app.controller('PageSalesSummaryController',function ($scope, $filter, $q, $http
    
         Global.Page().isLoading = true;
         
-        $http.post( Global.BaseUrl() + 'sales/sales-summary-report', $scope.search, Global.AjaxConfig()).then(function(response){
+        $http.post( Global.BaseUrl() + 'sales/sales-summary-report', Global.Form_Date_String_Format($scope.search), Global.AjaxConfig()).then(function(response){
             
             $scope.data = [];
 

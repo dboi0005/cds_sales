@@ -35,35 +35,39 @@
                 <table class="mdl-data-table fixed">
                     <thead>
                         <tr>
+                            <th>SRep</th>
                             <th>Invoice No.</th>
                             <th>Invoice Date</th>
                             <th>Client</th>
                             <th>Items</th>
+                            <th>Unit</th>
                             <th>Qty</th>
                             <th>Price</th>
                             <th>VAT</th>
                             <th>Amount</th>
-                            <th>Sales Rep</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr ng-repeat="(key, A) in data  ">
+                            <td>
+                                <div class="avatar ava-sm"  ng-class="{'image-only': A.AVATAR.isValid, 'text-only': !A.AVATAR.isValid}">
+                                    <img ng-src="{{A.AVATAR.url}}"  title="{{A.SALESREPNAME}}" alt="user avatar">
+                                    <h5>{{A.FLCHAR}}</h5>
+                                    <div class="info">
+                                        <div>{{A.SALESREPNAME}}</div>
+                                        <span  md-colors="{color: 'grey-600'}">{{A.DESIGNATION}}</span>
+                                    </div>
+                                </div>
+                            </td>
                             <td>{{A.CSINO}}</td>
                             <td>{{A.DELIVERYDATE|date:'M/d/y'}}</td>
                             <td>{{A.CUSTOMERNAME}}</td>
                             <td>{{A.ITEM_NAME}}</td>
+                            <td>{{A.CODE}}</td>
                             <td><div class="text-center">{{A.QUANTITY|number:0}}</div></td>
                             <td><div class="text-right">{{A.PRICE|number:2}}</div></td>
                             <td><div class="text-right">{{A.VATAMOUNT|number:2}}</div></td>
                             <td><div class="text-right">{{A.AMOUNT|number:2}}</div></td>
-                            <td>
-                                <div class="avatar ava-sm"  ng-class="{'image-only': A.AVATAR.isValid, 'text-only': !A.AVATAR.isValid}">
-                                    <img ng-src="{{A.AVATAR.url}}"  title="{{A.SALESREPNAME}}" alt="user avatar">
-                                    <div class="info">
-                                        <span>{{A.SALESREPNAME}}</span>
-                                    </div>
-                                </div>
-                            </td>
                         </tr>
                         <tr ng-if="data.length == 0">
                             <td colspan="10">No Data</td>
@@ -71,7 +75,7 @@
                     </tbody>
                     <tfoot>
                         <tr>
-                            <td colspan="4">{{data.length|number:0}}</td>
+                            <td colspan="6">{{data.length|number:0}}</td>
                             <td>
                                 <div class="text-center">{{summary.totalQty|number:0}}</div>
                             </td>
@@ -82,7 +86,6 @@
                             <td>
                                 <div class="text-center">{{summary.totalAmount|number:2}}</div>
                             </td>
-                            <td></td>
                         </tr>
                     </tfoot>
                 </table>

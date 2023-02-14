@@ -8,19 +8,10 @@ app.factory('StockOutServices',function ($http, $mdDialog, Global ) {
     function Format(detail){
 
         detail.ID = parseInt(detail.ID);
-        detail.CUSTOMERID = parseInt(detail.CUSTOMERID);
-        detail.PONO = parseInt(detail.PONO);
-        detail.ORDEREDBY = parseInt(detail.ORDEREDBY);
-        detail.TERMS = parseInt(detail.TERMS);
-
-        detail.TOTALVATAMOUNT = parseFloat(detail.TOTALVATAMOUNT);
-        detail.TOTALNETOFVAT = parseFloat(detail.TOTALNETOFVAT);
-        detail.TOTALAMOUNT = parseFloat(detail.TOTALAMOUNT);
-
-        detail.UPLOAD = detail.UPLOAD ? Global.BaseUrl(detail.UPLOAD) : '';
+        detail.STOCKBY = parseInt(detail.STOCKBY);
+        if(typeof detail.STOCKDATE != 'object'){ detail.STOCKDATE = new Date(detail.STOCKDATE); }
         
-        if(typeof detail.PODATE != 'object'){ detail.PODATE = new Date(detail.PODATE); }
-        if(typeof detail.TARGETDELIVERY != 'object'){ detail.TARGETDELIVERY = new Date(detail.TARGETDELIVERY); }        
+        detail.SALESREPID = parseInt(detail.SALESREPID);
         
         if ( typeof detail.POSTED != 'boolean' ){ 
             detail.POSTED = detail.POSTED == 1 ? true : false; 
@@ -29,39 +20,28 @@ app.factory('StockOutServices',function ($http, $mdDialog, Global ) {
 
         if( detail.POSTED && typeof detail.POSTEDDATETIME != 'object'){ detail.POSTEDDATETIME = new Date(detail.POSTEDDATETIME); }
         if( typeof detail.CREATEDDATETIME != 'object'){ detail.CREATEDDATETIME = new Date(detail.CREATEDDATETIME); }
-
-
+        
+        
         if( detail.DETAILS ){
             detail.DETAILS.forEach((v)=>{
                 v.ID = parseInt(v.ID);
                 v.HEADERID = parseInt(v.HEADERID);
-                v.ITEMID = parseInt(v.ITEMID);
-                v.UNITID = v.UNITID != null ? parseInt(v.UNITID) : null;    
+                v.SOID = parseInt(v.SOID);
+                v.SODID = parseInt(v.SODID); 
+                v.ITEMID = parseInt(v.ITEMID); 
                 v.QUANTITY = parseInt(v.QUANTITY);
 
-                v.PRICE = parseFloat(v.PRICE);
-                v.AMOUNT = parseFloat(v.AMOUNT);
-                v.NETOFVAT = parseFloat(v.NETOFVAT);
-                v.VATAMOUNT = parseFloat(v.VATAMOUNT);
+                v.REQ_QUANTITY = parseInt(v.REQ_QUANTITY);
+                v.OUT_QUANTITY = v.OUT_QUANTITY == null ? 0 : parseInt(v.OUT_QUANTITY);
                 
-                if ( typeof v.VAT != 'boolean' ){  v.VAT = v.VAT == 1 ? true : false; }
+                if( v.EXPIRYDATE && typeof v.EXPIRYDATE != 'object'){ v.EXPIRYDATE = new Date(v.EXPIRYDATE); }
+
                 if ( typeof v.CANCELLED != 'boolean' ){ v.CANCELLED = v.CANCELLED == 1 ? true : false; }
-    
-                v.SEARCH_ITEM = '';
-            })
-        }
-
-        if( detail.LOGS ){
-            detail.LOGS.forEach((v)=>{
-                v.ID = parseInt(v.ID);
-                v.SOID = parseInt(v.SOID);
-                if( typeof v.LOGDATE != 'object'){ v.LOGDATE = new Date(v.LOGDATE); }
-
-                v.AVATAR = Global.Avatar_Check(v.AVATAR);
             })
         }
 
         detail.AVATAR = Global.Avatar_Check(detail.AVATAR);
+        detail.AVATAR1 = Global.Avatar_Check(detail.AVATAR1);
         
         detail.isCancelling = false;
 
@@ -73,7 +53,7 @@ app.factory('StockOutServices',function ($http, $mdDialog, Global ) {
         Search: function(OPTIONS){
             searchData = OPTIONS;
 
-            return $http.post(Global.BaseUrl('inventory/stockout/search'), OPTIONS , Global.AjaxConfig()).then(function(response){      
+            return $http.post(Global.BaseUrl('inventory/stockout/search'), Global.Form_Date_String_Format(OPTIONS), Global.AjaxConfig()).then(function(response){      
                 data = [];
 
                 response.data.forEach((v)=>{
@@ -88,7 +68,7 @@ app.factory('StockOutServices',function ($http, $mdDialog, Global ) {
             })
         },
         Load_Form: function(ID){
-            return $http.post(Global.BaseUrl('orders/form/'+ ID), Global.AjaxConfig()).then(function(response){      
+            return $http.post(Global.BaseUrl('inventory/stockout/form/'+ ID), Global.AjaxConfig()).then(function(response){      
                 
                 if( response.data.ID ){
                     return Format(response.data);
@@ -135,7 +115,7 @@ app.factory('StockOutServices',function ($http, $mdDialog, Global ) {
             }
         },
         Delete: function(ID){
-            return $http.post(Global.BaseUrl('orders/submit-delete'), {ID: ID} , Global.AjaxConfig()).then(function(response){      
+            return $http.post(Global.BaseUrl('inventory/stockout/submit-delete'), {ID: ID} , Global.AjaxConfig()).then(function(response){      
                 
                 if( response.data.ERROR != '' ){
                     Global.Alert(response.data.ERROR);
@@ -151,53 +131,20 @@ app.factory('StockOutServices',function ($http, $mdDialog, Global ) {
                 return false;
             })
         },
-        
-        View_Unstock_Orders(){
-
-            $mdDialog.show({
-                templateUrl: 'views/dialog_stockout_unstock_orders.html',
-                locals:{},
-                clickOutsideToClose: true,
-                escapeToClose: true,
-                fullscreen: true,
-                controller: function($scope, $mdDialog, $http){
-                    
-                    $scope.isLoading = true;      
-                    $scope.data = [];
-
-                    $scope.Init = function(){
-
-                        $http.get(Global.BaseUrl('inventory/stockout/unstock-orders'), Global.AjaxConfig()).then(function(response){      
-
-                            response.data.forEach((v)=>{
-                                v.ID = parseInt(v.ID);
-                                v.QUANTITY = parseInt(v.QUANTITY);
-                                v.OUT_QUANTITY = v.OUT_QUANTITY ? parseInt(v.OUT_QUANTITY) : 0;
-                                
-                                if(typeof v.PODATE != 'object'){ v.PODATE = new Date(v.PODATE); }
-
-                                v.AVATAR = Global.Avatar_Check(v.AVATAR);
-                            })
-
-                            $scope.data = response.data;
-                            $scope.isLoading = false;  
-                            
-                        }, function(err){
-                            Global.Alert(err);
-                            $scope.isLoading = false;  
-                        })
-                    }
-    
-                    $scope.Close = function () {
-                        $mdDialog.cancel();
-                    };
-                }
-            })
-            .then(function(answer) {
-            
-            }, function() {
+        Unpost: function(ID){
+            return $http.get(Global.BaseUrl('inventory/stockout/is-available-unpost/'+ ID), Global.AjaxConfig()).then(function(response){      
                 
-            });
+                if( response.data.MSG != '' ){
+                    Global.Alert(response.data.MSG);
+                    return false;
+                }
+                else{
+                    return true;
+                }
+            }, function(err){
+                Global.Alert(err);
+                return false;
+            })
         }
     }
 })

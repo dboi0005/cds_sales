@@ -27,7 +27,7 @@ app.factory('BillingServices',function ($http, Global ) {
         Search: function(OPTIONS){
             searchData = OPTIONS;
 
-            return $http.post(Global.BaseUrl('billing/search'), OPTIONS , Global.AjaxConfig()).then(function(response){      
+            return $http.post(Global.BaseUrl('billing/search'), Global.Form_Date_String_Format(OPTIONS) , Global.AjaxConfig()).then(function(response){      
                 data = [];
 
                 response.data.forEach((v)=>{

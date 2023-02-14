@@ -35,7 +35,7 @@ class M_unit extends CI_Model{
         $sql = $this->db->query("SELECT ID, UNIT, CODE, ACTIVE
             FROM unit 
             WHERE CANCELLED=0  
-            ORDER BY UNIT ASC")->result();
+            ORDER BY CODE ASC")->result();
 
         return $sql; 
     }

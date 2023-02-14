@@ -67,7 +67,7 @@ app.factory('ReceiptServices',function ($http, $filter, $mdDialog,  Global ) {
         Search: function(OPTIONS){
             searchData = OPTIONS;
 
-            return $http.post(Global.BaseUrl('receipt/search'), OPTIONS , Global.AjaxConfig()).then(function(response){      
+            return $http.post(Global.BaseUrl('receipt/search'), Global.Form_Date_String_Format(OPTIONS) , Global.AjaxConfig()).then(function(response){      
                 data = [];
 
                 response.data.forEach((v)=>{

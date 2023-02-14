@@ -9,6 +9,8 @@ app.controller('FormUsersController',function ($scope, $mdDialog, $http, $routeP
     $scope.FORM = {
         ID: 0,
         NAME: '',
+        FIRSTNAME: '',
+        LASTNAME: '',
         DESIGNATION: '',
         USERNAME: '',
         USERLEVEL: '',
@@ -27,6 +29,8 @@ app.controller('FormUsersController',function ($scope, $mdDialog, $http, $routeP
 
         $scope.FORM.isSubmit = true;
        
+        $scope.FORM.NAME = $scope.FORM.FIRSTNAME +' '+ $scope.FORM.LASTNAME;
+
         $http.post( Global.BaseUrl('users/submit-form'), $scope.FORM , Global.httpConfig ).then(function(response){
 
             $scope.FORM.isSubmit = false;
@@ -36,11 +40,12 @@ app.controller('FormUsersController',function ($scope, $mdDialog, $http, $routeP
             }
             else{
                 Global.Toast('SAVE');
-
                 
                 if( $scope.FORM.ID == 0){
                     $scope.FORM.ID = parseInt(response.data.SUCCESS.ID);
                 }
+
+                $scope.FORM.FLCHAR = $scope.FORM.FIRSTNAME[0] + $scope.FORM.LASTNAME[0];
 
                 UsersServices.Update_Data($scope.FORM);
             }         

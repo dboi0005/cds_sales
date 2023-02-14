@@ -1,0 +1,72 @@
+<md-dialog aria-label="Stock Out Items" ng-init="Init()" class="dialog-md">
+    <md-toolbar>
+        <div class="md-toolbar-tools">  
+            <h2>Stock Out Items</h2>
+            <span flex></span>
+            <md-button class="md-icon-button" ng-click="Cancel()" aria-label="Pop Up Cancel">
+                <md-icon>close</md-icon>
+            </md-button>
+        </div>
+    </md-toolbar>
+
+    <md-dialog-content>
+        <div class="primary-loading" ng-show="isLoading">
+            <md-progress-circular class="circular-loading" md-mode="query"></md-progress-circular>
+        </div>
+
+        <md-input-container md-no-float	class="mt-0 md-block">
+            <input ng-model="searchText" ng-model-options="{debounce: 200}" type="search" placeholder="Search">
+            <md-button ng-click="searchText='';" class="md-icon-button right-btn" >
+                <md-icon>close</md-icon>
+            </md-button>
+        </md-input-container>
+
+        <div class="table-responsive dialog-full-table1">
+            <table class="mdl-data-table inputs fixed">
+                <thead>
+                    <tr>
+                        <th>SO ID</th>
+                        <th>CLIENT</th>
+                        <th>PO NO</th>
+                        <th>PO DATE</th>
+                        <th>DELIVERY</th>
+                        <th>ITEM</th>
+                        <th>UNIT</th>
+                        <th>Qty</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+              
+                    <!-- current list -->
+                    <tr ng-repeat="(key, A) in data| filter: searchText">
+                        <td>{{A.HEADERID}}</td>
+                        <td>{{A.CUSTOMERNAME}}</td>
+                        <td>{{A.PONO}}</td>
+                        <td>{{A.PODATE|date:'M/d/y'}}</td>
+                        <td>{{A.TARGETDELIVERY|date:'M/d/y'}}</td>
+                        <td>{{A.ITEM_NAME}}</td>
+                        <td>{{A.CODE}}</td>
+                        <td>
+                            <div class="text-center">{{A.OUT_QUANTITY +'/'+ A.REQ_QUANTITY}}</div>
+                        </td>
+                        <td class="actions">
+                            <div class="py-1">
+                                <md-checkbox ng-model="A.isSelect" ng-disabled="A.OUT_QUANTITY == A.REQ_QUANTITY" aria-label="selected item"></md-checkbox>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr ng-if="data.length == 0">
+                        <td colspan="20" class="text-center">No Data</td>
+                    </tr>
+                    <tfoot>
+                        <td colspan="8">{{data.length}}</td>
+                    </tfoot>
+                </tbody>
+            </table>
+        </div>
+    </md-dialog-content>
+    <md-dialog-actions>
+        <md-button ng-click="Add()" class="md-primary">Add</md-button>
+    </md-dialog-actions>
+  </md-dialog>

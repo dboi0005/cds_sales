@@ -9,7 +9,14 @@
             <md-progress-circular class="circular-loading" md-mode="query"></md-progress-circular>
         </div>
 
-        <div class="table-responsive dialog-full-table scroll">
+        <md-input-container md-no-float	class="mt-0 md-block">
+            <input ng-model="searchText" ng-model-options="{debounce: 200}" type="search" placeholder="Search">
+            <md-button ng-click="searchText='';" class="md-icon-button right-btn" >
+                <md-icon>close</md-icon>
+            </md-button>
+        </md-input-container>
+
+        <div class="table-responsive dialog-full-table1 scroll" >
             <table class="mdl-data-table fixed inputs">
                 <thead>
                     <tr>
@@ -21,9 +28,9 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr ng-repeat="(key, A) in Data()">
+                    <tr ng-repeat="(key, A) in Data() | filter: searchText">
                         <td>{{A.ITEM_NAME}}</td>
-                        <td>{{A.UNIT}}</td>
+                        <td>{{A.CODE}}</td>
                         <td>
                             <span md-colors="{background: A.VAT ? 'blue-200' : 'grey-200'}" class="pills">VAT</span>
                         </td>

@@ -38,7 +38,7 @@ app.controller('PageCustomersController',function ($scope, $mdDialog, $location,
         
         if( CustomerServices.Data().length == 0){ $scope.Search_Form(); }
         else{
-            $scope.Summary();
+            
         }
 
         $scope.Privilege();

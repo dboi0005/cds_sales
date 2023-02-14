@@ -14,7 +14,7 @@
             </div>
 
             <div class="new-btn-wrapper">
-                <md-button ng-click="New()" class="md-raised md-primary">New</md-button>
+                <md-button ng-click="New()" class="md-stroked md-primary">New</md-button>
                 <md-button ng-click="New()" class="md-fab md-mini md-primary m-0">
                     <md-icon class="material-icons">add</md-icon>
                 </md-button>
@@ -29,6 +29,7 @@
             <table class="mdl-data-table fixed">
                 <thead>
                     <tr>
+                        <th>Avatar</th>
                         <th>Name</th>
                         <th>User level</th>
                         <th>Mobile No.</th>
@@ -41,15 +42,17 @@
                 </thead>
                 <tbody>
                     <tr ng-repeat="(key, A) in Data()">
+                        <th>Avatar</th>
+                        <td>
+                            <div class="avatar ava-sm" ng-class="{'image-only': A.AVATAR.isValid, 'text-only': !A.AVATAR.isValid}">
+                                <img ng-src="{{A.AVATAR.url}}"  title="{{A.NAME}}" alt="user avatar">
+                                <h5>{{A.FLCHAR}}</h5>
+                              </div>  
+                        </td>
                         <th>Name</th>
                         <td>
-                            <div class="avatar">
-                                <img ng-src="{{A.AVATAR.url}}"  title="{{A.NAME}}" alt="user avatar">
-                                <div class="info">
-                                    <span>{{A.NAME}}</span>
-                                    <label>{{A.DESIGNATION}}</label>
-                                </div>
-                            </div>                            
+                            <div>{{A.NAME}} </div> 
+                            <label class="text-muted">{{A.DESIGNATION}}</label>                        
                         </td>
                         <th>User level</th>
                         <td>{{A.USERLEVEL}}</td>

@@ -50,9 +50,9 @@ class M_dashboard extends CI_Model{
             FROM orders O 
             WHERE O.PODATE=? and O.CANCELLED=0
             ) AS TOTALORDERS,
-            (SELECT SUM(S.TOTALAMOUNT) as AMOUNTSTOCKOUT
+            (SELECT SUM(0) as AMOUNTSTOCKOUT
             FROM stockout S 
-            WHERE S.STOCKOUTDATE=? AND S.CANCELLED=0
+            WHERE S.STOCKDATE=? AND S.CANCELLED=0
             ) AS TOTALSTOCKOUT,
             (SELECT SUM(I.TOTALAMOUNT) as AMOUNTINVOICE
             FROM invoicing I 

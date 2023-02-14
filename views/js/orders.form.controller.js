@@ -115,7 +115,6 @@ app.controller('FormOrdersController',function ($scope, $filter, $http, $q, $rou
                     HEADERID: $scope.FORM.ID,
                     ITEMID: v.ITEMID,
                     ITEM_NAME: v.ITEM_NAME,
-                    UNITID: v.UNITID,
                     UNIT: v.UNIT,
                     CODE: v.CODE,                    
                     QUANTITY: 1,
@@ -204,25 +203,34 @@ app.controller('FormOrdersController',function ($scope, $filter, $http, $q, $rou
         .ok('Yes')
         .cancel('No');
 
-        $mdDialog.show(confirm).then(function () {
+        $mdDialog.show(confirm).then(function (result) {
 
             Global.Page().isLoading = true;
 
-            $scope.FORM.POSTED = false;
-            $scope.FORM.POSTEDDATETIME = null;
-            $scope.FORM.readOnly = false;
+            OrdersServices.Unpost($scope.FORM.ID).then(function(result1){
+                
+                if( result1 ){
 
-            LogServices.New('SO', $scope.FORM.ID, Global.Me().ID, 'UNPOST', '').then(function(result){
-                LogServices.New('SO', $scope.FORM.ID, Global.Me().ID, 'PENDING', '').then(function(result){
+                    $scope.FORM.POSTED = false;
+                    $scope.FORM.POSTEDDATETIME = null;
+                    $scope.FORM.readOnly = false;
+        
+                    LogServices.New('SO', $scope.FORM.ID, Global.Me().ID, 'UNPOST', '').then(function(result2){
+                        LogServices.New('SO', $scope.FORM.ID, Global.Me().ID, 'PENDING', '').then(function(result3){
+                            Global.Page().isLoading = false;
+                            
+                            $scope.FORM.LOGSTATUS = 'PENDING';
+                            
+                            $scope.Submit_Form();
+                            Global.Toast('Unpost transaction');
+                        })
+                    })
+                }
+                else{
                     Global.Page().isLoading = false;
-                    
-                    $scope.FORM.LOGSTATUS = 'PENDING';
-                    
-                    $scope.Submit_Form();
-                    Global.Toast('Unpost transaction');
-                })
+                }
             })
-    
+
 
         }, function () {
            
@@ -260,7 +268,7 @@ app.controller('FormOrdersController',function ($scope, $filter, $http, $q, $rou
 
         $scope.FORM.isSubmit = true;
        
-        $http.post( Global.BaseUrl('orders/submit-form'), $scope.FORM , Global.httpConfig ).then(function(response){
+        $http.post( Global.BaseUrl('orders/submit-form'), Global.Form_Date_String_Format($scope.FORM) , Global.httpConfig ).then(function(response){
 
             $scope.FORM.isSubmit = false;
 
@@ -287,11 +295,11 @@ app.controller('FormOrdersController',function ($scope, $filter, $http, $q, $rou
                         $scope.FORM.SALESREPNAME = v.NAME; 
                         $scope.FORM.DESIGNATION = v.DESIGNATION; 
                         $scope.FORM.AVATAR = v.AVATAR;
+                        $scope.FORM.FLCHAR = v.FLCHAR;
                     }
                 })
                 
                 if( $scope.FORM.POSTED){
-
                     LogServices.New('SO',$scope.FORM.ID, Global.Me().ID, 'POST ORDER').then(function(result){
                         LogServices.Notify('New Sales Order', 'SO', $scope.FORM.ID, 'POST', Global.Me().ID, 'PURCHASING').then(function(result1){
                             $scope.FORM.LOGSTATUS = 'POST ORDER';
@@ -299,7 +307,6 @@ app.controller('FormOrdersController',function ($scope, $filter, $http, $q, $rou
                             $scope.Init_Form($scope.FORM.ID);
                         })
                     })
-
                 }
                 else{
                     OrdersServices.Update_Data($scope.FORM);

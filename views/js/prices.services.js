@@ -12,7 +12,6 @@ app.factory('PricesServices',function ($http, Global ) {
         detail.SALESREPID  = detail.SALESREPID != null ? parseInt(detail.SALESREPID) : null;
         
         detail.ITEMID  = parseInt(detail.ITEMID);
-        detail.UNITID  = parseInt(detail.UNITID);
         
         detail.COST  = parseFloat(detail.COST);
         detail.PERCENTMARKUP  = parseFloat(detail.PERCENTMARKUP);
@@ -33,7 +32,7 @@ app.factory('PricesServices',function ($http, Global ) {
         Search: function(OPTIONS){
             searchData = OPTIONS;
             
-            return $http.post(Global.BaseUrl('price/search'), OPTIONS , Global.AjaxConfig()).then(function(response){      
+            return $http.post(Global.BaseUrl('price/search'), Global.Form_Date_String_Format(OPTIONS) , Global.AjaxConfig()).then(function(response){      
                 if( OPTIONS.ROW == 0 ){ data = []; }
                 
                 if( response.data.length == OPTIONS.LIMIT ){

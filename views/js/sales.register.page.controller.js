@@ -27,7 +27,7 @@ app.controller('PageSalesRegisterController',function ($scope, $filter, $http, $
 
         Global.Page().isLoading = true;
         
-        $http.post( Global.BaseUrl() + 'sales/sales-register-report', $scope.search, Global.AjaxConfig()).then(function(response){
+        $http.post( Global.BaseUrl() + 'sales/sales-register-report', Global.Form_Date_String_Format($scope.search), Global.AjaxConfig()).then(function(response){
             
             $scope.data = [];
 

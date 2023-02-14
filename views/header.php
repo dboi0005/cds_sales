@@ -35,8 +35,8 @@
         <script src="<?php echo base_url('assets/dropzone/filereader.js'); ?>"></script>
         <script src="<?php echo base_url('assets/croppie/croppie.js'); ?>"></script>
         <script src="<?php echo base_url('assets/signaturepad/signature_pad.js'); ?>"></script>
+        
         <script src="https://cdn.jsdelivr.net/npm/chart.js@3.0.0-beta/dist/chart.min.js"></script>
-
 
         <!-- firebase -->
         <script src="https://www.gstatic.com/firebasejs/7.18.0/firebase-app.js"></script>

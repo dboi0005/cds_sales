@@ -14,12 +14,21 @@
                 </md-card-title>
                 <md-card-content layout="column">
 
-                    <md-input-container >
-                        <input ng-model="FORM.NAME" name="NAME" type="text" placeholder="Name" required autocomplete="doNotAutoComplete">
-                        <div ng-messages="fform.NAME.$error" role="alert" md-auto-hide="false">
-                            <div ng-message="required">Required</div>
-                        </div>
-                    </md-input-container>
+                    <div layout="column" layout-gt-xs="row">
+                        <md-input-container >
+                            <input ng-model="FORM.FIRSTNAME" name="FIRSTNAME" type="text" placeholder="First Name" required autocomplete="doNotAutoComplete">
+                            <div ng-messages="fform.FIRSTNAME.$error" role="alert" md-auto-hide="false">
+                                <div ng-message="required">Required</div>
+                            </div>
+                        </md-input-container>
+    
+                        <md-input-container >
+                            <input ng-model="FORM.LASTNAME" name="LASTNAME" type="text" placeholder="Last Name" required autocomplete="doNotAutoComplete">
+                            <div ng-messages="fform.LASTNAME.$error" role="alert" md-auto-hide="false">
+                                <div ng-message="required">Required</div>
+                            </div>
+                        </md-input-container>
+                    </div>
 
                     <md-input-container >
                         <input ng-model="FORM.DESIGNATION" name="DESIGNATION" type="text" placeholder="Designation" required autocomplete="doNotAutoComplete">

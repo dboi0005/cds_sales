@@ -29,7 +29,8 @@ class M_account extends CI_Model{
 
         $this->load->library('form_validation');
         $this->form_validation->set_rules('ID','ID','trim');
-        $this->form_validation->set_rules('NAME','Name','trim|required');
+        $this->form_validation->set_rules('FIRSTNAME','First Name','trim|required');
+        $this->form_validation->set_rules('LASTNAME','Last Name','trim|required');
         $this->form_validation->set_rules('DESIGNATION','Designation','trim|required');
         $this->form_validation->set_rules('USERNAME','Username','trim|required');
 
@@ -45,8 +46,13 @@ class M_account extends CI_Model{
             }
             else{
 
+                $fl = substr($this->input->post('FIRSTNAME'),0,1).substr($this->input->post('LASTNAME'),0,1);
+
                 $FORM = array(
+                    'FIRSTNAME'     => $this->input->post('FIRSTNAME'), 
+                    'LASTNAME'      => $this->input->post('LASTNAME'), 
                     'NAME'          => $this->input->post('NAME'), 
+                    'FLCHAR'        => strtoupper($fl),
                     'DESIGNATION'   => $this->input->post('DESIGNATION'), 
                     'USERNAME'      => $this->input->post('USERNAME')
                 );

@@ -195,6 +195,8 @@ app.controller('PageAccountController',function ($scope, $http, $mdDialog, Globa
             controller: function($scope, $mdDialog, FORM, Global){
 
                 $scope.FORM = {
+                    FIRSTNAME: FORM.FIRSTNAME,
+                    LASTNAME: FORM.LASTNAME,
                     NAME: FORM.NAME,
                     USERNAME: FORM.USERNAME,
                     DESIGNATION: FORM.DESIGNATION,
@@ -204,6 +206,8 @@ app.controller('PageAccountController',function ($scope, $http, $mdDialog, Globa
 
                 $scope.Submit_Form = function(){
                     $scope.FORM.isSubmit = true;
+
+                    $scope.FORM.NAME = $scope.FORM.FIRSTNAME +' '+ $scope.FORM.LASTNAME;
 
                     $http.post( Global.BaseUrl('account/submit-form'), $scope.FORM , Global.httpConfig ).then(function(response){
 
@@ -215,6 +219,8 @@ app.controller('PageAccountController',function ($scope, $http, $mdDialog, Globa
                         else{
                             Global.Toast('SAVED');    
                             
+                            Global.Me().FIRSTNAME = $scope.FORM.FIRSTNAME;
+                            Global.Me().LASTNAME = $scope.FORM.LASTNAME;
                             Global.Me().NAME = $scope.FORM.NAME;
                             Global.Me().USERNAME = $scope.FORM.USERNAME;
                             Global.Me().DESIGNATION = $scope.FORM.DESIGNATION;

@@ -40,10 +40,9 @@ app.factory('InvoicingServices',function ($http, Global ) {
                 v.ID = parseInt(v.ID);
                 v.INVOICEID = parseInt(v.INVOICEID);
                 v.SOID = v.SOID != null ? parseInt(v.SOID) : null;
-                v.STOCKOUTID = v.STOCKOUTID != null ? parseInt(v.STOCKOUTID) : null;
-                v.PONO =  v.PONO != null ? parseInt(v.PONO) : null;
+                v.STID = v.STID != null ? parseInt(v.STID) : null;
+                v.STDID =  v.STDID != null ? parseInt(v.STDID) : null;
                 v.ITEMID = parseInt(v.ITEMID);
-                v.UNITID = v.UNITID != null ? parseInt(v.UNITID) : null;
     
                 v.STOCKOUTQUANTITY = v.STOCKOUTQUANTITY != null ? parseInt(v.STOCKOUTQUANTITY) : 0;
                 v.INVOICEQUANTITY = v.INVOICEQUANTITY != null ? parseInt(v.INVOICEQUANTITY) : 0;
@@ -75,7 +74,7 @@ app.factory('InvoicingServices',function ($http, Global ) {
         Search: function(OPTIONS){
             searchData = OPTIONS;
 
-            return $http.post(Global.BaseUrl('invoicing/search'), OPTIONS , Global.AjaxConfig()).then(function(response){      
+            return $http.post(Global.BaseUrl('invoicing/search'), Global.Form_Date_String_Format(OPTIONS) , Global.AjaxConfig()).then(function(response){      
                 data = [];
 
                 response.data.forEach((v)=>{
@@ -108,20 +107,19 @@ app.factory('InvoicingServices',function ($http, Global ) {
             return $http.post(Global.BaseUrl('invoicing/list-customer-so'), OPTIONS , Global.AjaxConfig()).then(function(response){      
                 
                 response.data.forEach((v)=>{
-                    v.ID = parseInt(v.ID);
-                    v.HEADERID = parseInt(v.HEADERID);
-
+                    v.SOID = parseInt(v.SOID);
+                    v.STID = parseInt(v.STID);
+                    v.STDID = parseInt(v.STDID);
+                    
                     v.PONO = parseInt(v.PONO);
                     v.ITEMID = parseInt(v.ITEMID);
-                    v.UNITID = parseFloat(v.UNITID);
                     
                     v.QUANTITY = parseInt(v.QUANTITY);
                     v.INVOICE_QTY = v.INVOICE_QTY != null ? parseInt(v.INVOICE_QTY) : 0;
                     v.PRICE = parseFloat(v.PRICE);
                     
                     if(typeof v.VAT != 'boolean'){  v.VAT = v.VAT == 1 ? true : false; }
-                    if(typeof v.PODATE != 'object'){ v.PODATE = new Date(v.PODATE); }
-                    if(typeof v.POSTEDDATETIME != 'object'){ v.POSTEDDATETIME = new Date(v.POSTEDDATETIME); }
+                    if(typeof v.STOCKDATE != 'object'){ v.STOCKDATE = new Date(v.STOCKDATE); }
 
                     v.isSelect = false;
                 })

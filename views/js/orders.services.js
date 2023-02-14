@@ -26,18 +26,19 @@ app.factory('OrdersServices',function ($http, Global ) {
             detail.POSTED = detail.POSTED == 1 ? true : false; 
             detail.POSTEDBY = parseInt(detail.POSTEDBY);
         }
-
+        
         if( detail.POSTED && typeof detail.POSTEDDATETIME != 'object'){ detail.POSTEDDATETIME = new Date(detail.POSTEDDATETIME); }
         if( typeof detail.CREATEDDATETIME != 'object'){ detail.CREATEDDATETIME = new Date(detail.CREATEDDATETIME); }
-
+        
+        if ( typeof detail.ISCLOSED != 'boolean' ){ detail.ISCLOSED = detail.ISCLOSED == 1 ? true : false;  }
 
         if( detail.DETAILS ){
             detail.DETAILS.forEach((v)=>{
                 v.ID = parseInt(v.ID);
                 v.HEADERID = parseInt(v.HEADERID);
-                v.ITEMID = parseInt(v.ITEMID);
-                v.UNITID = v.UNITID != null ? parseInt(v.UNITID) : null;    
+                v.ITEMID = parseInt(v.ITEMID);  
                 v.QUANTITY = parseInt(v.QUANTITY);
+                v.REQUEST_QTY = parseInt(v.REQUEST_QTY);
 
                 v.PRICE = parseFloat(v.PRICE);
                 v.AMOUNT = parseFloat(v.AMOUNT);
@@ -47,7 +48,6 @@ app.factory('OrdersServices',function ($http, Global ) {
                 if ( typeof v.VAT != 'boolean' ){  v.VAT = v.VAT == 1 ? true : false; }
                 if ( typeof v.CANCELLED != 'boolean' ){ v.CANCELLED = v.CANCELLED == 1 ? true : false; }
     
-                v.SEARCH_ITEM = '';
             })
         }
 
@@ -73,7 +73,7 @@ app.factory('OrdersServices',function ($http, Global ) {
         Search: function(OPTIONS){
             searchData = OPTIONS;
 
-            return $http.post(Global.BaseUrl('orders/search'), OPTIONS , Global.AjaxConfig()).then(function(response){      
+            return $http.post(Global.BaseUrl('orders/search'), Global.Form_Date_String_Format(OPTIONS) , Global.AjaxConfig()).then(function(response){      
                 data = [];
 
                 response.data.forEach((v)=>{
@@ -146,6 +146,21 @@ app.factory('OrdersServices',function ($http, Global ) {
                     return true;
                 }
 
+            }, function(err){
+                Global.Alert(err);
+                return false;
+            })
+        },        
+        Unpost: function(ID){
+            return $http.get(Global.BaseUrl('orders/is-available-unpost/'+ ID), Global.AjaxConfig()).then(function(response){      
+                
+                if( response.data.MSG != '' ){
+                    Global.Alert(response.data.MSG);
+                    return false;
+                }
+                else{
+                    return true;
+                }
             }, function(err){
                 Global.Alert(err);
                 return false;

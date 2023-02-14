@@ -138,10 +138,10 @@ class M_report_invoice extends CI_Model {
 
             $details = $this->db->query("SELECT D.QUANTITY, D.PRICE, D.VAT, D.NETOFVAT, D.VATAMOUNT, D.AMOUNT,
                     I.ITEM_NAME,
-                    U.UNIT
+                    U.CODE, U.UNIT
                 FROM invoicingdetails D
                 INNER JOIN items I ON I.ID = D.ITEMID
-                LEFT JOIN unit U ON U.ID = D.UNITID
+                LEFT JOIN unit U ON U.ID = I.UNITID
                 WHERE D.INVOICEID=? AND D.CANCELLED=0
                 ORDER BY I.ITEM_NAME ",array($ID))->result();
             
@@ -168,7 +168,7 @@ class M_report_invoice extends CI_Model {
             foreach ($details as $key => $value) {
                 $tbl .= '<tr>';
                 $tbl .= '<td '.$this->td_style().' width="200">'.$value->ITEM_NAME.'</td>';
-                $tbl .= '<td '.$this->td_style().' align="center" width="50">'.$value->UNIT.'</td>';
+                $tbl .= '<td '.$this->td_style().' align="center" width="50">'.$value->CODE.'</td>';
                 $tbl .= '<td '.$this->td_style().' align="center" width="50">'.$value->QUANTITY.'</td>';
                 $tbl .= '<td '.$this->td_style().' align="right" width="70">'.number_format($value->PRICE, 2).'</td>';
                 $tbl .= '<td '.$this->td_style().' align="right" width="70">'.number_format($value->NETOFVAT, 2).'</td>';

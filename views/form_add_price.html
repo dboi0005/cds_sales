@@ -33,7 +33,7 @@
                             <md-select-header>
                                 <input ng-model="search_ITEMNAME" ng-keydown="$event.stopPropagation()" type="search" placeholder="Search" class="md-text" aria-label="Search item"> 
                               </md-select-header>
-                            <md-option ng-repeat="(key, A) in ItemsServices_List() | filter: search_ITEMNAME" ng-value="A.ID">{{A.ITEM_NAME}}</md-option>
+                            <md-option ng-repeat="(key, A) in ItemsServices_List() | filter: search_ITEMNAME" ng-value="A.ID">{{A.ITEM_NAME}} [{{A.CODE}}]</md-option>
                         </md-select>
                         <div ng-messages="fform.ITEMID.$error" role="alert" md-auto-hide="false">
                             <div ng-message="required">This is required.</div>
@@ -41,20 +41,7 @@
                     </md-input-container>
 
 
-                    <md-input-container>
-                        <label for="">Unit</label>
-                        <md-select ng-model="FORM.UNITID" name="UNITID" ng-blur="search_UNIT='';" ng-disabled="FORM.readOnly" aria-label="Item" required>
-                            <md-select-header>
-                                <input ng-model="search_UNIT" ng-keydown="$event.stopPropagation()" type="search" placeholder="Search" class="md-text" aria-label="Search item"> 
-                              </md-select-header>
-                            <md-option ng-repeat="(key, A) in UnitServices_List() | filter: search_UNIT" ng-value="A.ID">{{A.CODE}}</md-option>
-                        </md-select>
-                        <div ng-messages="fform.UNITID.$error" role="alert" md-auto-hide="false">
-                            <div ng-message="required">This is required.</div>
-                        </div>
-                    </md-input-container>
-
-                    
+                                       
 
                     <div layout="row" class="my-3">
                         <md-input-container >

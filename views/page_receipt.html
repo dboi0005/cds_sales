@@ -39,7 +39,7 @@
             </div>
 
             <div ng-if="Me().isAdmin || Me().isAccounting || Me().isSales" class="new-btn-wrapper">
-                <md-button ng-click="New()" class="md-raised md-primary">New</md-button>
+                <md-button ng-click="New()" class="md-stroked md-primary">New</md-button>
                 <md-button ng-click="New()" class="md-fab md-mini md-primary m-0">
                     <md-icon class="material-icons">add</md-icon>
                 </md-button>
@@ -67,8 +67,9 @@
                 <tbody>
                     <tr ng-repeat="(key, A) in Data()" class="caption">
                         <td class="caption-info">
-                            <div class="avatar ava-sm"  ng-class="{'image-sm-only': A.AVATAR.isValid, 'text-sm-only': !A.AVATAR.isValid}">
+                            <div class="avatar ava-sm"  ng-class="{'image-only': A.AVATAR.isValid, 'text-only': !A.AVATAR.isValid}">
                                 <img ng-src="{{A.AVATAR.url}}"  title="{{A.SALESREPNAME}}" alt="user avatar">
+                                <h5>{{A.FLCHAR}}</h5>
                                 <div class="info">
                                     <div>{{A.SALESREPNAME}}</div>
                                     <span md-colors="{color: 'grey-600'}">{{A.DESIGNATION}}</span>
@@ -113,7 +114,10 @@
                                     <md-icon class="material-icons">edit</md-icon>
                                 </md-button>
                             </div>
-                            <md-progress-circular ng-if="A.isCancelling" class="md-warn" md-diameter="20"></md-progress-circular>
+                            <div ng-if="A.isCancelling" layout="row" layout-align="end center" class="p-2">
+                                <md-progress-circular class="md-warn" md-diameter="20"></md-progress-circular>
+                            </div>
+                            
                         </td>
                     </tr>
                     <tr ng-if="Data().length == 0">

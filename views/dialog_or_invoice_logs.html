@@ -31,8 +31,10 @@
                         <td>
                             <div class="avatar ava-sm"  ng-class="{'image-only': A.AVATAR.isValid, 'text-only': !A.AVATAR.isValid}">
                                 <img ng-src="{{A.AVATAR.url}}"  title="{{A.SALESREPNAME}}" alt="user avatar">
+                                <h5>{{A.FLCHAR}}</h5>
                                 <div class="info">
-                                    <span>{{A.SALESREPNAME}}</span>
+                                    <div>{{A.SALESREPNAME}}</div>
+                                    <span  md-colors="{color: 'grey-600'}">{{A.DESIGNATION}}</span>
                                 </div>
                             </div>
                         </td>

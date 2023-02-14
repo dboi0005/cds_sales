@@ -15,6 +15,15 @@ app.factory('Global',function ($mdToast, $mdDialog, $log, $http, $rootScope ) {
     
     var NID = 0;
 
+    function Date_String_Format(date){
+
+        var temp = new Date();
+        temp = date;
+
+        date = temp.getFullYear() +'-'+ (temp.getMonth()+1) +'-'+ temp.getDate() +' '+ temp.getHours() +':'+ temp.getMinutes() +':'+ temp.getSeconds();
+        return date;
+    }
+
     return{
         Set_Me: function(){
             me = {
@@ -158,6 +167,22 @@ app.factory('Global',function ($mdToast, $mdDialog, $log, $http, $rootScope ) {
             },function(test){
                 return false;
             });
+        },
+        
+        Date_String_Format: function(date){            
+            return Date_String_Format(date);
+        },
+
+        Form_Date_String_Format: function(FORM){
+            var tForm = angular.copy(FORM);
+
+            angular.forEach(tForm, function(v,k){
+                if (Object.prototype.toString.call(v) === "[object Date]") {
+                    tForm[k] = Date_String_Format(v);
+                }
+            })
+            
+            return tForm;
         },
 
 

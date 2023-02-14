@@ -271,6 +271,7 @@ app.controller('FormReceiptController',function ($scope, $filter, $http, $q, $ro
                         $scope.FORM.SALESREPNAME = v.NAME; 
                         $scope.FORM.DESIGNATION = v.DESIGNATION; 
                         $scope.FORM.AVATAR = v.AVATAR;
+                        $scope.FORM.FLCHAR = v.FLCHAR;
                     }
                 })
 
