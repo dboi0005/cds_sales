@@ -12,7 +12,8 @@ app.controller('PageUnitController',function ($scope, $http, $location, Global, 
         name: '',
         LIMIT: 50,
         ROW: 0,
-        isMore: true
+        isMore: true,
+        isView: false
     }
 
 
@@ -27,6 +28,7 @@ app.controller('PageUnitController',function ($scope, $http, $location, Global, 
 
         UnitServices.Search($scope.search).then((function(v){
             Global.Page().isLoading = false;
+            $scope.search.isView = false;
         }))
     }
 

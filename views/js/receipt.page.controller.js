@@ -16,6 +16,7 @@ app.controller('PageReceiptController',function ($scope, $filter, $location, $md
         dateTo: new Date(curr.setDate(last)),
         status: 'ALL',
         name: '',
+        isView: false
     }
 
     $scope.summary = {
@@ -29,7 +30,7 @@ app.controller('PageReceiptController',function ($scope, $filter, $location, $md
 
         ReceiptServices.Search($scope.search).then((function(v){
             Global.Page().isLoading = false;
-
+            $scope.search.isView = false;
             $scope.Summary();
         }))
     }

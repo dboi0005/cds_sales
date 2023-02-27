@@ -17,7 +17,8 @@ app.controller('PageBillingController',function ($scope, $q, $location, Global, 
         dateTo: new Date(curr.setDate(last)),
         customerID: null,
         isSelectAll: false,
-        customerName: ''
+        customerName: '',
+        isView: false
     }
 
     $scope.summary = {
@@ -39,7 +40,7 @@ app.controller('PageBillingController',function ($scope, $q, $location, Global, 
 
         BillingServices.Search($scope.search).then((function(v){
             Global.Page().isLoading = false;
-
+            $scope.search.isView = false;
             $scope.Summary();
         }))
     }

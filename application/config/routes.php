@@ -77,8 +77,6 @@ $route['orders'] = 'orders/index';
 // future Controller: Report
 // future Controller: Settings
 
-$route['dashboard/(.*)/(.*)/(.*)/(.*)/(.*)'] = 'dashboard/index/$1/$2/$3/$4/$5';
-$route['dashboard/(.*)/(.*)/(.*)/(.*)'] = 'dashboard/index/$1/$2/$3/$4';
 $route['dashboard/(.*)/(.*)/(.*)'] = 'dashboard/index/$1/$2/$3';
 $route['dashboard/(.*)/(.*)'] = 'dashboard/index/$1/$2';
 $route['dashboard/(.*)'] = 'dashboard/index/$1';

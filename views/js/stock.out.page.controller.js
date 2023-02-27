@@ -15,6 +15,7 @@ app.controller('PageStockOutController',function ($scope, $filter, $http, $locat
         dateFrom: new Date(curr.setDate(first)),
         dateTo: new Date(curr.setDate(last)),
         name: '',
+        isView: false
     }
 
     $scope.summary = {
@@ -28,7 +29,7 @@ app.controller('PageStockOutController',function ($scope, $filter, $http, $locat
 
         StockOutServices.Search($scope.search).then((function(v){
             Global.Page().isLoading = false;
-
+            $scope.search.isView = false;
             $scope.Summary();
         }))
     }

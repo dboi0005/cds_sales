@@ -13,7 +13,8 @@ app.controller('PageItemsController',function ($scope, $http, $q, $mdDialog, $lo
         name: '',
         LIMIT: 50,
         ROW: 0,
-        isMore: true
+        isMore: true,
+        isView: false
     }
 
 
@@ -28,6 +29,7 @@ app.controller('PageItemsController',function ($scope, $http, $q, $mdDialog, $lo
 
         ItemsServices.Search($scope.search).then((function(v){
             Global.Page().isLoading = false;
+            $scope.search.isView = false;
         }))
     }
 

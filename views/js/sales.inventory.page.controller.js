@@ -11,6 +11,7 @@ app.controller('PageSalesInventoryController',function ($scope, $filter, $http, 
         dateFrom: new Date(curr.setDate(first)),
         dateTo: new Date(curr.setDate(last)),
         name: '', 
+        isView: false
     }
 
     $scope.data = [];
@@ -47,10 +48,12 @@ app.controller('PageSalesInventoryController',function ($scope, $filter, $http, 
             $scope.Change_Filter();
             
             Global.Page().isLoading = false;
+            $scope.search.isView = false;
             
         }, function(err){ 
             Global.Alert(err.statusText);
             Global.Page().isLoading = false;
+            $scope.search.isView = false;
         })
     }
 

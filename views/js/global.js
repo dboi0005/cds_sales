@@ -11,8 +11,6 @@ app.factory('Global',function ($mdToast, $mdDialog, $log, $http, $rootScope ) {
     var USER = {
         isAdmin: false
     };
-
-    
     var NID = 0;
 
     function Date_String_Format(date){
@@ -183,24 +181,7 @@ app.factory('Global',function ($mdToast, $mdDialog, $log, $http, $rootScope ) {
             })
             
             return tForm;
-        },
-
-
-        // ==== == deprecated
-        Session_Get_Me:function(){
-            return USER; 
-        },
-        Session_Set_Me:function(){
-            if(USER.CATEGORIES == 3){ USER.isAdmin = true;  }
-        },
-        Edit_Get_Me:function(){
-            return NID;
-        },
-        Edit_Set_Me:function(ID){
-            NID = ID;
-        },
-       
-        
+        }   
 
 
     }

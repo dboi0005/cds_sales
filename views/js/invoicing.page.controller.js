@@ -16,6 +16,7 @@ app.controller('PageInvoicingController',function ($scope, $location, $mdDialog,
         dateTo: new Date(curr.setDate(last)),
         status: 'ALL',
         name: '',
+        isView: false
     }
 
     $scope.summary = {
@@ -30,7 +31,7 @@ app.controller('PageInvoicingController',function ($scope, $location, $mdDialog,
 
         InvoicingServices.Search($scope.search).then((function(v){
             Global.Page().isLoading = false;
-
+            $scope.search.isView = false;
             $scope.Summary();
         }))
     }

@@ -11,6 +11,7 @@ app.controller('PageSalesRegisterController',function ($scope, $filter, $http, $
         dateFrom: new Date(curr.setDate(first)),
         dateTo: new Date(curr.setDate(last)),
         name: '', 
+        isView: false
     }
 
 
@@ -47,10 +48,12 @@ app.controller('PageSalesRegisterController',function ($scope, $filter, $http, $
             $scope.Init_Summary();
             
             Global.Page().isLoading = false;
+            $scope.search.isView = false;
             
         }, function(err){ 
             Global.Alert(err.statusText);
             Global.Page().isLoading = false;
+            $scope.search.isView = false;
         })
     }
 

@@ -14,7 +14,8 @@ app.controller('PagePriceController',function ($scope, $q, $mdDialog, $filter, $
         name: '',
         LIMIT: 100,
         ROW: 0,
-        isMore: true
+        isMore: true,
+        isView: false
     }
 
 
@@ -28,6 +29,7 @@ app.controller('PagePriceController',function ($scope, $q, $mdDialog, $filter, $
 
         PricesServices.Search($scope.search).then((function(v){
             Global.Page().isLoading = false;
+            $scope.search.isView = false;
         }))
     }
 

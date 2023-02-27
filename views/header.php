@@ -16,6 +16,7 @@
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@300;400;500&display=swap" rel="stylesheet">
         
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@48,400,0,0" />
         <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
         <link href="https://fonts.googleapis.com/css2?family=Material+Icons+Outlined" rel="stylesheet">
 
@@ -26,17 +27,17 @@
         <link rel="stylesheet" type="text/css" href="<?php echo base_url('assets/dropzone/min/dropzone.min.css'); ?>">
         <link rel="stylesheet" type="text/css" href="<?php echo base_url('assets/croppie/croppie.css'); ?>">
         <link rel="stylesheet" type="text/css" href="<?php echo base_url('assets/style.css').$v; ?>">
-        <link rel="stylesheet" type="text/css" href="<?php echo base_url('assets/dashboard.css').$v; ?>">
         
         <!-- plugins -->
-        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+        <script src="<?php echo base_url('assets/jquery-3.6.3.min.js'); ?>"></script>         
         <script src="<?php echo base_url('assets/mdl/material.min.js'); ?>"></script>         
         <script src="<?php echo base_url('assets/dropzone/min/dropzone.min.js'); ?>"></script>
         <script src="<?php echo base_url('assets/dropzone/filereader.js'); ?>"></script>
         <script src="<?php echo base_url('assets/croppie/croppie.js'); ?>"></script>
         <script src="<?php echo base_url('assets/signaturepad/signature_pad.js'); ?>"></script>
         
-        <script src="https://cdn.jsdelivr.net/npm/chart.js@3.0.0-beta/dist/chart.min.js"></script>
+        <!-- <script src="https://cdn.jsdelivr.net/npm/chart.js@3.0.0-beta/dist/chart.min.js"></script> -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.2.1/chart.min.js"></script>
 
         <!-- firebase -->
         <script src="https://www.gstatic.com/firebasejs/7.18.0/firebase-app.js"></script>
@@ -74,7 +75,6 @@
         <script src="<?php echo base_url('assets/angularjs/angular-messages.min.js'); ?>"></script>
         <script src="<?php echo base_url('assets/angularjs/angular-sanitize.min.js'); ?>"></script>
         <script src="<?php echo base_url('assets/angularjs/angular-route.min.js'); ?>"></script>
-
         
         <!-- Angularjs Plugin -->
         <script src="<?php echo base_url('assets/angularjsmaterial/angular-material.min.js'); ?>"></script>
@@ -121,9 +121,6 @@
         <script src="<?php echo base_url('views/js/orders.services.js').$v; ?>"></script>
         <script src="<?php echo base_url('views/js/orders.page.controller.js').$v; ?>"></script>
         <script src="<?php echo base_url('views/js/orders.form.controller.js').$v; ?>"></script>
-
-        <!-- <script src="<?php echo base_url('views/js/status.dialog.controller.js').$v; ?>"></script> -->
-        <!-- <script src="<?php echo base_url('views/js/order.acknowledge.dialog.controller.js').$v; ?>"></script>    -->
 
         <!-- pending -->
         <script src="<?php echo base_url('views/js/stock.out.services.js').$v; ?>"></script>

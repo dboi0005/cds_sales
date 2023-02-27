@@ -1,6 +1,8 @@
 app.controller('FormLoginController',function ($scope, $http, $routeParams, $location, Global){
     $scope.isLoading = false;
 
+    $scope.logoUrl = Global.BaseUrl('assets/images/logo.png');
+
     $scope.FORM = {
       USERNAME:'',
       PASSWORD:'',
@@ -15,7 +17,7 @@ app.controller('FormLoginController',function ($scope, $http, $routeParams, $loc
         $scope.FORM.TOKEN = GLOBAL_FIREBASE_TOKEN;
 
         $scope.FORM.isSubmit = true;
-        $http.post( Global.BaseUrl() + 'submit-form-login', $scope.FORM ,Global.AjaxConfig()).then(function(response){
+        $http.post( Global.BaseUrl('submit-form-login'), $scope.FORM ,Global.AjaxConfig()).then(function(response){
            $scope.FORM.isSubmit = false;
 
            if(response.data.error != ''){

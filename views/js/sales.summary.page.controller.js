@@ -15,7 +15,8 @@ app.controller('PageSalesSummaryController',function ($scope, $filter, $q, $http
         machineID: null,
         name: '',
         customerName: '',
-        className: ''
+        className: '',
+        isView: false
     }
 
 
@@ -43,10 +44,12 @@ app.controller('PageSalesSummaryController',function ($scope, $filter, $q, $http
             $scope.Init_Summary();
             
             Global.Page().isLoading = false;
+            $scope.search.isView = false;
             
         }, function(err){ 
             Global.Alert(err.statusText);
             Global.Page().isLoading = false;
+            $scope.search.isView = false;
         })
     }
     

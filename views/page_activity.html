@@ -1,36 +1,39 @@
 <section ng-controller="PageActivityController" ng-init="Init();">
 
     <form ng-submit="Search_Form()">
-        <div class="container md-padding pt-0" layout="row" layout-align="space-between start">
+        <div class="container md-padding pt-0">
 
-            <div layout="row" layout-align="start center">
-                <div layout="column" layout-gt-xs="row">
-                    <div flex layout="row">
-                        <md-input-container flex>
-                            <input ng-model="search.dateFrom" type="date" placeholder="Date From" required>
-                        </md-input-container>
-                        <md-input-container flex>
-                            <input ng-model="search.dateTo" type="date" placeholder="Date To" required>
-                        </md-input-container>
-                    </div>
-
-                    <div layout="row" layout-align="start end">
-                        <md-input-container flex>
-                            <input ng-model="search.name" type="text" placeholder="Search">
-                        </md-input-container>            
-                        <md-button type="submit" class="md-icon-button md-primary">
-                            <md-icon class="material-icons">search</md-icon>
-                        </md-button>
-                    </div>
+            <div class="search-panel" ng-class="{isOpen: search.isView}">
+                <div class="search-fields">
+                    <md-input-container md-no-float>
+                        <input ng-model="search.dateFrom" type="date" placeholder="Date From" required>
+                    </md-input-container>
+                    <md-input-container md-no-float>
+                        <input ng-model="search.dateTo" type="date" placeholder="Date To" required>
+                    </md-input-container>
+                    <md-input-container md-no-float>
+                        <input ng-model="search.name" type="text" placeholder="Search">
+                    </md-input-container>            
+                    <md-button type="submit" class="md-primary">
+                        <md-icon class="material-icons">search</md-icon>
+                        <span>Search</span>
+                    </md-button>
+                </div>
+                <div class="search-toggle">
+                    <md-button type="button" ng-click="search.isView = !search.isView;" class="md-icon-button md-primary">
+                        <md-icon ng-hide="search.isView" class="material-icons">search</md-icon>
+                        <md-icon ng-show="search.isView" class="material-icons">cancel</md-icon>
+                    </md-button>
+                </div>
+    
+                <div ng-if="Me().isSales" class="new-btn-wrapper">
+                    <md-button ng-click="New()" class="md-stroked md-primary">New</md-button>
+                    <md-button ng-click="New()" class="md-fab md-mini md-primary m-0">
+                        <md-icon class="material-icons">add</md-icon>
+                    </md-button>
                 </div>
             </div>
 
-            <div ng-if="Me().isSales" class="new-btn-wrapper">
-                <md-button ng-click="New()" class="md-stroked md-primary">New</md-button>
-                <md-button ng-click="New()" class="md-fab md-mini md-primary m-0">
-                    <md-icon class="material-icons">add</md-icon>
-                </md-button>
-            </div>
         </div>
     </form>
 

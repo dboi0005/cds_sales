@@ -8,6 +8,7 @@ app.controller('PageCustomersController',function ($scope, $mdDialog, $location,
 
     $scope.search = { 
         name: '',
+        isView: false
     }
 
 
@@ -16,7 +17,7 @@ app.controller('PageCustomersController',function ($scope, $mdDialog, $location,
 
         CustomerServices.Search($scope.search).then((function(v){
             Global.Page().isLoading = false;
-
+            $scope.search.isView = false;
         }))
     }
 

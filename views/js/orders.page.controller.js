@@ -15,6 +15,7 @@ app.controller('PageOrdersController',function ($scope, $mdDialog, $location, Gl
         dateFrom: new Date(curr.setDate(first)),
         dateTo: new Date(curr.setDate(last)),
         name: '',
+        isView: false
     }
 
     $scope.summary = {
@@ -28,6 +29,7 @@ app.controller('PageOrdersController',function ($scope, $mdDialog, $location, Gl
 
         OrdersServices.Search($scope.search).then((function(v){
             Global.Page().isLoading = false;
+            $scope.search.isView = false;
 
             $scope.Summary();
         }))
