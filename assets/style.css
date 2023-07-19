@@ -5,10 +5,12 @@ html, body {
 }
   
 body{
-    font-family: 'Roboto Slab', serif;
+    /* font-family: 'Roboto Slab', serif; */
+    font-family: 'Heebo', sans-serif;
 }
 h1,h2,h3,h4,h5,h6,pre, input, textarea{
-    font-family: 'Roboto Slab', serif;
+    /* font-family: 'Roboto Slab', serif; */
+    font-family: 'Heebo', sans-serif;
 }
 
 h1 label,
@@ -232,6 +234,9 @@ strong{
     padding-bottom: 1rem !important;
 }
 
+.text-nowrap{
+    white-space: nowrap !important;
+}
 .text-center{
     text-align: center !important;
 }
@@ -364,6 +369,13 @@ strong{
     display: none;
 }
 
+details summary{
+    cursor: pointer;
+    transition: all 300ms ease-in-out;
+}
+details summary:hover{
+    color: #f45a4f;
+}
 
 .dialog-sm{
     min-width: 450px;
@@ -557,6 +569,10 @@ md-dialog{
 md-input-container{
     margin-bottom: 0;
 }
+md-input-container md-select.ng-not-empty{
+    margin-bottom: 18px;
+}
+
 md-input-container .right-btn{
     position: absolute;
     top: 0;
@@ -868,6 +884,19 @@ md-select-menu md-select-header input:focus{
     min-width: 14px;
 }
 
+.primary-loading{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: absolute;
+    background-color: rgba(255,255,255, 0.8);
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+}
+
 
 .scroll{
     overflow: auto;
@@ -998,6 +1027,7 @@ md-select-menu md-select-header input:focus{
     vertical-align: middle;
     padding: 5px 8px;
     height: auto;
+    font-weight: 500;
 }
 
 .table-responsive .mdl-data-table tfoot td{
@@ -1028,6 +1058,7 @@ md-select-menu md-select-header input:focus{
 .table-responsive .mdl-data-table.inputs th{
     padding: 0 10px 0 10px;
     vertical-align: middle;
+    font-weight: 500;
 }
 
 .table-responsive .mdl-data-table.inputs td{
@@ -1084,6 +1115,7 @@ md-select-menu md-select-header input:focus{
     position: sticky;
     top: -1px;
     z-index: 2;
+    font-weight: 500;
 }
 
 .table-responsive .mdl-data-table.fixed tfoot td{
@@ -1109,6 +1141,14 @@ md-select-menu md-select-header input:focus{
     vertical-align: top;
 }
 
+
+.table-stock tbody tr td,
+.table-stock thead tr th{
+    padding: 2px !important;
+    font-size: 11px;
+    border: 1px solid #dfdfdf;
+    line-height: 11px;
+}
 
 /* --------------  */
 

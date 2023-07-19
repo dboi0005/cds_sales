@@ -53,6 +53,7 @@
                         <th>Item</th>
                         <th>Unit</th>
                         <th>Classification</th>
+                        <th>Costing</th>
                         <th>Status</th>
                         <th class="actions">
 
@@ -69,6 +70,8 @@
                         <td>{{A.CODE}}</td>
                         <th>Classification</th>
                         <td>{{A.MACHINE_NAME}}</td>
+                        <th>Costing</th>
+                        <td class="text-right">{{A.COSTING|number:2}}</td>
                         <th>Status</th>
                         <td>
                             <span md-colors="{background: A.ACTIVE ? 'blue-200' : 'grey-200'}" class="pills">ACTIVE</span>

@@ -33,7 +33,7 @@ class M_items extends CI_Model{
         $arrayData[] = $_POST['ROW'];
 
 
-        $sql = $this->db->query("SELECT  I.ID, I.ITEM_NAME, I.ACTIVE, M.MACHINE_NAME, U.UNIT, U.CODE                    
+        $sql = $this->db->query("SELECT  I.ID, I.ITEM_NAME, I.ACTIVE, I.COSTING, M.MACHINE_NAME, U.UNIT, U.CODE                    
                     
             FROM items I 
             INNER JOIN machines M ON M.ID = I.MACHINEID 
@@ -50,7 +50,7 @@ class M_items extends CI_Model{
 
     public function List(){
 
-        $sql = $this->db->query("SELECT I.ID, I.IMAGE, I.ITEM_NAME, I.DESCRIPTION, I.UNITID, I.MACHINEID, M.MACHINE_NAME, I.ACTIVE,
+        $sql = $this->db->query("SELECT I.ID, I.IMAGE, I.ITEM_NAME, I.DESCRIPTION, I.COSTING, I.UNITID, I.MACHINEID, M.MACHINE_NAME, I.ACTIVE,
                     U.CODE, U.UNIT 
                 FROM items I
                 INNER JOIN machines M ON I.MACHINEID = M.ID 
@@ -80,6 +80,7 @@ class M_items extends CI_Model{
         $this->form_validation->set_rules('UNITID','Unit','trim|required');
         $this->form_validation->set_rules('MACHINEID','Classification','trim|required');
         $this->form_validation->set_rules('DESCRIPTION','Description','trim');
+        $this->form_validation->set_rules('COSTING','Costing','trim');
         $this->form_validation->set_rules('ACTIVE','Active','trim');
 
 
@@ -90,6 +91,7 @@ class M_items extends CI_Model{
                 'UNITID'         => $this->input->post('UNITID'),
                 'MACHINEID'      => $this->input->post('MACHINEID'),
                 'DESCRIPTION'    => $this->input->post('DESCRIPTION'),
+                'COSTING'        => $this->input->post('COSTING'),
                 'ACTIVE'         => (Boolean)$this->input->post('ACTIVE') ? 1 : 0
             );
 

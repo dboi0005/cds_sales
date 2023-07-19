@@ -29,7 +29,22 @@ class M_orders extends CI_Model{
             $salesRep = " AND O.ORDEREDBY=? ";
         }
         else{ $salesRep = ""; }
-        
+
+
+        if( $_POST['invoiceFilter'] == 'INVOICED' ){
+            $invoiceFilter = " AND EXISTS (SELECT OD.ID FROM orderdetails OD 
+                                            INNER JOIN stockoutdetails ST ON ST.SODID = OD.ID
+                                            INNER JOIN invoicingdetails RD ON RD.STDID = ST.ID
+                                            WHERE OD.HEADERID=O.ID AND OD.CANCELLED=0 AND RD.CANCELLED=0 LIMIT 1)";
+        }
+        else if( $_POST['invoiceFilter'] == 'UNINVOICED' ){
+            $invoiceFilter = " AND NOT EXISTS (SELECT OD.ID FROM orderdetails OD 
+                                            INNER JOIN invoicingdetails RD ON RD.ITEMID = OD.ITEMID AND RD.UNITID=OD.UNITID
+                                            WHERE OD.HEADERID=O.ID AND RD.SOID=O.ID AND OD.CANCELLED=0 AND RD.CANCELLED=0 LIMIT 1)";
+        }
+        else{
+            $invoiceFilter = "";
+        }
         
         $sql = $this->db->query("SELECT O.ID, O.ORDEREDBY, O.PONO, O.PODATE, O.TERMS, O.TARGETDELIVERY, O.TOTALVATAMOUNT, O.TOTALNETOFVAT, O.TOTALAMOUNT, O.ISCLOSED, O.POSTED, O.POSTEDDATETIME, O.UPLOAD,
                 C.CUSTOMERNAME,
@@ -43,6 +58,7 @@ class M_orders extends CI_Model{
             AND (O.ID=? OR O.PONO = ? OR C.CUSTOMERNAME LIKE ? OR U.NAME LIKE ?) 
             AND O.CANCELLED=0
             $salesRep
+            $invoiceFilter
             ORDER BY O.PODATE DESC, O.ID DESC ", $arrayData)->result();
 
         return $sql;

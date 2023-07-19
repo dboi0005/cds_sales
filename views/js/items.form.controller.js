@@ -12,6 +12,7 @@ app.controller('FormItemsController',function ($scope, $http, $q, $routeParams, 
         UNITID: null,
         MACHINEID: null,
         DESCRIPTION: '',
+        COSTING: 0,
         ACTIVE: false,
         isSubmit: false,
         readOnly: false  

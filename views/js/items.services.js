@@ -10,6 +10,8 @@ app.factory('ItemsServices',function ($http, Global ) {
         detail.MACHINEID  = parseInt(detail.MACHINEID);
         detail.UNITID  = parseInt(detail.UNITID);
 
+        detail.COSTING  = detail.COSTING == null ? 0 : parseFloat(detail.COSTING);
+
         if ( typeof detail.ACTIVE != 'boolean' ){ detail.ACTIVE = detail.ACTIVE == 1 ? true : false; }        
 
         return detail;

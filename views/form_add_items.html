@@ -54,6 +54,13 @@
                         </div>
                     </md-input-container>
 
+                    <md-input-container>
+                        <input ng-model="FORM.COSTING" name="COSTING" type="number" min="0" step="0.01" placeholder="Costing" autocomplete="doNotAutoComplete">
+                        <div ng-messages="fform.COSTING.$error" role="alert" md-auto-hide="false">
+                            <div ng-message="required">Required</div>
+                        </div>
+                    </md-input-container>
+
                     <div>
                         <md-checkbox ng-model="FORM.ACTIVE" >Active</md-checkbox>
                     </div>

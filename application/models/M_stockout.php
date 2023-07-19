@@ -29,23 +29,41 @@ class M_stockout extends CI_Model{
                 
                     
             FROM stockout S
+            INNER JOIN stockoutdetails SD ON SD.HEADERID = S.ID
+            INNER JOIN orderdetails OD ON OD.ID = SD.SODID
+            INNER JOIN items I ON I.ID = OD.ITEMID
+            INNER JOIN orders O ON O.ID = OD.HEADERID
+            INNER JOIN customers C ON C.ID = O.CUSTOMERID
+
             INNER JOIN users U ON U.ID = S.SALESREPID 
             INNER JOIN users U1 ON U1.ID = S.STOCKBY 
             WHERE S.STOCKDATE BETWEEN ? AND ? 
-            AND (S.ID=? OR U.NAME LIKE ?) 
+            AND (S.ID=? OR O.PONO=? OR U.NAME LIKE ? OR I.ITEM_NAME LIKE ? OR C.CUSTOMERNAME LIKE ? OR C.ACRONYM LIKE ?) 
             AND S.CANCELLED=0
-            ORDER BY S.STOCKDATE DESC, S.ID DESC ", $arrayData)->result();
+            GROUP BY S.ID
+            ORDER BY S.STOCKDATE DESC, S.ID DESC ", 
+            array(
+                date('Y-m-d',strtotime($_POST['dateFrom'])),  
+                date('Y-m-d',strtotime($_POST['dateTo'])),
+                $_POST['name'],    
+                $_POST['name'],    
+                '%'.$_POST['name'].'%',
+                '%'.$_POST['name'].'%',
+                '%'.$_POST['name'].'%',
+                '%'.$_POST['name'].'%'
+        ))->result();
 
         foreach ($sql as $key => $value) {
             
-            $sql[$key]->SOLIST = array();
-
-            $temp = $this->db->query("SELECT D1.SOID
+            $sql[$key]->SOLIST  = $this->db->query("SELECT D1.SOID, I.ITEM_NAME, D1.QUANTITY, O.PONO, O.PODATE, C.ACRONYM, C.CUSTOMERNAME
                 FROM stockoutdetails D1 
+                INNER JOIN orderdetails OD ON OD.ID = D1.SODID
+                INNER JOIN items I ON I.ID = OD.ITEMID
+                INNER JOIN orders O ON O.ID = OD.HEADERID
+                INNER JOIN customers C ON C.ID = O.CUSTOMERID
                 WHERE D1.HEADERID=? AND D1.CANCELLED=0 
-                GROUP BY D1.SOID ",array($value->ID))->result();
+                ORDER BY I.ITEM_NAME",array($value->ID))->result();
 
-            foreach( $temp as $key1 => $value1){ $sql[$key]->SOLIST[] = $value1->SOID; }
         }
 
         return $sql;
@@ -163,6 +181,15 @@ class M_stockout extends CI_Model{
                 WHERE D.HEADERID=? AND D.CANCELLED=0  ",array($sql->ID))->result();            
 
             $sql->REMOVE_DETAILS = array();
+
+            $sql->SOLIST  = $this->db->query("SELECT D1.SOID, I.ITEM_NAME, D1.QUANTITY, O.PONO, O.PODATE, C.ACRONYM, C.CUSTOMERNAME
+                FROM stockoutdetails D1 
+                INNER JOIN orderdetails OD ON OD.ID = D1.SODID
+                INNER JOIN items I ON I.ID = OD.ITEMID
+                INNER JOIN orders O ON O.ID = OD.HEADERID
+                INNER JOIN customers C ON C.ID = O.CUSTOMERID
+                WHERE D1.HEADERID=? AND D1.CANCELLED=0 
+                ORDER BY I.ITEM_NAME",array($sql->ID))->result();
         }
         
         return $sql;

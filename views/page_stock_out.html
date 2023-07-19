@@ -1,7 +1,7 @@
 <section ng-controller="PageStockOutController" ng-init="Init();"> 
  
     <form ng-submit="Search_Form()">
-        <div class="container-sm md-padding pt-0">
+        <div class="container-md md-padding pt-0">
 
             <div class="search-panel" ng-class="{isOpen: search.isView}">
                 <div class="search-fields">
@@ -38,7 +38,7 @@
         </div>
     </form>
 
-    <div class="container-sm md-padding py-0">
+    <div class="container-md md-padding py-0">
 
         <div class="table-responsive mobile scroll" style="max-height: calc(100vh - 170px);">
             <table class="mdl-data-table fixed">
@@ -47,11 +47,9 @@
                         <th>Prep/SRep</th>
                         <th>ID</th>
                         <th>Stock-out Date</th>
-                        <th>SO#</th>
+                        <th>Details</th>
                         <th>Status</th>
-                        <th class="actions">
-
-                        </th>
+                        <th class="actions"></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -84,7 +82,29 @@
                         <td>{{A.STOCKDATE|date:'MM/dd/y'}}</td>
                         <th>SO#</th>
                         <td>
-                            <span ng-repeat="(key1, B) in A.SOLIST">{{B}},</span>
+                            <details>
+                                <summary>Details</summary>
+                                <table class="table-stock">
+                                    <tbody>
+                                        <tr>
+                                            <td>SO ID</td>
+                                            <td>Client</td>
+                                            <td>PO#</td>
+                                            <td>PO Date</td>
+                                            <td>Item</td>
+                                            <td>Qty</td>
+                                        </tr>
+                                        <tr ng-repeat="(key1, B) in A.SOLIST">
+                                            <td>{{B.SOID}}</td>
+                                            <td>{{B.ACRONYM ? B.ACRONYM : B.CUSTOMERNAME}}</td>
+                                            <td>{{B.PONO}}</td>
+                                            <td>{{B.PODATE|date:'M/d/y'}}</td>
+                                            <td>{{B.ITEM_NAME}}</td>
+                                            <td>{{B.QUANTITY}}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </details>
                         </td>
                         <th>Status</th>
                         <td>

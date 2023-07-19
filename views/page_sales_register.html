@@ -46,6 +46,7 @@
                             <th>Items</th>
                             <th>Unit</th>
                             <th>Qty</th>
+                            <th>Costing</th>
                             <th>Price</th>
                             <th>VAT</th>
                             <th>Amount</th>
@@ -69,12 +70,13 @@
                             <td>{{A.ITEM_NAME}}</td>
                             <td>{{A.CODE}}</td>
                             <td><div class="text-center">{{A.QUANTITY|number:0}}</div></td>
+                            <td><div class="text-right">{{A.COSTING|number:2}}</div></td>
                             <td><div class="text-right">{{A.PRICE|number:2}}</div></td>
                             <td><div class="text-right">{{A.VATAMOUNT|number:2}}</div></td>
                             <td><div class="text-right">{{A.AMOUNT|number:2}}</div></td>
                         </tr>
                         <tr ng-if="data.length == 0">
-                            <td colspan="10">No Data</td>
+                            <td colspan="15">No Data</td>
                         </tr>
                     </tbody>
                     <tfoot>
@@ -84,11 +86,16 @@
                                 <div class="text-center">{{summary.totalQty|number:0}}</div>
                             </td>
                             <td></td>
+                            <td></td>
                             <td>
-                                <div class="text-center">{{summary.totalVat|number:2}}</div>
+                                <div class="text-right">{{summary.totalVat|number:2}}</div>
                             </td>
                             <td>
-                                <div class="text-center">{{summary.totalAmount|number:2}}</div>
+                                <div class="text-right">{{summary.totalAmount|number:2}}</div>
+                                <div class="text-right text-nowrap">
+                                    <md-tooltip md-direction="top">Difference</md-tooltip>
+                                    <small>Diff: {{summary.differenceAmt|number:2}} </small>
+                                </div>
                             </td>
                         </tr>
                     </tfoot>

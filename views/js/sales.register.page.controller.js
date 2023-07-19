@@ -20,7 +20,9 @@ app.controller('PageSalesRegisterController',function ($scope, $filter, $http, $
     $scope.summary = {
         totalQty: 0,
         totalVat: 0,
-        totalAmount: 0
+        totalAmount: 0,
+        totalCosting: 0,
+        differenceAmt: 0
     }
 
 
@@ -39,6 +41,8 @@ app.controller('PageSalesRegisterController',function ($scope, $filter, $http, $
                 v.PRICE = v.PRICE != null ? parseFloat(v.PRICE).decimal : 0;
                 v.VATAMOUNT = v.VATAMOUNT != null ? parseFloat(v.VATAMOUNT).decimal : 0;
                 v.AMOUNT = v.AMOUNT != null ? parseFloat(v.AMOUNT).decimal : 0;
+                v.COSTING = v.COSTING != null ? parseFloat(v.COSTING).decimal : 0;
+                v.COSTING_AMOUNT = v.COSTING_AMOUNT != null ? parseFloat(v.COSTING_AMOUNT).decimal : 0;
 
                 v.AVATAR = Global.Avatar_Check(v.AVATAR);
                 
@@ -63,12 +67,18 @@ app.controller('PageSalesRegisterController',function ($scope, $filter, $http, $
         $scope.summary.totalQty = 0;
         $scope.summary.totalVat = 0;
         $scope.summary.totalAmount = 0; 
+        $scope.summary.totalCosting = 0; 
+        $scope.summary.differenceAmt = 0; 
         
         $scope.data.forEach((v)=>{
             $scope.summary.totalQty += v.QUANTITY;
             $scope.summary.totalVat += v.VATAMOUNT;
             $scope.summary.totalAmount += v.AMOUNT;
+            $scope.summary.totalCosting += v.COSTING_AMOUNT;
         })
+
+        
+        $scope.summary.differenceAmt = $scope.summary.totalAmount - $scope.summary.totalCosting ; 
     }
 
 

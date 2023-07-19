@@ -253,11 +253,11 @@ app.controller('FormStockOutController',function ($scope, $http, $q, $filter, $r
                     }
                 })
 
-                $scope.FORM.SOLIST = $scope.FORM.DETAILS.map((v)=>{ return v.SOID}).filter((a,b,c) => c.indexOf(a) == b);
+                var temp = $scope.FORM.DETAILS.map((v)=>{ return v.SOID}).filter((a,b,c) => c.indexOf(a) == b);
                 
                 if( $scope.FORM.POSTED){
 
-                    $scope.FORM.SOLIST.forEach((v)=>{
+                    temp.forEach((v)=>{
                         if(v){
                             LogServices.New('SO', v, Global.Me().ID, 'STOCK-OUT');   
                         }

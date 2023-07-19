@@ -15,6 +15,7 @@ app.controller('PageOrdersController',function ($scope, $mdDialog, $location, Gl
         dateFrom: new Date(curr.setDate(first)),
         dateTo: new Date(curr.setDate(last)),
         name: '',
+        invoiceFilter: 'ALL',
         isView: false
     }
 

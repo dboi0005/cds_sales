@@ -53,6 +53,7 @@ app.controller('FormOrdersController',function ($scope, $filter, $http, $q, $rou
         $scope.Remove_List();
     }
 
+
     $scope.Remove_List = function(){
         if( $scope.FORM.REMOVE_DETAILS == undefined){ $scope.FORM.REMOVE_DETAILS = []; }
 
@@ -155,15 +156,19 @@ app.controller('FormOrdersController',function ($scope, $filter, $http, $q, $rou
         $scope.FORM.DETAILS.forEach((v)=>{
             if( !v.CANCELLED ){
 
-                v.AMOUNT = (v.PRICE * v.QUANTITY).decimal;
+                // v.AMOUNT = (v.PRICE * v.QUANTITY).decimal;
+                v.NETOFVAT = (v.PRICE * v.QUANTITY).decimal;
                 
                 if( v.VAT ){
-                    v.NETOFVAT = (v.AMOUNT / 1.12).decimal;    
-                    v.VATAMOUNT = (v.AMOUNT - v.NETOFVAT).decimal;    
+                    // v.NETOFVAT = (v.AMOUNT / 1.12).decimal;    
+                    // v.VATAMOUNT = (v.AMOUNT - v.NETOFVAT).decimal;    
+                    v.VATAMOUNT =  (v.NETOFVAT * 0.12).decimal; 
+                    v.AMOUNT = v.NETOFVAT + v.VATAMOUNT;   
                 }
                 else{
-                    v.NETOFVAT = v.AMOUNT;
+                    // v.NETOFVAT = v.AMOUNT;
                     v.VATAMOUNT = 0;
+                    v.AMOUNT = v.NETOFVAT;
                 }
             }
             else{
@@ -179,6 +184,7 @@ app.controller('FormOrdersController',function ($scope, $filter, $http, $q, $rou
 
     }
 
+
     $scope.Posted_Date = function(){
         if ($scope.FORM.POSTED) {
 
@@ -193,6 +199,7 @@ app.controller('FormOrdersController',function ($scope, $filter, $http, $q, $rou
             $scope.FORM.POSTEDDATETIME = null;
         }
     } 
+
 
     $scope.Unpost_Form = function(){
 

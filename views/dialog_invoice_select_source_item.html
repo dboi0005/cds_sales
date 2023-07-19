@@ -9,7 +9,15 @@
         <div class="primary-loading" ng-show="isLoading">
             <md-progress-circular class="circular-loading" md-mode="query"></md-progress-circular>
         </div>
-        <div class="table-responsive dialog-full-table">
+
+        <md-input-container md-no-float	class="mt-0 md-block">
+            <input ng-model="searchText" ng-model-options="{debounce: 200}" type="search" placeholder="Search">
+            <md-button ng-click="searchText='';" class="md-icon-button right-btn" >
+                <md-icon>close</md-icon>
+            </md-button>
+        </md-input-container>
+
+        <div class="table-responsive dialog-full-table1">
             <table class="mdl-data-table fixed inputs">
                 <thead>
                     <tr>
@@ -24,7 +32,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr ng-repeat="(key, A) in data">
+                    <tr ng-repeat="(key, A) in data | filter: searchText">
                         <td>{{A.SOID}} <span class="px-1">/</span> {{A.STID}}</td>
                         <td>{{A.STOCKDATE|date:'M/d/y'}}</td>
                         <td>{{A.ITEM_NAME}}</td>

@@ -43,6 +43,12 @@ app.factory('StockOutServices',function ($http, $mdDialog, Global ) {
         detail.AVATAR = Global.Avatar_Check(detail.AVATAR);
         detail.AVATAR1 = Global.Avatar_Check(detail.AVATAR1);
         
+        if( detail.SOLIST ){
+            detail.SOLIST.forEach((v)=>{
+                if( typeof v.PODATE != 'object'){ v.PODATE = new Date(v.PODATE); }
+            })
+        }
+
         detail.isCancelling = false;
 
         return detail;

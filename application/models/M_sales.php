@@ -55,7 +55,7 @@ class M_sales extends CI_Model{
         $sql = $this->db->query("SELECT I.CSINO, I.DELIVERYDATE,
             C.CUSTOMERNAME,
             U.NAME AS SALESREPNAME, U.DESIGNATION, U.AVATAR, U.FLCHAR,
-            T.ITEM_NAME,
+            T.ITEM_NAME, T.COSTING, (T.COSTING * D.QUANTITY) AS COSTING_AMOUNT,
             UU.CODE, UU.UNIT,
             D.QUANTITY,
             D.PRICE,
