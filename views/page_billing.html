@@ -91,7 +91,8 @@
                             <span ng-if="!A.ISPARTIAL &&  !A.ISPAID" md-colors="{background:'grey-200'}" class="pills">PAID</span>
                             <span ng-if="A.ISPAID" md-colors="{background:'blue-200'}" class="pills">PAID</span>
                             <span ng-if="A.ISPARTIAL && !A.ISPAID" md-colors="{background:'blue-200'}" class="pills">PARTIAL</span>
-                            <span ng-if="A.AGE" md-colors="{background:'purple-200'}" class="pills">{{A.AGE}} <md-icon class="material-icons">sunny</md-icon> </span>
+                            <!-- <span ng-if="A.AGE" md-colors="{background:'purple-200'}" class="pills">{{A.AGE}} <md-icon class="material-icons">sunny</md-icon> </span> -->
+                            <span ng-if="A.AGEDYNAMIC" md-colors="{background:'purple-200'}" class="pills">{{A.AGEDYNAMIC}} <md-icon class="material-icons">sunny</md-icon> </span>
                         </td>
                         <td class="actions">
                             <md-checkbox ng-model="A.isSelect" ng-if="!A.ISPAID" aria-label="include SOA"></md-checkbox>

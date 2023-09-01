@@ -12,9 +12,9 @@ class Billing extends CI_Controller {
 				$this->load->model('m_billing');
 				echo json_encode($this->m_billing->Search());
 			}
-			else if( $i1 == 'billing-report' && !empty($i2) && !empty($i3) ){
+			else if( $i1 == 'billing-report' && !empty($i2) && !empty($i3) && !empty($i4) ){
 				$this->load->model('report/M_report_billing');
-				$this->M_report_billing->Index($i2, $i3); 
+				$this->M_report_billing->Index($i2, $i3, $i4); 
 			}
 		}	
 	}

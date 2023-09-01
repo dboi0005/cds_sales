@@ -1,4 +1,4 @@
-app.controller('PageBillingController',function ($scope, $q, $location, Global, CustomerServices, BillingServices, ReceiptServices, FileServices){
+app.controller('PageBillingController',function ($scope, $q, $location, $filter, Global, CustomerServices, BillingServices, ReceiptServices, FileServices){
 
 
     Global.Set_Page('Billing');
@@ -86,7 +86,7 @@ app.controller('PageBillingController',function ($scope, $q, $location, Global, 
         })
 
         if( listSI.length > 0 ){
-            FileServices.View_Report(Global.BaseUrl('billing/billing-report/'+ $scope.search.customerID +'/'+ listSI), 'Billing Statement');
+            FileServices.View_Report(Global.BaseUrl('billing/billing-report/'+ $scope.search.customerID +'/'+ listSI + '/'+ $filter('date')($scope.search.dateTo, 'yyyy-M-d')), 'Billing Statement');
         }
         else{
             Global.Alert('Please select Invoice No.');

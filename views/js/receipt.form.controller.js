@@ -104,7 +104,7 @@ app.controller('FormReceiptController',function ($scope, $filter, $http, $q, $ro
                 $scope.isLoading = true;
 
                 $scope.row = 0;
-                $scope.limit = 40;
+                $scope.limit = 100;
                 $scope.isMore = true;
                 $scope.data = [];
 

@@ -45,6 +45,9 @@ class M_billing extends CI_Model{
 
             $diff = date_diff( date_create(date('Y-m-d',strtotime($value->DELIVERYDATE))), date_create(date('Y-m-d', time())) );
             $value->AGE = $diff->format("%a");
+            
+            $diffDynamic = date_diff( date_create(date('Y-m-d',strtotime($value->DELIVERYDATE))), date_create(date('Y-m-d', strtotime($_POST['dateTo']))) );
+            $value->AGEDYNAMIC = $diffDynamic->format("%a");
         }
 
         return $sql;

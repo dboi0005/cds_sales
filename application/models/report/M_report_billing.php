@@ -37,7 +37,7 @@ class M_report_billing extends CI_Model {
 	}
 
 
-	public function Index($CUSTOMERID=0, $INVOICES=0){
+	public function Index($CUSTOMERID=0, $INVOICES=0, $DYNAMIC_DUE_DATE){
         
 		$pdf = new PDF('P', 'in', 'A4', true, 'UTF-8', false, true);
         $this->Tpdf = $pdf;
@@ -87,13 +87,13 @@ class M_report_billing extends CI_Model {
             $pdf->Cell(4.7, 0, 'Unit D, Alwana Town Homes, Zone 4, National Highway, ', 'LR', 0);
 
             $pdf->SetFont('arial', 'B', 12);
-            $pdf->Cell(0, 0, strtoupper(date('F d,', time())), 'LR', 1);
+            $pdf->Cell(0, 0, strtoupper(date('F d,', strtotime($DYNAMIC_DUE_DATE))), 'LR', 1);
             
             $pdf->SetFont('arial', '', 12);
             $pdf->Cell(4.7, 0, 'Cugman, Cagayan de Oro City', 'LBR', 0);
             
             $pdf->SetFont('arial', 'B', 12);
-            $pdf->Cell(0, 0, date('Y', time()), 'LBR', 1);
+            $pdf->Cell(0, 0, date('Y', strtotime($DYNAMIC_DUE_DATE)), 'LBR', 1);
             $pdf->Ln(0.1);
 
             // -------
@@ -155,13 +155,18 @@ class M_report_billing extends CI_Model {
 
                 $value->DUEDATE = date('Y-m-d',strtotime('+'. $value->TERMS.' days '.$value->DELIVERYDATE));
 
-                $diff = date_diff( date_create(date('Y-m-d',strtotime($value->DELIVERYDATE))), date_create(date('Y-m-d', time())) );
-                $value->AGE = $diff->format("%a") + 2;
+                // actual aging for due date
+                // $diff = date_diff( date_create(date('Y-m-d',strtotime($value->DELIVERYDATE))), date_create(date('Y-m-d', time())) );
+                // $value->AGE = $diff->format("%a") + 2;
+
+                //dynamic aging
+                $diff = date_diff( date_create(date('Y-m-d',strtotime($value->DELIVERYDATE))), date_create(date('Y-m-d', strtotime($DYNAMIC_DUE_DATE))) );
+                $value->AGE = $diff->format("%a");
 
                 $balanceAmt = (float)$value->TOTALAMOUNT - (float)$value->PAIDAMOUNT;
 
                 $tbl .= '<tr>';
-                $tbl .= '<td '.$this->td_style().' width="138">'.$value->CSINO.'</td>';
+                $tbl .= '<td '.$this->td_style().' width="138">'.$value->CSINO.' '.$DYNAMIC_DUE_DATE.'</td>';
                 $tbl .= '<td '.$this->td_style().' width="120">'.date('m/d/Y',strtotime($value->DELIVERYDATE)).'</td>';
                 $tbl .= '<td '.$this->td_style().' width="120">'.date('m/d/Y',strtotime($value->DUEDATE)).'</td>';
                 $tbl .= '<td '.$this->td_style().' align="right" width="130">'.number_format($balanceAmt, 2).'</td>';

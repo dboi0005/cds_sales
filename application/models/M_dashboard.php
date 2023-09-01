@@ -144,8 +144,9 @@ class M_dashboard extends CI_Model{
                 ORDER BY SUM(A.TOTALAMOUNT) DESC", array($searchDate, $searchDateEnd ))->result(); 
         }
         else{
-            $class = null;
-            $client = null;
+            $class = array();
+            $client = array();
+            $salesRep = array();
         }
             
         return array(
