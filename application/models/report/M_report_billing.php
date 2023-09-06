@@ -152,9 +152,6 @@ class M_report_billing extends CI_Model {
                 ';
 
             foreach ($details as $key => $value) {
-
-                $value->DUEDATE = date('Y-m-d',strtotime('+'. $value->TERMS.' days '.$value->DELIVERYDATE));
-
                 // actual aging for due date
                 // $diff = date_diff( date_create(date('Y-m-d',strtotime($value->DELIVERYDATE))), date_create(date('Y-m-d', time())) );
                 // $value->AGE = $diff->format("%a") + 2;
@@ -162,11 +159,20 @@ class M_report_billing extends CI_Model {
                 //dynamic aging
                 $diff = date_diff( date_create(date('Y-m-d',strtotime($value->DELIVERYDATE))), date_create(date('Y-m-d', strtotime($DYNAMIC_DUE_DATE))) );
                 $value->AGE = $diff->format("%a");
+            }
+
+            usort($details, function($a, $b) {
+                return $b->AGE - $a->AGE;
+            });
+
+            foreach ($details as $key => $value) {
+
+                $value->DUEDATE = date('Y-m-d',strtotime('+'. $value->TERMS.' days '.$value->DELIVERYDATE));
+                
 
                 $balanceAmt = (float)$value->TOTALAMOUNT - (float)$value->PAIDAMOUNT;
-
                 $tbl .= '<tr>';
-                $tbl .= '<td '.$this->td_style().' width="138">'.$value->CSINO.' '.$DYNAMIC_DUE_DATE.'</td>';
+                $tbl .= '<td '.$this->td_style().' width="138">'.$value->CSINO.'</td>';
                 $tbl .= '<td '.$this->td_style().' width="120">'.date('m/d/Y',strtotime($value->DELIVERYDATE)).'</td>';
                 $tbl .= '<td '.$this->td_style().' width="120">'.date('m/d/Y',strtotime($value->DUEDATE)).'</td>';
                 $tbl .= '<td '.$this->td_style().' align="right" width="130">'.number_format($balanceAmt, 2).'</td>';
@@ -180,6 +186,8 @@ class M_report_billing extends CI_Model {
                 else if( $value->AGE >= 61 && $value->AGE <= 90 ){ $total6190 += $balanceAmt; }
                 else { $total91100 += $balanceAmt; }
             }
+
+
 
             // extra lines
             if( count($details) == 1 ){

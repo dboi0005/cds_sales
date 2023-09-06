@@ -72,7 +72,7 @@ class M_receipt extends CI_Model{
             FROM invoicing I
             WHERE I.CUSTOMERID=? AND I.POSTED=1 
             ORDER BY  I.DELIVERYDATE DESC 
-            LIMIT ? OFFSET ?", array(
+            LIMIT ? OFFSET ?", array( +
                 $_POST['CUSTOMERID'],
                 $_POST['LIMIT'],
                 $_POST['ROW']
