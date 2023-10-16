@@ -19,6 +19,7 @@
                 <md-card-content>
 
                     <div layout="column" layout-gt-xs="row" layout-align-gt-xs="space-between start">
+
                         <div layout="column">
                             <md-input-container>
                                 <label for="">Client</label>
@@ -58,7 +59,7 @@
                                     <div ng-messages="fform.RECEIPTDATE.$error" role="alert" md-auto-hide="false">
                                         <div ng-message="required">Required</div> 
                                     </div>
-                                </md-input-container>
+                                </md-input-container>                                
                             </div>
                         </div>
 
@@ -97,6 +98,17 @@
                                     </div>
                                 </md-input-container>
                             </div>
+                            <div layout="column" layout-gt-xs="row">
+                                <md-input-container>
+                                    <input ng-model="FORM.CHEQUEAMOUNT" name="CHEQUEAMOUNT" type="number"  ng-disabled="Is_Read_Only() || FORM.PAYMENTTYPE=='CASH'" placeholder="Cheque Amount"  aria-label="Cheque Amount" ng-required="FORM.PAYMENTTYPE=='CHEQUE'" autocomplete="doNotAutoComplete">
+                                    <div ng-messages="fform.CHEQUEAMOUNT.$error" role="alert" md-auto-hide="false">
+                                        <div ng-message="required">Required</div> 
+                                    </div>
+                                </md-input-container>
+                                <md-input-container>
+                                    <input ng-model="FORM.DEPOSITEDDATE" name="DEPOSITEDDATE" type="date"  disabled="true" placeholder="Deposited Date"  aria-label="Deposited Date" autocomplete="doNotAutoComplete">
+                                </md-input-container>
+                            </div>
                         </div>
 
                         <div layout="row" layout-gt-xs="column" >
@@ -123,6 +135,7 @@
 
                 </md-card-content>
                 <md-tabs  md-dynamic-height md-border-bottom class="md-primary md-no-ink-bar-color">
+                    
                     <md-tab label="DETAILS">
                         <md-content >
                             <div class="table-responsive m-0">
@@ -135,8 +148,8 @@
                                             <th>Amount</th>
                                             <th>Paid</th>
                                             <th>EWT</th>
-                                            <th>Payment</th>
-                                            <th>Net Payment</th>
+                                            <th>Amount</th>
+                                            <th>Net Amount</th>
                                             <th ng-if="!Is_Read_Only()" class="actions">
                                                 <md-button ng-click="Import_Source()" ng-disabled="Is_Read_Only()" class="md-icon-button md-primary">
                                                     <md-icon class="material-icons">add_circle</md-icon>
@@ -190,6 +203,65 @@
                             </div>
                         </md-content>
                     </md-tab>
+
+                    <md-tab label="OTHER CHEQUES">
+                        <md-content >                            
+                            <div class="table-responsive m-0">
+                                <table class="mdl-data-table inputs">
+                                    <thead>
+                                        <tr>
+                                            <th>Bank Name</th>
+                                            <th>Cheque No</th>
+                                            <th>Cheque Date</th>
+                                            <th>Cheque Amount</th>
+                                            <th>Deposited Date</th>
+                                            <th ng-if="!Is_Read_Only()" class="actions">
+                                                <md-button ng-click="Add_Cheque()" ng-disabled="Is_Read_Only()" class="md-icon-button md-primary">
+                                                    <md-icon class="material-icons">add_circle</md-icon>
+                                                </md-button>
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr ng-repeat="(key,A) in FORM.CHEQUES">
+                                            <td>
+                                                <md-input-container>
+                                                    <input ng-model="A.BANKNAME" type="text" ng-disabled="Is_Read_Only() || A.CANCELLED"  aria-label="Bank Name" ng-required="!A.CANCELLED">
+                                                </md-input-container>
+                                            </td> 
+                                            <td>
+                                                <md-input-container>
+                                                    <input ng-model="A.CHEQUENO" type="text" ng-disabled="Is_Read_Only() || A.CANCELLED"  aria-label="Cheque No"  ng-required="!A.CANCELLED">
+                                                </md-input-container>
+                                            </td> 
+                                            <td>
+                                                <md-input-container>
+                                                    <input ng-model="A.CHEQUEDATE" type="date" ng-disabled="Is_Read_Only() || A.CANCELLED"  aria-label="Cheque Date"  ng-required="!A.CANCELLED">
+                                                </md-input-container>
+                                            </td> 
+                                            <td style="width:120px;">
+                                                <md-input-container>
+                                                    <input ng-model="A.CHEQUEAMOUNT" type="number"  ng-disabled="Is_Read_Only() || A.CANCELLED"  aria-label="Cheque Amount" min="0.01" step="0.01" ng-required="!A.CANCELLED">
+                                                </md-input-container>
+                                            </td>
+                                            <td>{{A.ISDEPOSITED ? (A.DEPOSITEDDATE|date: 'MM/dd/yyyy') : ''}} </td>
+                                            <td ng-if="!Is_Read_Only()" class="actions">
+                                                <md-button ng-click="Cancel_Cheque(key, A)" ng-disabled="Is_Read_Only()" class="md-icon-button md-warn md-hue-1">
+                                                    <md-icon ng-hide="A.CANCELLED" class="material-icons">delete</md-icon>
+                                                    <md-icon ng-show="A.CANCELLED" class="material-icons">replay</md-icon>
+                                                </md-button>
+                                            </td>
+                                        </tr>
+
+                                        <tr ng-if="FORM.CHEQUES.length == 0">
+                                            <td colspan="20" class="text-center"> No Data</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </md-content>
+                    </md-tab>
+
                     <md-tab label="File">
                         <md-content class="md-padding">
                             <div ng-if="!FORM.ID">Please save first the form before uploading file.</div>

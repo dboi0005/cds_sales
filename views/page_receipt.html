@@ -57,13 +57,15 @@
                         <th>OR No</th>
                         <th>Client</th>
                         <th>EWT</th>
-                        <th>Amount</th>
+                        <th>Net Amount</th>
+                        <th>Deposited Amt.</th>
                         <th>Status</th>
                         <th class="actions"> </th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr ng-repeat="(key, A) in Data()" class="caption">
+                        
                         <td class="caption-info">
                             <div class="avatar ava-sm"  ng-class="{'image-only': A.AVATAR.isValid, 'text-only': !A.AVATAR.isValid}">
                                 <img ng-src="{{A.AVATAR.url}}"  title="{{A.SALESREPNAME}}" alt="user avatar">
@@ -87,17 +89,18 @@
                         <td>
                             <div class="text-sm-right">{{A.TOTALEWTAMOUNT|number:2}}</div>
                         </td>
-                        <th>Amount</th>
+                        <th>Net Amount</th>
                         <td>
                             <div class="text-sm-right">{{A.TOTALNETAMOUNT|number:2}}</div>
+                        </td>
+                        <th>Deposited</th>
+                        <td>
+                            <div class="text-sm-right">{{A.TOTALDEPOSITEDAMOUNT|number:2}}</div>
                         </td>
                         <th>Status</th>
                         <td>
                             <span ng-if="!A.POSTED" md-colors="{background:'grey-200'}" class="pills">POST</span>
                             <span ng-if="A.POSTED" md-colors="{background:'blue-200'}" class="pills">POST</span>
-
-                            <span ng-if="!A.ISRECEIVED" md-colors="{background:'grey-200'}" class="pills">RCVD</span>
-                            <span ng-if="A.ISRECEIVED" md-colors="{background:'blue-200'}" class="pills">RCVD</span>
 
                             <md-button ng-if="A.UPLOAD" ng-click="View_File(A.ID, A.UPLOAD)" class="md-icon-button md-primary md-mini">
                                 <md-icon  class="material-icons">image</md-icon>
@@ -108,7 +111,10 @@
                                 <md-button ng-if="!A.POSTED" ng-click="Delete(key, A);" class="md-icon-button md-warn md-hue-1">
                                     <md-icon class="material-icons">delete</md-icon>
                                 </md-button>
-                                <md-button ng-click="Edit(A)" class="md-icon-button md-primary">
+                                <md-button ng-if="A.POSTED && A.TOTALNETAMOUNT > A.TOTALDEPOSITEDAMOUNT  && (Me().isAdmin || Me().isAccounting)" ng-click="Deposite(A)" class="md-icon-button md-primary">
+                                    <md-icon class="material-icons">savings</md-icon>
+                                </md-button>
+                                <md-button  ng-click="Edit(A)" class="md-icon-button md-primary">
                                     <md-icon class="material-icons">edit</md-icon>
                                 </md-button>
                             </div>
@@ -135,6 +141,10 @@
                         <th>Amount</th>
                         <td>
                             <div class="text-right">{{summary.totalAmount|number:2}}</div>
+                        </td>
+                        <th>Deposited</th>
+                        <td>
+                            <div class="text-right">{{summary.totalDeposited|number:2}}</div>
                         </td>
                         <td colspan="10"></td>
                     </tr>

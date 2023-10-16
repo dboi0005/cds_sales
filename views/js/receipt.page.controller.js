@@ -22,7 +22,8 @@ app.controller('PageReceiptController',function ($scope, $filter, $location, $md
     $scope.summary = {
         count: 0,
         totalEwt: 0,
-        totalAmount: 0
+        totalAmount: 0,
+        totalDeposited: 0
     }
 
     $scope.Search_Form = function(){
@@ -39,11 +40,13 @@ app.controller('PageReceiptController',function ($scope, $filter, $location, $md
         $scope.summary.count = 0;
         $scope.summary.totalEwt = 0;
         $scope.summary.totalAmount = 0;
+        $scope.summary.totalDeposited = 0;
         
         ReceiptServices.Data().forEach((v)=>{
             $scope.summary.count += 1;
             $scope.summary.totalEwt += v.TOTALEWTAMOUNT;
             $scope.summary.totalAmount += v.TOTALAMOUNT;
+            $scope.summary.totalDeposited += v.TOTALDEPOSITEDAMOUNT;
         })
     }
 
@@ -57,6 +60,15 @@ app.controller('PageReceiptController',function ($scope, $filter, $location, $md
 
     $scope.Edit = function(RECEIPT){
         $location.url('/receipt/'+ RECEIPT.ID);
+    }
+
+    $scope.Deposite = function(data){
+        if( Global.Me().isAdmin || Global.Me().isAccounting){
+            ReceiptServices.Form_Deposite(data);
+        }
+        else{
+            Global.Alert('Sorry, you dont have privilege to set the deposited date');
+        }
     }
 
     $scope.Delete = function(key, RECEIPT){

@@ -158,9 +158,8 @@ class M_invoicing extends CI_Model{
             );
 
 
-            $sql = $this->db->query("SELECT ID, CSINO FROM invoicing WHERE ID!=? AND CUSTOMERID=? AND CSINO=? AND CANCELLED=0",array(
+            $sql = $this->db->query("SELECT ID, CSINO FROM invoicing WHERE ID!=? AND CSINO=? AND CANCELLED=0",array(
                 $this->input->post('ID'),
-                $this->input->post('CUSTOMERID'),
                 $this->input->post('CSINO')
             ))->row();
 

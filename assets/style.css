@@ -1103,7 +1103,7 @@ md-select-menu md-select-header input:focus{
     min-height: 22px;
 }
 .table-responsive .mdl-data-table.inputs md-checkbox .md-container{
-    margin: 13px 3px 3px;
+    margin: 13px 3px 3px 0;
 }
 
 

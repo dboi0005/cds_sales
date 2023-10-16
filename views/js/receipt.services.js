@@ -17,10 +17,13 @@ app.factory('ReceiptServices',function ($http, $filter, $mdDialog,  Global ) {
         if( detail.PAYMENTTYPE == 'CHEQUE'){
             if( typeof detail.CHEQUEDATETIME != 'object'){ detail.CHEQUEDATETIME = new Date(detail.CHEQUEDATETIME); }
         }
+        
+        detail.CHEQUEAMOUNT = detail.CHEQUEAMOUNT == null ? 0 : parseFloat(detail.CHEQUEAMOUNT);
 
         detail.TOTALAMOUNT = parseFloat(detail.TOTALAMOUNT);
         detail.TOTALEWTAMOUNT = parseFloat(detail.TOTALEWTAMOUNT);
         detail.TOTALNETAMOUNT = parseFloat(detail.TOTALNETAMOUNT);
+        detail.TOTALDEPOSITEDAMOUNT = detail.TOTALDEPOSITEDAMOUNT == null ? 0 : parseFloat(detail.TOTALDEPOSITEDAMOUNT);
 
         if ( typeof detail.POSTED != 'boolean' ){ 
             detail.POSTED = detail.POSTED == 1 ? true : false; 
@@ -32,6 +35,8 @@ app.factory('ReceiptServices',function ($http, $filter, $mdDialog,  Global ) {
         if ( typeof detail.ISRECEIVED != 'boolean' ){ detail.ISRECEIVED = detail.ISRECEIVED == 1 ? true : false; }
         
         if(typeof detail.CREATEDDATETIME != 'object'){ detail.CREATEDDATETIME = new Date(detail.CREATEDDATETIME); }
+
+        if(typeof detail.DEPOSITEDDATE != 'object'){ detail.DEPOSITEDDATE = new Date(detail.DEPOSITEDDATE); }
         
         if( detail.DETAILS ){
             detail.DETAILS.forEach((v)=>{
@@ -54,6 +59,22 @@ app.factory('ReceiptServices',function ($http, $filter, $mdDialog,  Global ) {
                 if ( typeof v.CANCELLED != 'boolean' ){ v.CANCELLED = v.CANCELLED == 1 ? true : false; }
                 
                 v.isOverPayment = false;
+            })
+        }
+
+        if( detail.CHEQUES ){
+            detail.CHEQUES.forEach((v)=>{
+                v.ID = parseInt(v.ID);
+                v.RECEIPTID = parseInt(v.RECEIPTID);
+
+                if(typeof v.CHEQUEDATE != 'object'){ v.CHEQUEDATE = new Date(v.CHEQUEDATE); }
+                
+                v.CHEQUEAMOUNT = v.CHEQUEAMOUNT != null ? parseFloat(v.CHEQUEAMOUNT) : 0;
+                
+                if(typeof v.ISDEPOSITED != 'boolean' ){ v.ISDEPOSITED = v.ISDEPOSITED == 1 ? true : false; }                
+                if(typeof v.DEPOSITEDDATE != 'object'){ v.DEPOSITEDDATE = new Date(v.DEPOSITEDDATE); }
+
+                if(typeof v.CANCELLED != 'boolean' ){ v.CANCELLED = v.CANCELLED == 1 ? true : false; }                
             })
         }
 
@@ -233,6 +254,174 @@ app.factory('ReceiptServices',function ($http, $filter, $mdDialog,  Global ) {
                         }, function(err){
                             Global.Alert(err);
                             $scope.isLoading = false;  
+                        })
+                    }
+    
+                    $scope.Close = function () {
+                        $mdDialog.cancel();
+                    };
+                }
+            })
+            .then(function(answer) {
+            
+            }, function() {
+                
+            });
+        },
+        Form_Deposite(DATA){
+
+            $mdDialog.show({
+                templateUrl: 'views/dialog_form_or_deposite.html',
+                locals:{
+                    DATA: DATA
+                },
+                clickOutsideToClose: true,
+                escapeToClose: true,
+                fullscreen: true,
+                controller: function($scope, $mdDialog, $http, DATA, ReceiptServices, Global ){
+                    
+                    $scope.isLoading = true;
+                    $scope.FORM = {};
+                    $scope.tempCheque = null;
+                    $scope.totalChequeAmount = 0;
+                    $scope.totalChequeDepAmount = 0;
+
+                    
+                    $scope.Submit_Form = function(e){
+
+                        $scope.FORM.isSubmit = true;
+                       
+                        $http.post( Global.BaseUrl('receipt/submit-deposited'), $scope.FORM , Global.httpConfig ).then(function(response){
+                
+                            $scope.FORM.isSubmit = false;
+                
+                            if( response.data.ERROR != '' ){
+                                Global.Alert(response.data.ERROR,'System');
+                            }
+                            else{
+                                Global.Toast('SAVE');                           
+
+                                DATA.TOTALDEPOSITEDAMOUNT = response.data.SUCCESS.TOTALDEPOSITEDAMOUNT > 0 ? parseFloat(response.data.SUCCESS.TOTALDEPOSITEDAMOUNT) : 0;
+                                DATA.ISRECEIVED = response.data.SUCCESS.ISRECEIVED == 1 ? true : false;
+                
+                                $scope.Close();
+                            }         
+                
+                        }, function(err){
+                            Global.Alert(err.statusText,'System');
+                            $scope.FORM.isSubmit = false;  
+                        })
+                    }
+
+                    $scope.Toggle_Main_Deposite = function(){
+                        if( !$scope.FORM.ISRECEIVED ){
+                            $scope.FORM.DEPOSITEDDATE = null;
+                        }
+                    }
+
+                    $scope.Toggle_Other_Deposite = function(cheque){
+
+                        if( !cheque.ISDEPOSITED ){
+                            cheque.DEPOSITEDDATE = null;
+                        }
+
+                        $scope.Calc_Amount();
+                    }
+
+                    $scope.Toggle_Cheque_Cancel = function(key, cheque){
+                        if(cheque.ID > 0){
+                            cheque.CANCELLED = !cheque.CANCELLED;
+
+                            if( cheque.ISDEPOSITED ){
+                                cheque.ISDEPOSITED = false;
+                                cheque.DEPOSITEDDATE = null;
+                            }
+                        }
+                        else{
+                            $scope.FORM.CHEQUES.splice(key, 1);
+                        }
+
+                        $scope.Calc_Amount();
+                    }
+
+                    $scope.New_Cheque = function(){
+                        $scope.tempCheque = {
+                            ID: 0,
+                            RECEIPTID: DATA.ID,
+                            BANKNAME: '',
+                            CHEQUENO: null,
+                            CHEQUEDATE: null,
+                            CHEQUEAMOUNT: 0,
+                            CANCELLED: false
+                        }
+                    }
+
+                    $scope.Add_Cheque = function(){
+
+                        if( $scope.totalChequeAmount <= $scope.FORM.TOTALNETAMOUNT ){
+                            $scope.FORM.CHEQUES.push($scope.tempCheque);
+                            $scope.Clear_Temp_Cheque();
+                            $scope.Calc_Amount();
+                        }
+                        else{
+                            Global.Alert('Sorry, the total cheque amount should be equal or less than net amount');
+                        }
+
+                    }
+
+                    $scope.Clear_Temp_Cheque = function(){
+                        $scope.tempCheque = null;
+                        $scope.Calc_Amount();
+                    }
+
+                    $scope.Calc_Amount = function(){
+                        $scope.totalChequeAmount = $scope.FORM.CHEQUEAMOUNT;
+                        $scope.totalChequeDepAmount = 0;
+                        
+                        if( $scope.FORM.ISRECEIVED ){
+                            $scope.totalChequeDepAmount = $scope.FORM.CHEQUEAMOUNT;
+                        }
+
+                        $scope.FORM.CHEQUES.forEach((v)=>{
+                            if( !v.CANCELLED ){
+                                $scope.totalChequeAmount += v.CHEQUEAMOUNT;
+                                
+                                if( v.ISDEPOSITED ){
+                                    $scope.totalChequeDepAmount += v.CHEQUEAMOUNT;
+                                }
+                            }
+                        })
+
+                        if( $scope.tempCheque ){
+                            $scope.totalChequeAmount += $scope.tempCheque.CHEQUEAMOUNT;
+                        }
+                    }
+
+                    $scope.Init = function(){
+
+                        ReceiptServices.Load_Form(DATA.ID).then(function(response){
+                            if( response ){
+                                $scope.FORM = response;
+                                $scope.FORM.isSubmit = false;
+                                $scope.FORM.isMainAlreadyDeposited = false;
+
+                                if( $scope.FORM.ISRECEIVED && $scope.FORM.CHEQUEAMOUNT > 0 ){
+                                    $scope.FORM.isMainAlreadyDeposited = true;
+                                }
+
+                                $scope.FORM.CHEQUES.forEach((v)=>{
+                                    if( v.DEPOSITEDDATE != null){ v.isOtherAlreadyDeposited = true; }
+                                    else{ v.isOtherAlreadyDeposited = false; }
+                                })
+
+                                $scope.Calc_Amount();
+                            }
+                            else{
+                                Global.Alert('Invalid Request');
+                                $scope.Close();
+                            }
+                
+                            $scope.isLoading = false;
                         })
                     }
     

@@ -1,0 +1,168 @@
+<md-dialog aria-label="OR Deposite" ng-init="Init()" class="dialog-sm">
+    <md-toolbar>
+        <div class="md-toolbar-tools">  
+            <h2>Deposit</h2>
+            <span flex></span>
+        </div>
+    </md-toolbar>
+
+    <div class="primary-loading" ng-show="isLoading">
+        <md-progress-circular class="circular-loading" md-mode="query"></md-progress-circular>
+    </div>
+
+    <form name="fform" ng-submit="Submit_Form()">
+        <md-dialog-content class="md-padding">
+            <div class="primary-loading" ng-show="isLoading">
+                <md-progress-circular class="circular-loading" md-mode="query"></md-progress-circular>
+            </div>
+           
+
+            <div layout="column" layout-gt-sm="row">
+                <div flex>
+                    <label for="">OR No</label>
+                    <p>{{FORM.ORNO}}</p>
+                </div>
+                <div flex>
+                    <label for="">OR Date</label>
+                    <p>{{FORM.RECEIPTDATE|date:'MM/dd/y'}}</p>
+                </div>
+                <div flex>
+                    <label for="">Net Amount</label>
+                    <p>{{FORM.TOTALNETAMOUNT|number:2}}</p>
+                </div>
+            </div>
+
+            <div class="table-responsive m-0" style="min-height: 50vh;">
+                <table class="mdl-data-table inputs">
+                    <thead>
+                        <tr>
+                            <th colspan="7">Main</th>
+                        </tr>
+                        <tr>
+                            <th>Type</th>
+                            <th>Bank</th>
+                            <th>Cheque No</th>
+                            <th>Cheque Date</th>
+                            <th>Cheque Amount</th>
+                            <th>Deposit Date</th>
+                            <th></th>    
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>{{FORM.PAYMENTTYPE}}</td>
+                            <td>{{FORM.BANKNAME}}</td>
+                            <td>{{FORM.CHEQUENO}}</td>
+                            <td>{{FORM.CHEQUEDATETIME|date:'MM/dd/y'}}</td>
+                            <td>
+                                <md-input-container ng-if="!FORM.isMainAlreadyDeposited">
+                                    <input ng-model="FORM.CHEQUEAMOUNT" name="CHEQUEAMOUNT" type="number" step="0.001" ng-min="{{FORM.ISRECEIVED ? 0.01 : 0}}" ng-disabled="!FORM.ISRECEIVED"  ng-required="FORM.ISRECEIVED" ng-change="Calc_Amount()" aria-label="Cheque Amount" autocomplete="doNotAutoComplete">
+                                </md-input-container>
+
+                                <div ng-if="FORM.isMainAlreadyDeposited" class="text-right" >{{FORM.CHEQUEAMOUNT|number:2}}</div>
+                            </td>
+                            <td>
+                                <md-input-container ng-if="!FORM.isMainAlreadyDeposited">
+                                    <input ng-model="FORM.DEPOSITEDDATE" name="DEPOSITEDDATE" type="date" ng-disabled="!FORM.ISRECEIVED"  ng-required="FORM.ISRECEIVED"  aria-label="Deposited Date" autocomplete="doNotAutoComplete">
+                                </md-input-container>
+
+                                <div ng-if="FORM.isMainAlreadyDeposited" class="text-right" >{{FORM.DEPOSITEDDATE|date:'MM/dd/yyyy'}}</div>
+                            </td>
+                            <td>
+                               <md-checkbox ng-if="!FORM.isMainAlreadyDeposited" ng-model="FORM.ISRECEIVED" ng-change="Toggle_Main_Deposite()"></md-checkbox>
+                            </td>
+                        </tr>
+                    </tbody>
+                    <thead>
+                        <tr>
+                            <th colspan="7">Other Cheques</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr ng-repeat="(key, A) in FORM.CHEQUES">
+                            <td></td>
+                            <td>{{A.BANKNAME}}</td>
+                            <td>{{A.CHEQUENO}}</td>
+                            <td>{{A.CHEQUEDATE|date:'MM/dd/y'}}</td>
+                            <td class="text-right">{{A.CHEQUEAMOUNT|number:2}}</td>
+                            <td>
+                                <md-input-container ng-if="!A.isOtherAlreadyDeposited">
+                                    <input ng-model="A.DEPOSITEDDATE" type="date"  ng-disabled="!A.ISDEPOSITED || A.CANCELLED" aria-label="Deposited Date" ng-required="A.ISDEPOSITED" autocomplete="doNotAutoComplete">
+                                </md-input-container>
+
+                                <div ng-if="A.isOtherAlreadyDeposited"  class="text-right" >{{A.DEPOSITEDDATE|date:'MM/dd/yyyy'}}</div>
+                            </td>
+                            <td>
+                                <div ng-if="!A.isOtherAlreadyDeposited" layout="" layout-align="end center">
+                                    <md-checkbox  ng-model="A.ISDEPOSITED" ng-disabled="A.CANCELLED" ng-change="Toggle_Other_Deposite(A)"></md-checkbox>
+                                    <md-button ng-click="Toggle_Cheque_Cancel(key, A)" class="md-icon-button md-warn md-hue-1">
+                                        <md-icon ng-hide="A.CANCELLED" class="material-icons">delete</md-icon>
+                                        <md-icon ng-show="A.CANCELLED" class="material-icons">replay</md-icon>  
+                                    </md-button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr ng-if="tempCheque">
+                            <td></td>
+                            <td>
+                                <md-input-container>
+                                    <input ng-model="tempCheque.BANKNAME" type="text" aria-label="Bank Name" required>
+                                </md-input-container>
+                            </td> 
+                            <td>
+                                <md-input-container>
+                                    <input ng-model="tempCheque.CHEQUENO" type="text"  aria-label="Cheque No"  required>
+                                </md-input-container>
+                            </td> 
+                            <td>
+                                <md-input-container>
+                                    <input ng-model="tempCheque.CHEQUEDATE" type="date" aria-label="Cheque Date"  required>
+                                </md-input-container>
+                            </td> 
+                            <td>
+                                <md-input-container>
+                                    <input ng-model="tempCheque.CHEQUEAMOUNT" type="number"  ng-change="Calc_Amount()" aria-label="Cheque Amount" min="0.01" step="0.01" required>
+                                </md-input-container>
+                            </td>
+                            <td colspan="2">
+                                <div layout="" layout-align="end center">
+                                    <md-button ng-click="Add_Cheque()" ng-disabled="fform.$invalid" class="md-icon-button md-primary">
+                                        <md-icon class="material-icons">check</md-icon>
+                                    </md-button>
+                                    <md-button ng-click="Clear_Temp_Cheque()" class="md-icon-button md-warn">
+                                        <md-icon class="material-icons">cancel</md-icon>
+                                    </md-button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="7">
+                                <div layout="row" layout-align="center center">
+                                    <md-button ng-click="New_Cheque()" class="md-primary">Add Cheque</md-button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="4"></td>
+                            <td class="text-right p-1"><strong>{{totalChequeAmount|number:2}}</strong></td>
+                            <td class="text-right p-1"><strong>{{totalChequeDepAmount|number:2}}</strong></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+
+            <div layout="column" layout-gt-xs="row" layout-align-gt-xs="end center">
+                <md-button  ng-disabled="FORM.isSubmit || fform.$invalid || FORM.readOnly" type="submit" class="md-primary md-raised" layout="row" layout-align="center center">
+                    <span ng-hide="FORM.isSubmit">Save</span>
+                    <md-progress-circular ng-show="FORM.isSubmit" md-mode="indeterminate" md-diameter="20" class="mx-auto"></md-progress-circular>
+                </md-button>
+                <md-button ng-click="Close()" type="button" ng-disabled="FORM.isSubmit">Cancel</md-button>
+            </div>
+    
+           
+        </md-dialog-content>
+    </form>
+  </md-dialog>

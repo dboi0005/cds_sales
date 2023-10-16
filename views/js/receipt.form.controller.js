@@ -27,6 +27,7 @@ app.controller('FormReceiptController',function ($scope, $filter, $http, $q, $ro
         POSTEDBY: null,
         POSTEDDATETIME: null,
         DETAILS: [],
+        CHEQUES: [],
         REMOVE_DETAILS: [],
         CREATEDDATETIME : new Date(),
         isSubmit: false,
@@ -206,6 +207,28 @@ app.controller('FormReceiptController',function ($scope, $filter, $http, $q, $ro
 
 
     }
+
+
+    $scope.Add_Cheque = function(){
+        $scope.FORM.CHEQUES.push({
+            ID: 0,
+            BANKNAME: '',
+            CHEQUENO: null,
+            CHEQUEDATE: null,
+            CHEQUEAMOUNT: 0,
+            CANCELLED: false
+        });
+    }
+
+    $scope.Cancel_Cheque = function(key, CHEQUE){
+        if( CHEQUE.ID > 0 ){
+            CHEQUE.CANCELLED = !CHEQUE.CANCELLED
+        }
+        else{
+            $scope.FORM.CHEQUES.splice(key, 1);
+        }
+    }
+
 
     $scope.Posted_Date = function(){
         if ($scope.FORM.POSTED) {

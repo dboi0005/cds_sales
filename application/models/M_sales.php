@@ -53,7 +53,7 @@ class M_sales extends CI_Model{
     public function Sales_Register_Report(){
 
         $sql = $this->db->query("SELECT I.CSINO, I.DELIVERYDATE,
-            C.CUSTOMERNAME,
+            C.CUSTOMERNAME, C.ACRONYM,
             U.NAME AS SALESREPNAME, U.DESIGNATION, U.AVATAR, U.FLCHAR,
             T.ITEM_NAME, T.COSTING, (T.COSTING * D.QUANTITY) AS COSTING_AMOUNT,
             UU.CODE, UU.UNIT,
