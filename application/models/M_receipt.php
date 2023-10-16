@@ -33,8 +33,11 @@ class M_receipt extends CI_Model{
         
         if( $_POST['status'] == 'ALL' ){ $status = ""; }
         else { 
-            $arrayData[] = $_POST['status'] == 'RECEIVED' ? 1 : 0;
-            $status = " AND R.ISRECEIVED=? "; 
+            // $arrayData[] = $_POST['status'] == 'RECEIVED' ? 1 : 0;
+            // $status = " AND R.ISRECEIVED=? "; 
+
+            if( $_POST['status'] == 'RECEIVED' ){ $status = " AND R.TOTALDEPOSITEDAMOUNT > 0 "; }
+            else{ $status = " AND (R.TOTALDEPOSITEDAMOUNT = 0 or R.TOTALDEPOSITEDAMOUNT IS NULL) "; }
         }
 
 
