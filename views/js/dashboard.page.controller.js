@@ -1,4 +1,4 @@
-app.controller('PageDashboardController',function ($rootScope, $q, $scope, $filter, $http, Global){
+app.controller('PageDashboardController',function ($rootScope, $q, $scope, $filter, $http, $mdDialog, Global){
 
     Global.Set_Page('Dashboard');
     Global.pagetitle = 'Dashboard';
@@ -39,6 +39,13 @@ app.controller('PageDashboardController',function ($rootScope, $q, $scope, $filt
             MONTH_COLLECTION: 0,
             MONTH_COLLECTION_COM: 0,
             COLLECTION_GAIN: 0,
+
+            MONTH_DEPOSITED_TOTAL: 0,
+            MONTH_DEPOSITED: 0,
+            MONTH_DEPOSITED_COM: 0,
+            DEPOSITED_GAIN: 0,
+
+
         },
         row2: {
             classification: [],
@@ -69,6 +76,10 @@ app.controller('PageDashboardController',function ($rootScope, $q, $scope, $filt
             $scope.data.row1.MONTH_COLLECTION = parseFloat(response.data.MONTH_COLLECTION);
             $scope.data.row1.MONTH_COLLECTION_COM = parseFloat(response.data.MONTH_COLLECTION_COM);
 
+            $scope.data.row1.MONTH_DEPOSITED_TOTAL = parseFloat(response.data.MONTH_DEPOSITED_TOTAL);
+            $scope.data.row1.MONTH_DEPOSITED = parseFloat(response.data.MONTH_DEPOSITED);
+            $scope.data.row1.MONTH_DEPOSITED_COM = parseFloat(response.data.MONTH_DEPOSITED_COM);
+
             if( $scope.data.row1.MONTH_ORDERS > 0 && $scope.data.row1.MONTH_ORDERS_COM > 0){
                 $scope.data.row1.ORDERS_GAIN = (($scope.data.row1.MONTH_ORDERS/$scope.data.row1.MONTH_ORDERS_COM) * 100).decimal - 100;
             }
@@ -97,6 +108,16 @@ app.controller('PageDashboardController',function ($rootScope, $q, $scope, $filt
             }
             else{
                 $scope.data.row1.COLLECTION_GAIN = 0;
+            }
+
+            if( $scope.data.row1.MONTH_DEPOSITED > 0 && $scope.data.row1.MONTH_DEPOSITED_COM > 0){
+                $scope.data.row1.DEPOSITED_GAIN = (($scope.data.row1.MONTH_DEPOSITED/$scope.data.row1.MONTH_DEPOSITED_COM) * 100).decimal - 100;
+            }
+            else if( $scope.data.row1.MONTH_DEPOSITED > 0 && $scope.data.row1.MONTH_DEPOSITED_COM == 0){
+                $scope.data.row1.DEPOSITED_GAIN = 100;
+            }
+            else{
+                $scope.data.row1.DEPOSITED_GAIN = 0;
             }
 
 
@@ -266,6 +287,83 @@ app.controller('PageDashboardController',function ($rootScope, $q, $scope, $filt
         })
     }
 
+
+    $scope.View_Deposited = function(){
+        $mdDialog.show({
+            templateUrl: 'views/dialog_preview_deposited.html',
+            locals:{
+                SEARCH : Global.Form_Date_String_Format($scope.search)
+            },
+            clickOutsideToClose: true,
+            fullscreen: true,
+
+            controller: function($scope, $mdDialog, $filter, SEARCH, Global){
+
+                $scope.isLoading = true;
+                $scope.total = 0;
+               
+                $scope.data = [];
+ 
+                $scope.Init = function(){
+
+                    $scope.isLoading = true;
+
+                    $http.post( Global.BaseUrl('dashboard/deposited-list'), SEARCH , Global.httpConfig ).then(function(response){
+                
+                        $scope.isLoading = false;
+            
+                        $scope.data = response.data;
+                        
+                        $scope.data.forEach((v)=>{
+                            if(typeof v.CHEQUEDATETIME != 'object'){ v.CHEQUEDATETIME = new Date(v.CHEQUEDATETIME); }
+
+                            v.CHEQUEAMOUNT = v.CHEQUEAMOUNT == null ? 0 : parseFloat(v.CHEQUEAMOUNT);
+
+                            if(typeof v.DEPOSITEDDATE != 'object'){ v.DEPOSITEDDATE = new Date(v.DEPOSITEDDATE); }
+
+                            $scope.total += v.CHEQUEAMOUNT;
+                        })
+            
+                    }, function(err){
+                        Global.Alert(err.statusText,'System');
+                        $scope.cancel();
+                    })
+
+
+                }
+
+                $scope.cancel = function () {
+                  $mdDialog.cancel();
+                }
+            },
+
+        }).then(function (answer) {
+            
+            answer.forEach((v)=>{
+                
+                if( $scope.FORM.DETAILS.filter(v1 => v1.INVOICEID == v.ID).length == 0 ){
+                    $scope.FORM.DETAILS.push({
+                        ID: null,
+                        INVOICEID: v.ID,
+                        INVOICENO: v.CSINO,
+                        INVOICEDATE: v.DELIVERYDATE,
+                        INVOICEAMOUNT: v.TOTALAMOUNT,
+                        AGING: v.AGING,
+                        PAIDAMOUNT: v.PAIDAMOUNT,
+                        EWTAMOUNT: 0,
+                        PAYAMOUNT: v.TOTALAMOUNT - v.PAIDAMOUNT,
+                        NETAMOUNT: 0,
+                        CANCELLED: false
+                    })
+                }                
+            })
+
+            $scope.Calc_Detail();
+
+        }, function () {
+           
+        });
+    }
 
     $scope.Init = function(){
         

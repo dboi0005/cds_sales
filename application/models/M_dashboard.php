@@ -65,7 +65,30 @@ class M_dashboard extends CI_Model{
             $collection1 = $this->db->query("SELECT SUM(I.TOTALNETAMOUNT) AS TOTALNETAMOUNT
                 FROM receipt I
                 WHERE I.POSTED=1 AND I.CANCELLED=0 AND DATE(I.RECEIPTDATE) BETWEEN ? AND ? ".($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ""), 
-                array($comDate, $comDateEnd))->row();   
+                array($comDate, $comDateEnd))->row(); 
+                
+
+            $deposited = $this->db->query("SELECT COUNT(I.ID) AS TOTAL, SUM(I.CHEQUEAMOUNT) AS TOTALAMOUNT
+                FROM receipt I
+                WHERE I.POSTED=1 AND I.CANCELLED=0 AND DATE(I.DEPOSITEDDATE) BETWEEN ? AND ? ".($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ""), 
+                array($searchDate, $searchDateEnd))->row();  
+            
+            $depOther = $this->db->query("SELECT COUNT(D.ID) AS TOTAL, SUM(D.CHEQUEAMOUNT) AS TOTALAMOUNT
+                FROM receipt I
+                INNER JOIN receiptcheques D ON D.RECEIPTID = I.ID
+                WHERE I.POSTED=1 AND I.CANCELLED=0 AND D.CANCELLED=0 AND DATE(D.DEPOSITEDDATE) BETWEEN ? AND ? ".($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ""), 
+                array($searchDate, $searchDateEnd))->row();  
+                
+            $deposited1 = $this->db->query("SELECT SUM(I.CHEQUEAMOUNT) AS TOTALAMOUNT
+                FROM receipt I
+                WHERE I.POSTED=1 AND I.CANCELLED=0 AND DATE(I.DEPOSITEDDATE) BETWEEN ? AND ? ".($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ""), 
+                array($comDate, $comDateEnd))->row();  
+                
+            $depOther1 = $this->db->query("SELECT SUM(D.CHEQUEAMOUNT) AS TOTALAMOUNT
+                    FROM receipt I
+                    INNER JOIN receiptcheques D ON D.RECEIPTID = I.ID
+                    WHERE I.POSTED=1 AND I.CANCELLED=0 AND D.CANCELLED=0 AND DATE(D.DEPOSITEDDATE) BETWEEN ? AND ? ".($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ""), 
+                    array($comDate, $comDateEnd))->row();  
         }
         else{
             $orders = null;
@@ -74,6 +97,10 @@ class M_dashboard extends CI_Model{
             $sales1 = null;
             $collection = null;
             $collection1 = null;
+            $deposited = null;
+            $depOther = null;
+            $deposited1 = null;
+            $depOther1 = null;
         }
         
             
@@ -90,7 +117,11 @@ class M_dashboard extends CI_Model{
 
             'MONTH_COLLECTION_TOTAL' => isset($collection->TOTAL) ? $collection->TOTAL : 0,
             'MONTH_COLLECTION' => isset($collection->TOTALNETAMOUNT) ? $collection->TOTALNETAMOUNT : 0,
-            'MONTH_COLLECTION_COM' => isset($collection1->TOTALNETAMOUNT) ? $collection1->TOTALNETAMOUNT : 0
+            'MONTH_COLLECTION_COM' => isset($collection1->TOTALNETAMOUNT) ? $collection1->TOTALNETAMOUNT : 0,
+
+            'MONTH_DEPOSITED_TOTAL' => (isset($deposited->TOTAL) ? $deposited->TOTAL : 0)  + (isset($depOther->TOTAL) ? $depOther->TOTAL : 0),
+            'MONTH_DEPOSITED' => (isset($deposited->TOTALAMOUNT) ? $deposited->TOTALAMOUNT : 0) + (isset($depOther->TOTALAMOUNT) ? $depOther->TOTALAMOUNT : 0),
+            'MONTH_DEPOSITED_COM' => (isset($deposited1->TOTALAMOUNT) ? $deposited1->TOTALAMOUNT : 0) + (isset($depOther1->TOTALAMOUNT) ? $depOther1->TOTALAMOUNT : 0)
         );
     }
 
@@ -157,5 +188,66 @@ class M_dashboard extends CI_Model{
 
     }
 
+
+    public function Deposited_List(){
+
+        $data = array();
+
+        if( $_POST['month'] > 0){
+            $searchDate = date('Y-m-d',strtotime($_POST['year'].'-'.$_POST['month'].'-1'));
+            $searchDateEnd = date('Y-m-d',strtotime('+1 months '.$searchDate));
+            $searchDateEnd = date('Y-m-d',strtotime('-1 days '.$searchDateEnd));
+            
+            $comDate = date('Y-m-d',strtotime('-1 months '.$searchDate));
+            $comDateEnd = date('Y-m-d',strtotime('+1 months '.$comDate));
+            $comDateEnd = date('Y-m-d',strtotime('-1 days '.$comDateEnd));
+            
+        }
+        else{
+            $searchDate = date('Y-m-d',strtotime($_POST['year'].'-1-1'));
+            $searchDateEnd = date('Y-m-d',strtotime('+1 years '.$searchDate));
+            $searchDateEnd = date('Y-m-d',strtotime('-1 days '.$searchDateEnd));
+
+            $comDate = date('Y-m-d',strtotime('-1 years '.$searchDate));
+            $comDateEnd = date('Y-m-d',strtotime('+1 years '.$comDate));
+            $comDateEnd = date('Y-m-d',strtotime('-1 days '.$comDateEnd));
+        }
+
+        $deposited = $this->db->query("SELECT I.PAYMENTTYPE, I.BANKNAME, I.CHEQUENO, I.CHEQUEDATETIME, I.CHEQUEAMOUNT, I.DEPOSITEDDATE
+                FROM receipt I
+                WHERE I.POSTED=1 AND I.CANCELLED=0 AND DATE(I.DEPOSITEDDATE) BETWEEN ? AND ? ".($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ""), 
+                array($searchDate, $searchDateEnd))->result(); 
+                
+        foreach ($deposited as $key => $value) {
+            $data[] = array(
+                'PAYMENTTYPE' => $value->PAYMENTTYPE,
+                'BANKNAME' => $value->BANKNAME,
+                'CHEQUENO' => $value->CHEQUENO,
+                'CHEQUEDATETIME' => $value->CHEQUEDATETIME,
+                'CHEQUEAMOUNT' => $value->CHEQUEAMOUNT,
+                'DEPOSITEDDATE' => $value->DEPOSITEDDATE
+            );
+        }
+            
+        $depOther = $this->db->query("SELECT D.BANKNAME, D.CHEQUENO, D.CHEQUEDATE, D.CHEQUEAMOUNT, D.DEPOSITEDDATE
+            FROM receipt I
+            INNER JOIN receiptcheques D ON D.RECEIPTID = I.ID
+            WHERE I.POSTED=1 AND I.CANCELLED=0 AND D.CANCELLED=0 AND DATE(D.DEPOSITEDDATE) BETWEEN ? AND ? ".($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ""), 
+            array($searchDate, $searchDateEnd))->result(); 
+            
+        foreach ($depOther as $key => $value) {
+            $data[] = array(
+                'PAYMENTTYPE' => 'CHEQUE',
+                'BANKNAME' => $value->BANKNAME,
+                'CHEQUENO' => $value->CHEQUENO,
+                'CHEQUEDATETIME' => $value->CHEQUEDATE,
+                'CHEQUEAMOUNT' => $value->CHEQUEAMOUNT,
+                'DEPOSITEDDATE' => $value->DEPOSITEDDATE
+            );
+        }
+
+        return $data;
+
+    }
  
 }

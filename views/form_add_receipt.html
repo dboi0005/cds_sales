@@ -92,7 +92,7 @@
                                     </div>
                                 </md-input-container>
                                 <md-input-container>
-                                    <input ng-model="FORM.CHEQUEDATETIME" name="CHEQUEDATETIME" type="date"  ng-disabled="Is_Read_Only() || FORM.PAYMENTTYPE=='CASH'" placeholder="Cheque Date"  aria-label="Cheque Date" ng-required="FORM.PAYMENTTYPE=='CHEQUE'" autocomplete="doNotAutoComplete">
+                                    <input ng-model="FORM.CHEQUEDATETIME" name="CHEQUEDATETIME" type="date"  ng-disabled="Is_Read_Only() || FORM.PAYMENTTYPE=='CASH'"  aria-label="Cheque Date" ng-required="FORM.PAYMENTTYPE=='CHEQUE'" autocomplete="doNotAutoComplete">
                                     <div ng-messages="fform.CHEQUEDATETIME.$error" role="alert" md-auto-hide="false">
                                         <div ng-message="required">Required</div> 
                                     </div>
@@ -100,7 +100,8 @@
                             </div>
                             <div layout="column" layout-gt-xs="row">
                                 <md-input-container>
-                                    <input ng-model="FORM.CHEQUEAMOUNT" name="CHEQUEAMOUNT" type="number"  ng-disabled="Is_Read_Only() || FORM.PAYMENTTYPE=='CASH'" placeholder="Cheque Amount"  aria-label="Cheque Amount" ng-required="FORM.PAYMENTTYPE=='CHEQUE'" autocomplete="doNotAutoComplete">
+                                    <label for="">{{FORM.PAYMENTTYPE=='CHEQUE' ? 'Cheque Amount' : 'Cash Amount'}}</label>
+                                    <input ng-model="FORM.CHEQUEAMOUNT" name="CHEQUEAMOUNT" type="number" min="0" ng-disabled="Is_Read_Only() " placeholder="Cheque Amount"  aria-label="Cheque Amount" required autocomplete="doNotAutoComplete">
                                     <div ng-messages="fform.CHEQUEAMOUNT.$error" role="alert" md-auto-hide="false">
                                         <div ng-message="required">Required</div> 
                                     </div>

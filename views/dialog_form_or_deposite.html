@@ -45,7 +45,7 @@
                             <th>Cheque Date</th>
                             <th>Cheque Amount</th>
                             <th>Deposit Date</th>
-                            <th></th>    
+                            <th>Dep.</th>    
                         </tr>
                     </thead>
                     <tbody>
@@ -69,7 +69,7 @@
                                 <div ng-if="FORM.isMainAlreadyDeposited" class="text-right" >{{FORM.DEPOSITEDDATE|date:'MM/dd/yyyy'}}</div>
                             </td>
                             <td>
-                               <md-checkbox ng-if="!FORM.isMainAlreadyDeposited" ng-model="FORM.ISRECEIVED" ng-change="Toggle_Main_Deposite()"></md-checkbox>
+                               <md-checkbox ng-if="!FORM.isMainAlreadyDeposited" ng-model="FORM.ISRECEIVED" ng-change="Toggle_Main_Deposite()" aria-label="is received"></md-checkbox>
                             </td>
                         </tr>
                     </tbody>
@@ -94,7 +94,7 @@
                             </td>
                             <td>
                                 <div ng-if="!A.isOtherAlreadyDeposited" layout="" layout-align="end center">
-                                    <md-checkbox  ng-model="A.ISDEPOSITED" ng-disabled="A.CANCELLED" ng-change="Toggle_Other_Deposite(A)"></md-checkbox>
+                                    <md-checkbox  ng-model="A.ISDEPOSITED" ng-disabled="A.CANCELLED" ng-change="Toggle_Other_Deposite(A)" aria-label="is deposited"></md-checkbox>
                                     <md-button ng-click="Toggle_Cheque_Cancel(key, A)" class="md-icon-button md-warn md-hue-1">
                                         <md-icon ng-hide="A.CANCELLED" class="material-icons">delete</md-icon>
                                         <md-icon ng-show="A.CANCELLED" class="material-icons">replay</md-icon>  

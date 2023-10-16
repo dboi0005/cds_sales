@@ -15,6 +15,10 @@ class Dashboard extends CI_Controller {
 				$this->load->model('M_dashboard');
 				echo json_encode($this->M_dashboard->Top_Details());
 			}
+			else if( $i1 == 'deposited-list' ){ 
+				$this->load->model('M_dashboard');
+				echo json_encode($this->M_dashboard->Deposited_List());
+			}
 
 			
 		}	

@@ -14,6 +14,7 @@ app.factory('PricesServices',function ($http, Global ) {
         detail.ITEMID  = parseInt(detail.ITEMID);
         
         detail.COST  = parseFloat(detail.COST);
+        detail.COSTING  = parseFloat(detail.COSTING);
         detail.PERCENTMARKUP  = parseFloat(detail.PERCENTMARKUP);
         detail.PRICE  = parseFloat(detail.PRICE);
         
