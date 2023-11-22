@@ -391,7 +391,7 @@ details summary:hover{
 }
 .dialog-full-table1{
     min-height: 60vh;
-    max-height: calc(100vh - 240px);
+    max-height: calc(100vh - 260px);
 }
 
 .grid{
@@ -1213,7 +1213,8 @@ md-select-menu md-select-header input:focus{
         max-height: calc(100vh - 120px);
     }
     .dialog-full-table1{
-        max-height: calc(100vh - 185px);
+        /* max-height: calc(100vh - 185px); */
+        max-height: calc(100vh - 100px);
     }
 
 

@@ -60,7 +60,8 @@
           </md-card-content>
         </md-card>
       </div>
-      <!-- collection/receipt -->
+      <!-- collection/receipt and undeposited -->
+
       <div  flex="100" flex-gt-xs="50" flex-gt-sm="25">
         <md-card>
           <md-card-content layout="column">
@@ -73,12 +74,16 @@
               <h4><label class="pr-2">&#8369;</label>{{data.row1.MONTH_COLLECTION|number:2}}</h4>
               <span class="material-symbols-outlined">receipt_long</span>
             </div>               
-            <div>
-              {{data.row1.MONTH_COLLECTION_TOTAL|number:0}} Official Receipt
+            <div layout="row" layout-align="space-between center">
+              <div>{{data.row1.MONTH_COLLECTION_TOTAL|number:0}} Official Receipt</div>
+              <div>
+                <md-button ng-click="View_Undeposited()" class="md-plain md-primary">view</md-button>
+              </div>
             </div>
           </md-card-content>
         </md-card>
       </div>
+
       <!-- deposited -->
       <div flex="100" flex-gt-xs="50" flex-gt-sm="25">
         <md-card>

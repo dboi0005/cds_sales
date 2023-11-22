@@ -1,4 +1,4 @@
-<md-dialog aria-label="Deposited" ng-init="Init()" class="dialog-full-table">
+<md-dialog aria-label="Deposited" ng-init="Init()" class="dialog-md">
     <md-toolbar>
         <div class="md-toolbar-tools" layout-align="space-between center">  
             <h2>Deposited</h2>
@@ -13,10 +13,18 @@
             <md-progress-circular class="circular-loading" md-mode="query"></md-progress-circular>
         </div>
 
+        <md-input-container md-no-float	class="mt-0 md-block">
+            <input ng-model="searchText" ng-model-options="{debounce: 200}" type="search" placeholder="Search">
+            <md-button ng-click="searchText='';" class="md-icon-button right-btn" >
+                <md-icon>close</md-icon>
+            </md-button>
+        </md-input-container>
+
         <div class="table-responsive dialog-full-table1 scroll" >
             <table class="mdl-data-table fixed">
                 <thead>
                     <tr>
+                        <th>OR.ID</th>
                         <th>Deposited Date</th>
                         <th>Type</th>
                         <th>Bank</th>
@@ -26,7 +34,8 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr ng-repeat="(key, A) in data | orderBy: ['-DEPOSITEDDATE']">
+                    <tr ng-repeat="(key, A) in data | filter: searchText | orderBy: ['-DEPOSITEDDATE']">
+                        <td>{{A.ID}}</td>
                         <td>{{A.DEPOSITEDDATE|date:'MM/dd/y'}}</td>
                         <td>{{A.PAYMENTTYPE}}</td>
                         <td>{{A.BANKNAME}}</td>
@@ -42,7 +51,7 @@
                 </tbody>
                 <tfoot>
                     <tr>
-                        <td colspan="5">{{data.length}}</td>
+                        <td colspan="6">{{data.length}}</td>
                         <td class="text-right">{{total|number:2}}</td>
                     </tr>
                 </tfoot>

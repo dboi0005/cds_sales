@@ -358,14 +358,15 @@ app.factory('ReceiptServices',function ($http, $filter, $mdDialog,  Global ) {
 
                     $scope.Add_Cheque = function(){
 
-                        if( $scope.totalChequeAmount <= $scope.FORM.TOTALNETAMOUNT ){
-                            $scope.FORM.CHEQUES.push($scope.tempCheque);
-                            $scope.Clear_Temp_Cheque();
-                            $scope.Calc_Amount();
-                        }
-                        else{
-                            Global.Alert('Sorry, the total cheque amount should be equal or less than net amount');
-                        }
+                        $scope.FORM.CHEQUES.push($scope.tempCheque);
+                        $scope.Clear_Temp_Cheque();
+                        $scope.Calc_Amount();
+
+                        // if( $scope.totalChequeAmount <= $scope.FORM.TOTALNETAMOUNT ){
+                        // }
+                        // else{
+                        //     Global.Alert('Sorry, the total cheque amount should be equal or less than net amount');
+                        // }
 
                     }
 

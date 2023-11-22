@@ -213,13 +213,14 @@ class M_dashboard extends CI_Model{
             $comDateEnd = date('Y-m-d',strtotime('-1 days '.$comDateEnd));
         }
 
-        $deposited = $this->db->query("SELECT I.PAYMENTTYPE, I.BANKNAME, I.CHEQUENO, I.CHEQUEDATETIME, I.CHEQUEAMOUNT, I.DEPOSITEDDATE
+        $deposited = $this->db->query("SELECT I.ID, I.PAYMENTTYPE, I.BANKNAME, I.CHEQUENO, I.CHEQUEDATETIME, I.CHEQUEAMOUNT, I.DEPOSITEDDATE
                 FROM receipt I
                 WHERE I.POSTED=1 AND I.CANCELLED=0 AND DATE(I.DEPOSITEDDATE) BETWEEN ? AND ? ".($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ""), 
                 array($searchDate, $searchDateEnd))->result(); 
                 
         foreach ($deposited as $key => $value) {
             $data[] = array(
+                'ID' => $value->ID,
                 'PAYMENTTYPE' => $value->PAYMENTTYPE,
                 'BANKNAME' => $value->BANKNAME,
                 'CHEQUENO' => $value->CHEQUENO,
@@ -229,7 +230,7 @@ class M_dashboard extends CI_Model{
             );
         }
             
-        $depOther = $this->db->query("SELECT D.BANKNAME, D.CHEQUENO, D.CHEQUEDATE, D.CHEQUEAMOUNT, D.DEPOSITEDDATE
+        $depOther = $this->db->query("SELECT I.ID, D.BANKNAME, D.CHEQUENO, D.CHEQUEDATE, D.CHEQUEAMOUNT, D.DEPOSITEDDATE
             FROM receipt I
             INNER JOIN receiptcheques D ON D.RECEIPTID = I.ID
             WHERE I.POSTED=1 AND I.CANCELLED=0 AND D.CANCELLED=0 AND DATE(D.DEPOSITEDDATE) BETWEEN ? AND ? ".($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ""), 
@@ -237,6 +238,7 @@ class M_dashboard extends CI_Model{
             
         foreach ($depOther as $key => $value) {
             $data[] = array(
+                'ID' => $value->ID,
                 'PAYMENTTYPE' => 'CHEQUE',
                 'BANKNAME' => $value->BANKNAME,
                 'CHEQUENO' => $value->CHEQUENO,
@@ -249,5 +251,70 @@ class M_dashboard extends CI_Model{
         return $data;
 
     }
+
+
+    public function Undeposited_List(){
+
+        $data = array();
+
+        if( $_POST['month'] > 0){
+            $searchDate = date('Y-m-d',strtotime($_POST['year'].'-'.$_POST['month'].'-1'));
+            $searchDateEnd = date('Y-m-d',strtotime('+1 months '.$searchDate));
+            $searchDateEnd = date('Y-m-d',strtotime('-1 days '.$searchDateEnd));
+            
+            $comDate = date('Y-m-d',strtotime('-1 months '.$searchDate));
+            $comDateEnd = date('Y-m-d',strtotime('+1 months '.$comDate));
+            $comDateEnd = date('Y-m-d',strtotime('-1 days '.$comDateEnd));
+            
+        }
+        else{
+            $searchDate = date('Y-m-d',strtotime($_POST['year'].'-1-1'));
+            $searchDateEnd = date('Y-m-d',strtotime('+1 years '.$searchDate));
+            $searchDateEnd = date('Y-m-d',strtotime('-1 days '.$searchDateEnd));
+
+            $comDate = date('Y-m-d',strtotime('-1 years '.$searchDate));
+            $comDateEnd = date('Y-m-d',strtotime('+1 years '.$comDate));
+            $comDateEnd = date('Y-m-d',strtotime('-1 days '.$comDateEnd));
+        }
+
+        $deposited = $this->db->query("SELECT I.ID, I.PAYMENTTYPE, I.BANKNAME, I.CHEQUENO, I.CHEQUEDATETIME, I.CHEQUEAMOUNT, I.DEPOSITEDDATE
+                FROM receipt I
+                WHERE I.POSTED=1 AND I.CANCELLED=0 AND DATE(I.CHEQUEDATETIME) BETWEEN ? AND ?  AND I.DEPOSITEDDATE IS NULL ".($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ""), 
+                array($searchDate, $searchDateEnd))->result(); 
+                
+        foreach ($deposited as $key => $value) {
+            $data[] = array(
+                'ID' => $value->ID,
+                'PAYMENTTYPE' => $value->PAYMENTTYPE,
+                'BANKNAME' => $value->BANKNAME,
+                'CHEQUENO' => $value->CHEQUENO,
+                'CHEQUEDATETIME' => $value->CHEQUEDATETIME,
+                'CHEQUEAMOUNT' => $value->CHEQUEAMOUNT
+            );
+        }
+
+            
+        $depOther = $this->db->query("SELECT I.ID, D.BANKNAME, D.CHEQUENO, D.CHEQUEDATE, D.CHEQUEAMOUNT, D.DEPOSITEDDATE
+            FROM receipt I
+            INNER JOIN receiptcheques D ON D.RECEIPTID = I.ID
+            WHERE I.POSTED=1 AND I.CANCELLED=0 AND D.CANCELLED=0 AND DATE(D.CHEQUEDATE) BETWEEN ? AND ? AND D.DEPOSITEDDATE IS NULL ".($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ""), 
+            array($searchDate, $searchDateEnd))->result(); 
+            
+        foreach ($depOther as $key => $value) {
+            $data[] = array(
+                'ID' => $value->ID,
+                'PAYMENTTYPE' => 'CHEQUE',
+                'BANKNAME' => $value->BANKNAME,
+                'CHEQUENO' => $value->CHEQUENO,
+                'CHEQUEDATETIME' => $value->CHEQUEDATE,
+                'CHEQUEAMOUNT' => $value->CHEQUEAMOUNT
+            );
+        }
+
+        return $data;
+    }
+
+
+
  
 }

@@ -337,33 +337,71 @@ app.controller('PageDashboardController',function ($rootScope, $q, $scope, $filt
                 }
             },
 
-        }).then(function (answer) {
-            
-            answer.forEach((v)=>{
-                
-                if( $scope.FORM.DETAILS.filter(v1 => v1.INVOICEID == v.ID).length == 0 ){
-                    $scope.FORM.DETAILS.push({
-                        ID: null,
-                        INVOICEID: v.ID,
-                        INVOICENO: v.CSINO,
-                        INVOICEDATE: v.DELIVERYDATE,
-                        INVOICEAMOUNT: v.TOTALAMOUNT,
-                        AGING: v.AGING,
-                        PAIDAMOUNT: v.PAIDAMOUNT,
-                        EWTAMOUNT: 0,
-                        PAYAMOUNT: v.TOTALAMOUNT - v.PAIDAMOUNT,
-                        NETAMOUNT: 0,
-                        CANCELLED: false
-                    })
-                }                
-            })
+        }).then(function (answer) {           
 
-            $scope.Calc_Detail();
 
         }, function () {
            
         });
     }
+
+    $scope.View_Undeposited = function(){
+        $mdDialog.show({
+            templateUrl: 'views/dialog_preview_undeposited.html',
+            locals:{
+                SEARCH : Global.Form_Date_String_Format($scope.search)
+            },
+            clickOutsideToClose: true,
+            fullscreen: true,
+
+            controller: function($scope, $mdDialog, $filter, SEARCH, Global){
+
+                $scope.isLoading = true;
+                $scope.total = 0;
+               
+                $scope.data = [];
+ 
+                $scope.Init = function(){
+
+                    $scope.isLoading = true;
+
+                    $http.post( Global.BaseUrl('dashboard/undeposited-list'), SEARCH , Global.httpConfig ).then(function(response){
+                
+                        $scope.isLoading = false;
+            
+                        $scope.data = response.data;
+                        
+                        $scope.data.forEach((v)=>{
+                            if(typeof v.CHEQUEDATETIME != 'object'){ v.CHEQUEDATETIME = new Date(v.CHEQUEDATETIME); }
+
+                            v.CHEQUEAMOUNT = v.CHEQUEAMOUNT == null ? 0 : parseFloat(v.CHEQUEAMOUNT);
+
+                            $scope.total += v.CHEQUEAMOUNT;
+                        })
+            
+                    }, function(err){
+                        Global.Alert(err.statusText,'System');
+                        $scope.cancel();
+                    })
+
+
+                }
+
+                $scope.cancel = function () {
+                  $mdDialog.cancel();
+                }
+            },
+
+        }).then(function (answer) {           
+
+
+        }, function () {
+           
+        });
+    }
+
+
+
 
     $scope.Init = function(){
         
