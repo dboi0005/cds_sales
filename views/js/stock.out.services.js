@@ -151,6 +151,60 @@ app.factory('StockOutServices',function ($http, $mdDialog, Global ) {
                 Global.Alert(err);
                 return false;
             })
+        },
+        Preview_Pending_Order: function(){
+
+            $mdDialog.show({
+                templateUrl: 'views/dialog_preview_stockout_pending_order.html',
+                locals:{ },
+                clickOutsideToClose: true,
+                fullscreen: true,
+    
+                controller: function($scope, $mdDialog, $filter, Global){
+    
+                    $scope.isLoading = true;
+                    $scope.total = 0;
+                   
+                    $scope.data = [];
+     
+                    $scope.Init = function(){
+    
+                        $scope.isLoading = true;
+
+                        $http.get(Global.BaseUrl('inventory/stockout/pending-order-items'), Global.AjaxConfig()).then(function(response){      
+                            $scope.isLoading = false;
+                
+                            $scope.data = response.data;
+                        
+                            $scope.data.forEach((v)=>{
+                                if(typeof v.POSTEDDATETIME != 'object'){ v.POSTEDDATETIME = new Date(v.POSTEDDATETIME); }
+
+                                v.QUANTITY = v.QUANTITY == null ? 0 : parseInt(v.QUANTITY);
+                                v.STOCK_QUANTITY = v.STOCK_QUANTITY == null ? 0 : parseInt(v.STOCK_QUANTITY);
+
+                                $scope.total += v.QUANTITY - v.STOCK_QUANTITY;
+                            })
+               
+                        }, function(err){
+                            Global.Alert(err);
+                            $scope.cancel();
+                        })
+                    }
+    
+
+                    $scope.cancel = function () {
+                      $mdDialog.cancel();
+                    }
+                },
+    
+            }).then(function (answer) {           
+    
+    
+            }, function () {
+               
+            });
+
+            
         }
     }
 })

@@ -28,7 +28,11 @@
                 </div>
     
                 <div ng-if="Me().isAdmin || Me().isPurchasing" class="new-btn-wrapper">
+                    <md-button ng-click="View_Pending()" class="md-stroked md-primary">Pending Order</md-button>
                     <md-button ng-click="New()" class="md-stroked md-primary">New</md-button>
+                    <md-button ng-click="View_Pending()" class="md-fab md-mini md-primary m-0 mb-2">
+                        <md-icon class="material-icons">pending</md-icon>
+                    </md-button>
                     <md-button ng-click="New()" class="md-fab md-mini md-primary m-0">
                         <md-icon class="material-icons">add</md-icon>
                     </md-button>

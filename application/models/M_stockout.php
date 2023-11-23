@@ -387,4 +387,23 @@ class M_stockout extends CI_Model{
 
     }
 
+
+
+    public function Pending_Order_Items(){
+
+        $sql = $this->db->query("SELECT O.ID, O.PONO, O.POSTEDDATETIME, 
+                C.ACRONYM, C.CUSTOMERNAME,
+                I.ITEM_NAME, OD.QUANTITY, SUM(SD.QUANTITY) AS STOCK_QUANTITY
+            FROM orders O 
+            INNER JOIN customers C ON C.ID = O.CUSTOMERID
+            INNER JOIN orderdetails OD ON OD.HEADERID = O.ID 
+            INNER JOIN items I ON I.ID = OD.ITEMID
+            LEFT JOIN stockoutdetails SD ON SD.SODID = OD.ID AND SD.CANCELLED=0
+            WHERE O.POSTED=1 AND OD.CANCELLED=0 AND OD.ISOUT=0 
+            GROUP BY OD.ID
+            ORDER BY O.POSTEDDATETIME DESC")->result();
+
+        return $sql;        
+    }
+
 }

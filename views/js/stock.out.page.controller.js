@@ -99,6 +99,9 @@ app.controller('PageStockOutController',function ($scope, $filter, $http, $locat
     }
 
 
+    $scope.View_Pending = function(){
+        StockOutServices.Preview_Pending_Order();
+    }
 
     $scope.Init = function(){
        

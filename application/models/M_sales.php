@@ -152,6 +152,19 @@ class M_sales extends CI_Model{
             $custQry = "";
         }
 
+        if( $_POST['paidStatus'] == 'PAID' ){
+            $paidQry = " AND I.ISPAID=1 ";
+        }
+        else if( $_POST['paidStatus'] == 'PARTIAL' ){
+            $paidQry = " AND I.ISPAID=0 AND I.ISPARTIAL=1  ";
+        }
+        else if( $_POST['paidStatus'] == 'UNPAID' ){
+            $paidQry = " AND I.ISPAID=0   ";
+        }
+        else{
+            $paidQry = "";
+        }
+
         $sql = $this->db->query("SELECT I.ID, I.CSINO, I.DELIVERYDATE, I.TOTALVATAMOUNT, I.TOTALNETOFVAT, I.TOTALAMOUNT,
             C.CUSTOMERNAME,
             U.NAME AS SALESREPNAME, U.DESIGNATION, U.AVATAR, U.FLCHAR,
@@ -169,6 +182,7 @@ class M_sales extends CI_Model{
             WHERE I.DELIVERYDATE BETWEEN ? AND ? 
             AND (I.CSINO = ? OR U.NAME LIKE ? )
             $custQry
+            $paidQry
             AND I.POSTED=1 AND  I.CANCELLED=0 
             ORDER BY U.NAME, C.CUSTOMERNAME, I.DELIVERYDATE, I.CSINO ",$arrayData)->result();
 

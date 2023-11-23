@@ -43,6 +43,10 @@ class Inventory extends CI_Controller {
 				$this->load->model('report/M_report_stockout');
 				$this->M_report_stockout->Index($i3); 
 			}	
+			else if( $i1 == 'stockout' && $i2 == 'pending-order-items' ){
+				$this->load->model('m_stockout');
+				echo json_encode($this->m_stockout->Pending_Order_Items()); 
+			}	
 		}	
 	}
 

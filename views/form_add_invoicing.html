@@ -183,9 +183,9 @@
                                                 </md-input-container>
                                             </td>
                                             <td>
-                                                <div ng-if="!FORM.isDI  " class="p-2 text-right">{{A.PRICE|number:2}}</div>
-
-                                                <md-input-container ng-if="FORM.isDI">
+                                                <!-- <div ng-if="!FORM.isDI  " class="p-2 text-right">{{A.PRICE|number:2}}</div> -->
+                                                <!-- ng-if="FORM.isDI" -->
+                                                <md-input-container >
                                                     <input ng-model="A.PRICE" type="number" ng-change="Calc_Detail();" ng-disabled="Is_Read_Only() || A.CANCELLED" aria-label="Quanatity" min="0" step="0.01" required>
                                                 </md-input-container>
                                             </td>

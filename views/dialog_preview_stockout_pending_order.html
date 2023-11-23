@@ -1,0 +1,59 @@
+<md-dialog aria-label="Pending Orders" ng-init="Init()" class="dialog-md">
+    <md-toolbar>
+        <div class="md-toolbar-tools" layout-align="space-between center">  
+            <h2>Pending Orders</h2>
+
+            <md-button ng-click="cancel()" class="md-icon-button">
+                <md-icon  class="material-icons">close</md-icon>
+            </md-button>
+        </div>
+    </md-toolbar>
+    <md-dialog-content>
+        <div class="primary-loading" ng-show="isLoading">
+            <md-progress-circular class="circular-loading" md-mode="query"></md-progress-circular>
+        </div>
+
+        <md-input-container md-no-float	class="mt-0 md-block">
+            <input ng-model="searchText" ng-model-options="{debounce: 200}" type="search" placeholder="Search">
+            <md-button ng-click="searchText='';" class="md-icon-button right-btn" >
+                <md-icon>close</md-icon>
+            </md-button>
+        </md-input-container>
+
+        <div class="table-responsive dialog-full-table1 scroll" >
+            <table class="mdl-data-table fixed">
+                <thead>
+                    <tr>
+                        <th>SI.ID</th>
+                        <th>PO#</th>
+                        <th>DATE</th>
+                        <th>Client</th>
+                        <th>Item</th>
+                        <th>Qty</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="(key, A) in data | filter: searchText">
+                        <td>{{A.ID}}</td>
+                        <td>{{A.PONO}}</td>
+                        <td>{{A.POSTEDDATETIME|date:'MM/dd/y'}}</td>
+                        <td>{{A.ACRONYM ? A.ACRONYM : A.CUSTOMERNAME}}</td>
+                        <td>{{A.ITEM_NAME}}</td>
+
+                        <td>
+                            <div class="text-center">{{A.STOCK_QUANTITY}}/{{A.QUANTITY}}</div>
+                        </td>
+                    </tr>
+                    <tr ng-if="data.length == 0">
+                        <td colspan="20" ><div class="text-center p-3">No Data</div></td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="5">{{data.length}}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </md-dialog-content>
+  </md-dialog>

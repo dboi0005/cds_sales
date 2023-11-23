@@ -1,7 +1,7 @@
 <section ng-controller="PageSalesARAgingController" ng-init="Init();"> 
  
     <form ng-submit="Search_Form()">
-        <div class="container-md md-padding pt-0">
+        <div class="container md-padding pt-0">
 
             <div class="search-panel" ng-class="{isOpen: search.isView}">
                 <div class="search-fields">
@@ -18,6 +18,15 @@
                             </md-select-header>
                             <md-option ng-value="null">All Client</md-option>
                             <md-option ng-repeat="(key, A) in CustomerServices_List() | filter: search.customerName" ng-value="A.ID">{{A.CUSTOMERNAME}}</md-option>
+                        </md-select>
+                    </md-input-container>  
+
+                    <md-input-container md-no-float >
+                        <md-select ng-model="search.paidStatus"  name="paidStatus" >
+                            <md-option value="ALL">All</md-option>
+                            <md-option value="PAID">PAID</md-option>
+                            <md-option value="UNPAID">UN-PAID</md-option>
+                            <md-option value="PARTIAL">PARTIAL</md-option>
                         </md-select>
                     </md-input-container>   
                   
@@ -42,7 +51,7 @@
     </form>
 
 
-    <div class="container-md md-padding py-0">
+    <div class="container md-padding py-0">
 
         <md-card class="m-0">
             <div class="table-responsive scroll" style="max-height: calc(100vh - 170px);">
@@ -52,12 +61,13 @@
                             <th>Invoice Date</th>
                             <th>Invoice No.</th>
                             <th>Amount</th>
-                            <th>Paid</th>
                             <th>0 - 30 Days</th>
                             <th>31 - 60 Days</th>
                             <th>61 - 90 Days</th>
                             <th>90 Days Over</th>
                             <th>Aging</th>
+                            <th>Paid</th>
+                            <th>Balance</th>
                         </tr>
                     </thead>
                     <tbody ng-repeat="(key, A) in data  ">
@@ -85,24 +95,22 @@
                             <td>{{B.DELIVERYDATE|date:'M/d/y'}}</td>
                             <td>{{B.CSINO}}</td>
                             <td><div class="text-right">{{B.TOTALAMOUNT|number:2}}</div></td>
-                            <td>
-                                <div ng-if="B.PAIDAMOUNT" class="text-right">
-                                    <md-button ng-click="View_OR_Logs(B.ID)" class="md-primary md-link">{{B.PAIDAMOUNT|number:2}} </md-button>
-                                </div>
-                            </td>
                             <td><div ng-if="B.DAYS030" class="text-right">{{B.DAYS030|number:2}}</div></td>
                             <td><div ng-if="B.DAYS3160" class="text-right">{{B.DAYS3160|number:2}}</div></td>
                             <td><div ng-if="B.DAYS6190" class="text-right">{{B.DAYS6190|number:2}}</div></td>
                             <td><div ng-if="B.DAYS91OVER" class="text-right">{{B.DAYS91OVER|number:2}}</div></td>
                             <td><div ng-if="B.AGING" class="text-center">{{B.AGING|number:0}}</div></td>
+                            <td>
+                                <div ng-if="B.PAIDAMOUNT" class="text-right">
+                                    <md-button ng-click="View_OR_Logs(B.ID)" class="md-primary md-link">{{B.PAIDAMOUNT|number:2}} </md-button>
+                                </div>
+                            </td>
+                            <td><div ng-if="B.BALANCE" class="text-right">{{B.BALANCE|number:2}}</div></td>
                         </tr>
                         <tr  md-colors="{background: 'grey-200'}">
                             <td colspan="2">No. <i>{{A.sub_Count|number:0}}</i></td>
                             <td>
                                 <div class="text-right"><i>{{A.sub_Amt|number:2}}</i></div>
-                            </td>
-                            <td>
-                                <div ng-if="A.sub_Paid" class="text-right"><i>{{A.sub_Paid|number:2}}</i></div>
                             </td>
                             <td>
                                 <div ng-if="A.sub_030" class="text-right"><i>{{A.sub_030|number:2}}</i></div>
@@ -116,22 +124,25 @@
                             <td>
                                 <div ng-if="A.sub_91over" class="text-right"><i>{{A.sub_91over|number:2}}</i></div>
                             </td>
-                            <td></td>
+                            <td> <!-- AGING --> </td>
+                            <td>
+                                <div ng-if="A.sub_Paid" class="text-right"><i>{{A.sub_Paid|number:2}}</i></div>
+                            </td>
+                            <td>
+                                <div ng-if="A.sub_Bal" class="text-right"><i>{{A.sub_Bal|number:2}}</i></div>
+                            </td>
                         </tr>
                     </tbody>
                     <tbody ng-if="data.length == 0">
                         <tr>
-                            <td colspan="10">No Data</td>
+                            <td colspan="11">No Data</td>
                         </tr>
                     </tbody>
                     <tfoot>
                         <tr>
                             <td colspan="2">No.{{summary.total_Count|number:0}}</td>
                             <td>
-                                <div ng-if="summary.total_Paid" class="text-right">{{summary.total_Amt|number:2}}</div>
-                            </td>
-                            <td>
-                                <div ng-if="summary.total_Paid" class="text-right">{{summary.total_Paid|number:2}}</div>
+                                <div ng-if="summary.total_Amt" class="text-right">{{summary.total_Amt|number:2}}</div>
                             </td>
                             <td>
                                 <div ng-if="summary.total_030" class="text-right">{{summary.total_030|number:2}}</div>
@@ -146,6 +157,12 @@
                                 <div ng-if="summary.total_91over" class="text-right">{{summary.total_91over|number:2}}</div>
                             </td>
                             <td></td>
+                            <td>
+                                <div ng-if="summary.total_Paid" class="text-right">{{summary.total_Paid|number:2}}</div>
+                            </td>
+                            <td>
+                                <div ng-if="summary.total_Bal" class="text-right">{{summary.total_Bal|number:2}}</div>
+                            </td>
                         </tr>
                     </tfoot>
                 </table>

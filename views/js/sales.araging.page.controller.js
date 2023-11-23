@@ -16,7 +16,8 @@ app.controller('PageSalesARAgingController',function ($scope, $filter, $q, $http
         name: '',
         customerName: '',
         className: '',
-        isView: false
+        isView: false,
+        paidStatus: 'ALL'
     }
 
 
@@ -26,6 +27,7 @@ app.controller('PageSalesARAgingController',function ($scope, $filter, $q, $http
         total_Count: 0,
         total_Amt: 0,
         total_Paid: 0,
+        total_Bal: 0,
         total_030: 0,
         total_3160: 0,
         total_6190: 0,
@@ -91,6 +93,7 @@ app.controller('PageSalesARAgingController',function ($scope, $filter, $q, $http
                             TOTALNETOFVAT: v.TOTALNETOFVAT,
                             TOTALAMOUNT: v.TOTALAMOUNT,
                             PAIDAMOUNT: v.PAIDAMOUNT,
+                            BALANCE: v.TOTALAMOUNT - v.PAIDAMOUNT,
                             DAYS030: 0,
                             DAYS3160: 0,
                             DAYS6190: 0,
@@ -98,6 +101,7 @@ app.controller('PageSalesARAgingController',function ($scope, $filter, $q, $http
                         }],
                         sub_Count: 0,
                         sub_Amt: 0,
+                        sub_Bal: 0,
                         sub_Paid: 0,
                         sub_030: 0,
                         sub_3160: 0,
@@ -126,6 +130,7 @@ app.controller('PageSalesARAgingController',function ($scope, $filter, $q, $http
         $scope.summary.total_Count = 0;  
         $scope.summary.total_Amt = 0;  
         $scope.summary.total_Paid = 0;  
+        $scope.summary.total_Bal = 0;  
         $scope.summary.total_030 = 0;  
         $scope.summary.total_3160 = 0;  
         $scope.summary.total_6190 = 0;  
@@ -136,6 +141,7 @@ app.controller('PageSalesARAgingController',function ($scope, $filter, $q, $http
             v.sub_Count = 0;
             v.sub_Amt = 0;
             v.sub_Paid = 0;
+            v.sub_Bal = 0;
             v.sub_030 = 0;
             v.sub_3160 = 0;
             v.sub_6190 = 0;
@@ -161,6 +167,7 @@ app.controller('PageSalesARAgingController',function ($scope, $filter, $q, $http
                 v.sub_Count += 1;
                 v.sub_Amt += v1.TOTALAMOUNT;
                 v.sub_Paid += v1.PAIDAMOUNT;
+                v.sub_Bal += v1.BALANCE;
                 v.sub_030 += v1.DAYS030;
                 v.sub_3160 += v1.DAYS3160;
                 v.sub_6190 += v1.DAYS6190;
@@ -169,6 +176,7 @@ app.controller('PageSalesARAgingController',function ($scope, $filter, $q, $http
                 $scope.summary.total_Count += 1;
                 $scope.summary.total_Amt += v1.TOTALAMOUNT;
                 $scope.summary.total_Paid += v1.PAIDAMOUNT;
+                $scope.summary.total_Bal += v1.BALANCE;
                 $scope.summary.total_030 += v1.DAYS030;
                 $scope.summary.total_3160 += v1.DAYS3160;
                 $scope.summary.total_6190 += v1.DAYS6190;
