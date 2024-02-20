@@ -29,7 +29,7 @@
 
                     <md-input-container>
                         <label for="">Item</label>
-                        <md-select ng-model="FORM.ITEMID" name="ITEMID" ng-blur="search_ITEMNAME='';" ng-disabled="FORM.readOnly" aria-label="Item" required>
+                        <md-select ng-model="FORM.ITEMID" name="ITEMID" ng-blur="search_ITEMNAME='';" ng-change="Find_Cost()" ng-disabled="FORM.readOnly" aria-label="Item" required>
                             <md-select-header>
                                 <input ng-model="search_ITEMNAME" ng-keydown="$event.stopPropagation()" type="search" placeholder="Search" class="md-text" aria-label="Search item"> 
                               </md-select-header>
@@ -44,12 +44,16 @@
                                        
 
                     <div layout="row" class="my-3">
-                        <md-input-container >
-                            <input ng-model="FORM.COST" ng-change="Calc_Markup()" name="COST" type="number" placeholder="Cost" ng-disabled="FORM.readOnly" min="0" step="0.01" required autocomplete="doNotAutoComplete">
+                        <!-- <md-input-container >
+                            <input ng-model="FORM.COST" name="COST" type="number" placeholder="Cost" ng-disabled="FORM.readOnly" min="0" step="0.01" readonly autocomplete="doNotAutoComplete">
                             <div ng-messages="fform.COST.$error" role="alert" md-auto-hide="false">
                                 <div ng-message="required">Required</div>
                             </div>
-                        </md-input-container>
+                        </md-input-container> -->
+                        <div>
+                            <label for="">Cost</label>
+                            <p>{{FORM.COST|number:2}}</p>
+                        </div>
                         
                         <md-input-container >
                             <input ng-model="FORM.PRICE" ng-change="Calc_Markup()" name="PRICE" type="number" placeholder="Price" ng-disabled="FORM.readOnly" min="0" step="0.01" required autocomplete="doNotAutoComplete">
@@ -68,7 +72,7 @@
 
                     <div layout="row" class="mb-3">
                         <md-checkbox ng-model="FORM.VAT" ng-change="Calc_Markup()">VAT</md-checkbox>
-
+                        
                         <md-input-container >
                             <input ng-model="FORM.VATVALUE" name="VATVALUE" type="number" placeholder="Percent" ng-disabled="!FORM.VAT || FORM.readOnly" min="0" step="0.01" ng-required="FORM.VAT" autocomplete="doNotAutoComplete">
                             <div ng-messages="fform.VATVALUE.$error" role="alert" md-auto-hide="false">

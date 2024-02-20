@@ -1,0 +1,112 @@
+<md-dialog aria-label="Pending Orders" ng-init="Init()" class="dialog-md">
+    <md-toolbar>
+        <div class="md-toolbar-tools" layout-align="space-between center">  
+            <h2>Pending Invoice</h2>
+
+            <md-button ng-click="cancel()" class="md-icon-button">
+                <md-icon  class="material-icons">close</md-icon>
+            </md-button>
+        </div>
+    </md-toolbar>
+    <md-dialog-content>
+        <div class="primary-loading" ng-show="isLoading">
+            <md-progress-circular class="circular-loading" md-mode="query"></md-progress-circular>
+        </div>
+
+        <div layout="column" layout-gt-xs="row" layout-align-gt-xs="space-between center">
+            <div layout="row" layout-align="start center">
+                <md-input-container md-no-float flex>
+                    <input ng-model="dateFrom" type="date" placeholder="Date From" required>
+                </md-input-container>
+                <md-input-container md-no-float flex>
+                    <input ng-model="dateTo" type="date" placeholder="Date To" required>
+                </md-input-container>
+                <md-button type="button" ng-click="Init()" class="md-icon-button md-primary">
+                    <md-icon class="material-icons">search</md-icon>
+                </md-button>
+            </div>
+
+            <div layout="row" layout-align="start center">
+                <md-input-container md-no-float flex>
+                    <input ng-model="searchText" ng-model-options="{debounce: 500}" type="search" placeholder="Search">
+                </md-input-container>
+                
+                <md-checkbox ng-model="isSummary" ng-change="Init_Summary()" class="pr-3">Summary</md-checkbox>
+            </div>            
+        </div>
+
+        <div class="table-responsive dialog-full-table1 scroll" >
+            <table ng-if="!isSummary" class="mdl-data-table fixed">
+                <thead>
+                    <tr>
+                        <th>SI.ID</th>
+                        <th>PO#</th>
+                        <th>PO DATE</th>
+                        <th>Client</th>
+                        <th>Item</th>
+                        <th>UOM</th>
+                        <th>Qty</th>
+                        <th>Amount</th>
+                        <th>Invoice Qty</th>
+                        <th>Invoice Amt</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="(key, A) in data | filter: searchText">
+                        <td>{{A.ID}}</td>
+                        <td>{{A.PONO}}</td>
+                        <td>{{A.PODATE|date:'MM/dd/y'}}</td>
+                        <td>{{A.ACRONYM ? A.ACRONYM : A.CUSTOMERNAME}}</td>
+                        <td>{{A.ITEM_NAME}}</td>
+                        <td>{{A.CODE}}</td>
+
+                        <td class="text-center">{{A.QUANTITY|number:0}}</td>
+                        <td class="text-right">{{A.AMOUNT|number:2}}</td>
+                        <td class="text-center">{{A.INVOICE_QTY|number:0}}</td>
+                        <td class="text-right">{{A.INVOICE_AMOUNT|number:2}}</td>
+                    </tr>
+                    <tr ng-if="data.length == 0">
+                        <td colspan="20" ><div class="text-center p-3">No Data</div></td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="6">{{data.length}}</td>
+                        <td class="text-center">{{totalQty|number:0}}</td>
+                        <td class="text-right">{{totalAmt|number:2}}</td>
+                        <td class="text-center">{{totalInvoiceQty|number:0}}</td>
+                        <td class="text-right">{{totalInvoiceAmt|number:2}}</td>
+                    </tr>
+                </tfoot>
+            </table>
+            <table ng-if="isSummary" class="mdl-data-table fixed">
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>UOM</th>
+                        <th>Qty</th>
+                        <th>Invoice</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr ng-repeat="(key, A) in summaryData | filter: searchText">
+                        <td>{{A.ITEM_NAME}}</td>
+                        <td>{{A.CODE}}</td>
+                        <td class="text-center">{{A.QUANTITY|number:0}}</td>
+                        <td class="text-center">{{A.INVOICE_QTY|number:0}}</td>
+                    </tr>
+                    <tr ng-if="summaryData.length == 0">
+                        <td colspan="20" ><div class="text-center p-3">No Data</div></td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="2">{{summaryData.length}}</td>
+                        <td class="text-center">{{totalSumQty|number:0}}</td>
+                        <td class="text-center">{{totalSumInvoiceQty|number:0}}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </md-dialog-content>
+  </md-dialog>

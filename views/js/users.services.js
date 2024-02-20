@@ -11,9 +11,9 @@ app.factory('UsersServices',function ($http, Global ) {
         detail.ID  = parseInt(detail.ID);
         detail.USERCATEGORIESID = parseInt(detail.USERCATEGORIESID);
 
-        if( detail.USERCATEGORIESID == 1 ){ detail.isSales = true;  } else { detail.isSales = false; }
-        if( detail.USERCATEGORIESID == 2 ){ detail.isAccounting = true;  } else { detail.isAccounting = false; }
-        if( detail.USERCATEGORIESID == 3 ){ detail.isAdmin = true;  } else { detail.isAdmin = false; }
+        if( detail.USERCATEGORIESID == 1 || detail.USERLEVEL == 'SALES' ){ detail.isSales = true;  } else { detail.isSales = false; }
+        if( detail.USERCATEGORIESID == 2 || detail.USERLEVEL == 'ACCOUNTING' ){ detail.isAccounting = true;  } else { detail.isAccounting = false; }
+        if( detail.USERCATEGORIESID == 3 || detail.USERLEVEL == 'ADMINISTRATOR' ){ detail.isAdmin = true;  } else { detail.isAdmin = false; }
         if( detail.USERCATEGORIESID == 4 ){ detail.isEngineer = true;  } else { detail.isEngineer = false; }
         if( detail.USERCATEGORIESID == 5 ){ detail.isLogistics = true;  } else { detail.isLogistics = false; }
 

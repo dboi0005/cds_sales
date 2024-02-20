@@ -33,18 +33,27 @@ app.controller('FormPriceController',function ($scope, $http, $element, $q, $rou
     }
 
 
+    $scope.Find_Cost = function(){
+        ItemsServices.List().forEach((v)=>{
+            if( v.ID == $scope.FORM.ITEMID){
+                $scope.FORM.COST = v.COSTING;
+            }
+        })
+    }
+
 
     $scope.Calc_Markup = function(){
 
         // for getting percent mark up
         // (price - cost) / price x 100;
+        $scope.Find_Cost();
+
         var for_cost  = $scope.FORM.PRICE.decimal - $scope.FORM.COST.decimal;
         var for_price = ((for_cost.decimal / $scope.FORM.PRICE.decimal) * 100).decimal;
 
         $scope.FORM.PERCENTMARKUP = for_price;
 
         if( !$scope.FORM.VAT ){ $scope.FORM.VATVALUE = 0; }
-
     }
 
 
@@ -106,6 +115,8 @@ app.controller('FormPriceController',function ($scope, $http, $element, $q, $rou
                         $scope.FORM = response;
                         $scope.FORM.isSubmit = false;
                         $scope.FORM.readOnly = false;
+
+                        $scope.Find_Cost();
 
                         $scope.Privilege();
                     }

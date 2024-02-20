@@ -32,6 +32,8 @@ app.controller('PageSalesARAgingController',function ($scope, $filter, $q, $http
         total_3160: 0,
         total_6190: 0,
         total_91over: 0,
+        total_Post: 0,
+        total_Unpost: 0
     }
 
     $scope.Search_Form = function(){
@@ -53,6 +55,8 @@ app.controller('PageSalesARAgingController',function ($scope, $filter, $q, $http
                 v.TOTALAMOUNT = v.TOTALAMOUNT != null ? parseFloat(v.TOTALAMOUNT).decimal : 0;
                 v.PAIDAMOUNT = v.PAIDAMOUNT != null ? parseFloat(v.PAIDAMOUNT).decimal : 0;
 
+                v.POSTED = parseInt(v.POSTED) == 1 ? true : false;
+
                 v.AVATAR = Global.Avatar_Check(v.AVATAR);
                 
                 if( $scope.data.filter(v1 => v1.CUSTOMERNAME == v.CUSTOMERNAME && v1.SALESREPNAME == v.SALESREPNAME).length > 0 ){
@@ -72,6 +76,7 @@ app.controller('PageSalesARAgingController',function ($scope, $filter, $q, $http
                                 DAYS3160: 0,
                                 DAYS6190: 0,
                                 DAYS91OVER: 0,
+                                POSTED: v.POSTED
                             })
                         }
                     })
@@ -98,6 +103,7 @@ app.controller('PageSalesARAgingController',function ($scope, $filter, $q, $http
                             DAYS3160: 0,
                             DAYS6190: 0,
                             DAYS91OVER: 0,
+                            POSTED: v.POSTED
                         }],
                         sub_Count: 0,
                         sub_Amt: 0,
@@ -135,6 +141,8 @@ app.controller('PageSalesARAgingController',function ($scope, $filter, $q, $http
         $scope.summary.total_3160 = 0;  
         $scope.summary.total_6190 = 0;  
         $scope.summary.total_91over = 0;  
+        $scope.summary.total_Post = 0;
+        $scope.summary.total_Unpost = 0;
         
         $scope.data.forEach((v)=>{
 
@@ -181,6 +189,9 @@ app.controller('PageSalesARAgingController',function ($scope, $filter, $q, $http
                 $scope.summary.total_3160 += v1.DAYS3160;
                 $scope.summary.total_6190 += v1.DAYS6190;
                 $scope.summary.total_91over += v1.DAYS91OVER;
+
+                if( v1.POSTED ){ $scope.summary.total_Post += 1; }
+                else{ $scope.summary.total_Unpost += 1; }
             })            
         })
     }

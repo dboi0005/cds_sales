@@ -333,4 +333,64 @@ class M_invoicing extends CI_Model{
         return $data;
     }
 
+
+    public function Pending_Invoice_Items(){
+
+        $data = array();
+
+        $sql = $this->db->query("SELECT O.ID, OD.ITEMID, O.PONO, O.PODATE, 
+                C.ACRONYM, C.CUSTOMERNAME,
+                I.ITEM_NAME, U.UNIT, U.CODE,
+                sum(OD.QUANTITY) AS QUANTITY, SUM(OD.AMOUNT) AS AMOUNT
+            FROM orders O 
+            INNER JOIN customers C ON C.ID = O.CUSTOMERID
+            INNER JOIN orderdetails OD ON OD.HEADERID = O.ID 
+            INNER JOIN items I ON I.ID = OD.ITEMID
+            LEFT JOIN unit U ON U.ID = I.UNITID 
+            WHERE O.POSTED=1 AND O.PODATE BETWEEN ? AND ? AND OD.CANCELLED=0 
+            AND NOT EXISTS(SELECT ID.ID FROM invoicingdetails ID WHERE ID.SOID=O.ID AND ID.ITEMID=OD.ITEMID AND ID.CANCELLED=0 ) 
+            GROUP BY OD.ID, OD.ITEMID
+            ORDER BY O.PODATE DESC",array(
+                date('Y-m-d',strtotime($_POST['dateFrom'])),  
+                date('Y-m-d',strtotime($_POST['dateTo'])),
+            ))->result();
+
+        foreach ($sql as $key => $value) {
+            $value->INVOICE_QTY = 0;
+            $value->INVOICE_AMOUNT = 0;
+
+            $data[] = $value;
+        }
+
+        $sql1 = $this->db->query("SELECT O.ID, OD.ITEMID, O.PONO, O.PODATE, 
+                C.ACRONYM, C.CUSTOMERNAME,
+                I.ITEM_NAME, U.UNIT, U.CODE,
+                sum(OD.QUANTITY) AS QUANTITY, SUM(OD.AMOUNT) AS AMOUNT,
+
+                (select SUM(ID.QUANTITY) FROM invoicingdetails ID WHERE ID.SOID=O.ID AND ID.ITEMID=OD.ITEMID AND ID.CANCELLED=0 LIMIT 1) AS INVOICE_QTY,
+                (select SUM(ID.AMOUNT) FROM invoicingdetails ID WHERE ID.SOID=O.ID AND ID.ITEMID=OD.ITEMID AND ID.CANCELLED=0 LIMIT 1) AS INVOICE_AMOUNT
+
+            FROM orders O 
+            INNER JOIN customers C ON C.ID = O.CUSTOMERID
+            INNER JOIN orderdetails OD ON OD.HEADERID = O.ID 
+            INNER JOIN items I ON I.ID = OD.ITEMID
+            LEFT JOIN unit U ON U.ID = I.UNITID 
+            WHERE O.POSTED=1 AND O.PODATE BETWEEN ? AND ? AND OD.CANCELLED=0 
+            AND EXISTS(SELECT ID.ID FROM invoicingdetails ID WHERE ID.SOID=O.ID AND ID.ITEMID=OD.ITEMID AND ID.CANCELLED=0 ) 
+            GROUP BY OD.ID, OD.ITEMID
+            ORDER BY O.PODATE DESC",array(
+                date('Y-m-d',strtotime($_POST['dateFrom'])),  
+                date('Y-m-d',strtotime($_POST['dateTo'])),
+            ))->result();
+
+        foreach ($sql1 as $key => $value) {
+
+            // only incomplete invoice
+            if( $value->QUANTITY != $value->INVOICE_QTY){
+                $data[] = $value;
+            }
+        }
+
+        return $data;        
+    }
 }

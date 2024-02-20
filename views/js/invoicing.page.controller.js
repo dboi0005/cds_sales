@@ -105,6 +105,10 @@ app.controller('PageInvoicingController',function ($scope, $location, $mdDialog,
         ReceiptServices.View_Invoice_OR_Logs(ID);
     }
 
+    $scope.View_Pending = function(){
+        InvoicingServices.Preview_Pending_Order($scope.search.dateFrom, $scope.search.dateTo);
+    }
+
     $scope.Init = function(){
 
        

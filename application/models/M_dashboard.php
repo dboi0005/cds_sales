@@ -37,58 +37,68 @@ class M_dashboard extends CI_Model{
 
             $orders = $this->db->query("SELECT COUNT(I.ID) AS TOTAL, SUM(I.TOTALAMOUNT) AS TOTALAMOUNT 
                 FROM orders I
-                WHERE I.POSTED=1 AND I.CANCELLED=0 AND DATE(I.PODATE) BETWEEN ? AND ? ".($this->session->isSales ? " AND I.ORDEREDBY=".$this->session->ID : ""), 
-                array($searchDate, $searchDateEnd))->row();        
+                WHERE I.POSTED=1 AND I.CANCELLED=0 AND DATE(I.PODATE) BETWEEN ? AND ? "
+                .($this->session->isSales ? " AND I.ORDEREDBY=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.ORDEREDBY=".$_POST['userID'] : "") )
+                , array($searchDate, $searchDateEnd))->row();        
             
             $orders1 = $this->db->query("SELECT SUM(I.TOTALAMOUNT) AS TOTALAMOUNT 
                 FROM orders I
-                WHERE I.POSTED=1 AND I.CANCELLED=0 AND DATE(I.PODATE) BETWEEN ? AND ? ".($this->session->isSales ? " AND I.ORDEREDBY=".$this->session->ID : ""), 
-                array($comDate, $comDateEnd))->row();        
+                WHERE I.POSTED=1 AND I.CANCELLED=0 AND DATE(I.PODATE) BETWEEN ? AND ? "
+                .($this->session->isSales ? " AND I.ORDEREDBY=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.ORDEREDBY=".$_POST['userID'] : "") )
+                ,array($comDate, $comDateEnd))->row();        
                     
 
             $sales = $this->db->query("SELECT COUNT(I.ID) AS TOTAL, SUM(I.TOTALAMOUNT) AS TOTALAMOUNT
                 FROM invoicing I 
-                WHERE I.POSTED=1 AND I.CANCELLED=0 AND DATE(I.DELIVERYDATE) BETWEEN ? AND ? ".($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ""),
-                array($searchDate, $searchDateEnd))->row();    
+                WHERE I.POSTED=1 AND I.CANCELLED=0 AND DATE(I.DELIVERYDATE) BETWEEN ? AND ? "
+                .($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : "") )
+                ,array($searchDate, $searchDateEnd))->row();    
 
             $sales1 = $this->db->query("SELECT SUM(I.TOTALAMOUNT) AS TOTALAMOUNT
                 FROM invoicing I
-                WHERE I.POSTED=1 AND I.CANCELLED=0 AND DATE(I.DELIVERYDATE) BETWEEN ? AND ? ".($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ""),
-                array($comDate, $comDateEnd))->row();      
+                WHERE I.POSTED=1 AND I.CANCELLED=0 AND DATE(I.DELIVERYDATE) BETWEEN ? AND ? "
+                .($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : "") )
+                ,array($comDate, $comDateEnd))->row();      
 
 
             $collection = $this->db->query("SELECT COUNT(I.ID) AS TOTAL, SUM(I.TOTALNETAMOUNT) AS TOTALNETAMOUNT
                 FROM receipt I
-                WHERE I.POSTED=1 AND I.CANCELLED=0 AND DATE(I.RECEIPTDATE) BETWEEN ? AND ? ".($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ""), 
-                array($searchDate, $searchDateEnd))->row();    
+                WHERE I.POSTED=1 AND I.CANCELLED=0 AND DATE(I.RECEIPTDATE) BETWEEN ? AND ? "
+                .($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : "") )
+                ,array($searchDate, $searchDateEnd))->row();    
 
             $collection1 = $this->db->query("SELECT SUM(I.TOTALNETAMOUNT) AS TOTALNETAMOUNT
                 FROM receipt I
-                WHERE I.POSTED=1 AND I.CANCELLED=0 AND DATE(I.RECEIPTDATE) BETWEEN ? AND ? ".($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ""), 
-                array($comDate, $comDateEnd))->row(); 
+                WHERE I.POSTED=1 AND I.CANCELLED=0 AND DATE(I.RECEIPTDATE) BETWEEN ? AND ? "
+                .($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : "") )
+                ,array($comDate, $comDateEnd))->row(); 
                 
 
             $deposited = $this->db->query("SELECT COUNT(I.ID) AS TOTAL, SUM(I.CHEQUEAMOUNT) AS TOTALAMOUNT
                 FROM receipt I
-                WHERE I.POSTED=1 AND I.CANCELLED=0 AND DATE(I.DEPOSITEDDATE) BETWEEN ? AND ? ".($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ""), 
-                array($searchDate, $searchDateEnd))->row();  
+                WHERE I.POSTED=1 AND I.CANCELLED=0 AND DATE(I.DEPOSITEDDATE) BETWEEN ? AND ? "
+                .($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : "") )
+                ,array($searchDate, $searchDateEnd))->row();  
             
             $depOther = $this->db->query("SELECT COUNT(D.ID) AS TOTAL, SUM(D.CHEQUEAMOUNT) AS TOTALAMOUNT
                 FROM receipt I
                 INNER JOIN receiptcheques D ON D.RECEIPTID = I.ID
-                WHERE I.POSTED=1 AND I.CANCELLED=0 AND D.CANCELLED=0 AND DATE(D.DEPOSITEDDATE) BETWEEN ? AND ? ".($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ""), 
-                array($searchDate, $searchDateEnd))->row();  
+                WHERE I.POSTED=1 AND I.CANCELLED=0 AND D.CANCELLED=0 AND DATE(D.DEPOSITEDDATE) BETWEEN ? AND ? "
+                .($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : "") )
+                ,array($searchDate, $searchDateEnd))->row();  
                 
             $deposited1 = $this->db->query("SELECT SUM(I.CHEQUEAMOUNT) AS TOTALAMOUNT
                 FROM receipt I
-                WHERE I.POSTED=1 AND I.CANCELLED=0 AND DATE(I.DEPOSITEDDATE) BETWEEN ? AND ? ".($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ""), 
-                array($comDate, $comDateEnd))->row();  
+                WHERE I.POSTED=1 AND I.CANCELLED=0 AND DATE(I.DEPOSITEDDATE) BETWEEN ? AND ? "
+                .($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : "") )
+                ,array($comDate, $comDateEnd))->row();  
                 
             $depOther1 = $this->db->query("SELECT SUM(D.CHEQUEAMOUNT) AS TOTALAMOUNT
                     FROM receipt I
                     INNER JOIN receiptcheques D ON D.RECEIPTID = I.ID
-                    WHERE I.POSTED=1 AND I.CANCELLED=0 AND D.CANCELLED=0 AND DATE(D.DEPOSITEDDATE) BETWEEN ? AND ? ".($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ""), 
-                    array($comDate, $comDateEnd))->row();  
+                    WHERE I.POSTED=1 AND I.CANCELLED=0 AND D.CANCELLED=0 AND DATE(D.DEPOSITEDDATE) BETWEEN ? AND ? "
+                    .($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : "") )
+                    ,array($comDate, $comDateEnd))->row();  
         }
         else{
             $orders = null;
@@ -156,34 +166,62 @@ class M_dashboard extends CI_Model{
                 INNER JOIN invoicingdetails D ON D.INVOICEID = A.ID
                 INNER JOIN items I ON I.ID = D.ITEMID
                 INNER JOIN machines M ON M.ID = I.MACHINEID
-                WHERE A.POSTED=1 AND A.CANCELLED=0 AND DATE(A.DELIVERYDATE) BETWEEN ? AND ? AND D.CANCELLED=0 ".($this->session->isSales ? " AND A.SALESREPID=".$this->session->ID : "")."
+                WHERE A.POSTED=1 AND A.CANCELLED=0 AND DATE(A.DELIVERYDATE) BETWEEN ? AND ? AND D.CANCELLED=0 "
+                .($this->session->isSales ? " AND A.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND A.SALESREPID=".$_POST['userID'] : "") ) ." 
                 GROUP BY M.MACHINE_NAME
                 ORDER BY SUM(D.AMOUNT) DESC", array($searchDate, $searchDateEnd ))->result(); 
 
-            $client = $this->db->query("SELECT C.CUSTOMERNAME, SUM(A.TOTALAMOUNT) AS TOTAL_AMOUNT
+            $client = $this->db->query("SELECT A.CUSTOMERID, C.CUSTOMERNAME, SUM(A.TOTALAMOUNT) AS TOTAL_AMOUNT
                 FROM invoicing A
                 INNER JOIN customers C ON C.ID = A.CUSTOMERID
-                WHERE A.POSTED=1 AND A.CANCELLED=0 AND DATE(A.DELIVERYDATE) BETWEEN ? AND ? ".($this->session->isSales ? " AND A.SALESREPID=".$this->session->ID : "")."
-                GROUP BY C.CUSTOMERNAME
+                WHERE A.POSTED=1 AND A.CANCELLED=0 AND DATE(A.DELIVERYDATE) BETWEEN ? AND ? "
+                .($this->session->isSales ? " AND A.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND A.SALESREPID=".$_POST['userID'] : "") )."
+                GROUP BY A.CUSTOMERID, C.CUSTOMERNAME
                 ORDER BY SUM(A.TOTALAMOUNT) DESC", array($searchDate, $searchDateEnd ))->result(); 
+
+            foreach ($client as $key => $value) {
+
+                $sql = $this->db->query("SELECT SUM(A.TOTALNETAMOUNT) AS TOTAL_AMOUNT
+                    FROM receipt A
+                    WHERE A.POSTED=1 AND A.CUSTOMERID=? AND A.CANCELLED=0 AND DATE(A.RECEIPTDATE) BETWEEN ? AND ?  ", 
+                    array($value->CUSTOMERID, $searchDate, $searchDateEnd ))->row(); 
+
+                if( $sql ){
+                    $value->COLLECTION_AMOUNT = $sql->TOTAL_AMOUNT;
+                }
+                else{
+                    $value->COLLECTION_AMOUNT = 0;
+                }
+            }
 
             $salesRep = $this->db->query("SELECT U.NAME AS SALESREPNAME, U.AVATAR, U.DESIGNATION, U.FLCHAR, SUM(A.TOTALAMOUNT) AS TOTAL_AMOUNT
                 FROM invoicing A
                 INNER JOIN users U ON U.ID = A.SALESREPID
-                WHERE A.POSTED=1 AND A.CANCELLED=0 AND DATE(A.DELIVERYDATE) BETWEEN ? AND ? ".($this->session->isSales ? " AND A.SALESREPID=".$this->session->ID : "")."
+                WHERE A.POSTED=1 AND A.CANCELLED=0 AND DATE(A.DELIVERYDATE) BETWEEN ? AND ? "
+                .($this->session->isSales ? " AND A.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND A.SALESREPID=".$_POST['userID'] : "") )."
                 GROUP BY A.SALESREPID
                 ORDER BY SUM(A.TOTALAMOUNT) DESC", array($searchDate, $searchDateEnd ))->result(); 
+
+            $collection = $this->db->query("SELECT U.NAME AS SALESREPNAME, U.AVATAR, U.DESIGNATION, U.FLCHAR, SUM(A.TOTALNETAMOUNT) AS TOTAL_AMOUNT
+                FROM receipt A
+                INNER JOIN users U ON U.ID = A.SALESREPID
+                WHERE A.POSTED=1 AND A.CANCELLED=0 AND DATE(A.RECEIPTDATE) BETWEEN ? AND ? "
+                .($this->session->isSales ? " AND A.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND A.SALESREPID=".$_POST['userID'] : "") )."
+                GROUP BY A.SALESREPID
+                ORDER BY SUM(A.TOTALNETAMOUNT) DESC", array($searchDate, $searchDateEnd ))->result(); 
         }
         else{
             $class = array();
             $client = array();
             $salesRep = array();
+            $collection = array();
         }
             
         return array(
             'CLASSIFICATION' => $class,
             'CLIENT' => $client,
-            'SALESREP' => $salesRep
+            'SALESREP' => $salesRep,
+            'COLLECTION' => $collection,
         );
 
     }
@@ -213,15 +251,18 @@ class M_dashboard extends CI_Model{
             $comDateEnd = date('Y-m-d',strtotime('-1 days '.$comDateEnd));
         }
 
-        $deposited = $this->db->query("SELECT I.ID, I.PAYMENTTYPE, I.BANKNAME, I.CHEQUENO, I.CHEQUEDATETIME, I.CHEQUEAMOUNT, I.DEPOSITEDDATE
+        $deposited = $this->db->query("SELECT I.ID, I.PAYMENTTYPE, I.BANKNAME, I.CHEQUENO, I.CHEQUEDATETIME, I.CHEQUEAMOUNT, I.DEPOSITEDDATE, C.CUSTOMERNAME
                 FROM receipt I
-                WHERE I.POSTED=1 AND I.CANCELLED=0 AND DATE(I.DEPOSITEDDATE) BETWEEN ? AND ? ".($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ""), 
-                array($searchDate, $searchDateEnd))->result(); 
+                INNER JOIN customers C ON C.ID = I.CUSTOMERID
+                WHERE I.POSTED=1 AND I.CANCELLED=0 AND DATE(I.DEPOSITEDDATE) BETWEEN ? AND ? "
+                .($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : "") )
+                ,array($searchDate, $searchDateEnd))->result(); 
                 
         foreach ($deposited as $key => $value) {
             $data[] = array(
                 'ID' => $value->ID,
                 'PAYMENTTYPE' => $value->PAYMENTTYPE,
+                'CUSTOMERNAME' => $value->CUSTOMERNAME,
                 'BANKNAME' => $value->BANKNAME,
                 'CHEQUENO' => $value->CHEQUENO,
                 'CHEQUEDATETIME' => $value->CHEQUEDATETIME,
@@ -230,16 +271,19 @@ class M_dashboard extends CI_Model{
             );
         }
             
-        $depOther = $this->db->query("SELECT I.ID, D.BANKNAME, D.CHEQUENO, D.CHEQUEDATE, D.CHEQUEAMOUNT, D.DEPOSITEDDATE
+        $depOther = $this->db->query("SELECT I.ID, D.BANKNAME, D.CHEQUENO, D.CHEQUEDATE, D.CHEQUEAMOUNT, D.DEPOSITEDDATE, C.CUSTOMERNAME
             FROM receipt I
+            INNER JOIN customers C ON C.ID = I.CUSTOMERID
             INNER JOIN receiptcheques D ON D.RECEIPTID = I.ID
-            WHERE I.POSTED=1 AND I.CANCELLED=0 AND D.CANCELLED=0 AND DATE(D.DEPOSITEDDATE) BETWEEN ? AND ? ".($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ""), 
-            array($searchDate, $searchDateEnd))->result(); 
+            WHERE I.POSTED=1 AND I.CANCELLED=0 AND D.CANCELLED=0 AND DATE(D.DEPOSITEDDATE) BETWEEN ? AND ? "
+            .($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : "") )
+            ,array($searchDate, $searchDateEnd))->result(); 
             
         foreach ($depOther as $key => $value) {
             $data[] = array(
                 'ID' => $value->ID,
                 'PAYMENTTYPE' => 'CHEQUE',
+                'CUSTOMERNAME' => $value->CUSTOMERNAME,
                 'BANKNAME' => $value->BANKNAME,
                 'CHEQUENO' => $value->CHEQUENO,
                 'CHEQUEDATETIME' => $value->CHEQUEDATE,
@@ -277,15 +321,18 @@ class M_dashboard extends CI_Model{
             $comDateEnd = date('Y-m-d',strtotime('-1 days '.$comDateEnd));
         }
 
-        $deposited = $this->db->query("SELECT I.ID, I.PAYMENTTYPE, I.BANKNAME, I.CHEQUENO, I.CHEQUEDATETIME, I.CHEQUEAMOUNT, I.DEPOSITEDDATE
+        $deposited = $this->db->query("SELECT I.ID, I.PAYMENTTYPE, I.BANKNAME, I.CHEQUENO, I.CHEQUEDATETIME, I.CHEQUEAMOUNT, I.DEPOSITEDDATE, C.CUSTOMERNAME
                 FROM receipt I
-                WHERE I.POSTED=1 AND I.CANCELLED=0 AND DATE(I.CHEQUEDATETIME) BETWEEN ? AND ?  AND I.DEPOSITEDDATE IS NULL ".($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ""), 
-                array($searchDate, $searchDateEnd))->result(); 
+                INNER JOIN customers C ON C.ID = I.CUSTOMERID
+                WHERE I.POSTED=1 AND I.CANCELLED=0 AND DATE(I.CHEQUEDATETIME) BETWEEN ? AND ?  AND I.DEPOSITEDDATE IS NULL "
+                .($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : "") )
+                ,array($searchDate, $searchDateEnd))->result(); 
                 
         foreach ($deposited as $key => $value) {
             $data[] = array(
                 'ID' => $value->ID,
                 'PAYMENTTYPE' => $value->PAYMENTTYPE,
+                'CUSTOMERNAME' => $value->CUSTOMERNAME,
                 'BANKNAME' => $value->BANKNAME,
                 'CHEQUENO' => $value->CHEQUENO,
                 'CHEQUEDATETIME' => $value->CHEQUEDATETIME,
@@ -294,16 +341,19 @@ class M_dashboard extends CI_Model{
         }
 
             
-        $depOther = $this->db->query("SELECT I.ID, D.BANKNAME, D.CHEQUENO, D.CHEQUEDATE, D.CHEQUEAMOUNT, D.DEPOSITEDDATE
+        $depOther = $this->db->query("SELECT I.ID, D.BANKNAME, D.CHEQUENO, D.CHEQUEDATE, D.CHEQUEAMOUNT, D.DEPOSITEDDATE, C.CUSTOMERNAME
             FROM receipt I
+            INNER JOIN customers C ON C.ID = I.CUSTOMERID
             INNER JOIN receiptcheques D ON D.RECEIPTID = I.ID
-            WHERE I.POSTED=1 AND I.CANCELLED=0 AND D.CANCELLED=0 AND DATE(D.CHEQUEDATE) BETWEEN ? AND ? AND D.DEPOSITEDDATE IS NULL ".($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ""), 
-            array($searchDate, $searchDateEnd))->result(); 
+            WHERE I.POSTED=1 AND I.CANCELLED=0 AND D.CANCELLED=0 AND DATE(D.CHEQUEDATE) BETWEEN ? AND ? AND D.DEPOSITEDDATE IS NULL "
+            .($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : "") )
+            ,array($searchDate, $searchDateEnd))->result(); 
             
         foreach ($depOther as $key => $value) {
             $data[] = array(
                 'ID' => $value->ID,
                 'PAYMENTTYPE' => 'CHEQUE',
+                'CUSTOMERNAME' => $value->CUSTOMERNAME,
                 'BANKNAME' => $value->BANKNAME,
                 'CHEQUENO' => $value->CHEQUENO,
                 'CHEQUEDATETIME' => $value->CHEQUEDATE,

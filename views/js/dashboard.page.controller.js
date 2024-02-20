@@ -1,4 +1,4 @@
-app.controller('PageDashboardController',function ($rootScope, $q, $scope, $filter, $http, $mdDialog, Global){
+app.controller('PageDashboardController',function ($rootScope, $q, $scope, $filter, $http, $mdDialog, Global, UsersServices){
 
     Global.Set_Page('Dashboard');
     Global.pagetitle = 'Dashboard';
@@ -16,6 +16,7 @@ app.controller('PageDashboardController',function ($rootScope, $q, $scope, $filt
         yearMonth: null,
         year: null,
         month: null,
+        userID: null,
         dateFrom: new Date(curr.setDate(first)),
         dateTo: new Date(curr.setDate(last)),
         isView: false
@@ -50,7 +51,8 @@ app.controller('PageDashboardController',function ($rootScope, $q, $scope, $filt
         row2: {
             classification: [],
             client: [],
-            salesRep: []
+            salesRep: [],
+            collection: []
         }
     };
 
@@ -138,8 +140,10 @@ app.controller('PageDashboardController',function ($rootScope, $q, $scope, $filt
             $scope.data.row2.classification = response.data.CLASSIFICATION;
             $scope.data.row2.client = response.data.CLIENT;
             $scope.data.row2.salesRep = response.data.SALESREP;
+            $scope.data.row2.collection = response.data.COLLECTION;
 
             var totalClassAmt = 0;
+
             $scope.data.row2.classification.forEach((v)=>{
                 v.TOTAL_AMOUNT = v.TOTAL_AMOUNT ? parseFloat(v.TOTAL_AMOUNT) : 0;
                 v.TOTAL_QTY = v.TOTAL_QTY ? parseFloat(v.TOTAL_QTY) : 0;
@@ -151,12 +155,17 @@ app.controller('PageDashboardController',function ($rootScope, $q, $scope, $filt
                 if( totalClassAmt > 0 ){ v.percent = ((v.TOTAL_AMOUNT / totalClassAmt) * 100).decimal; }
             })
 
-
             $scope.data.row2.client.forEach((v)=>{
                 v.TOTAL_AMOUNT = v.TOTAL_AMOUNT ? parseFloat(v.TOTAL_AMOUNT) : 0;
+                v.COLLECTION_AMOUNT = v.COLLECTION_AMOUNT ? parseFloat(v.COLLECTION_AMOUNT) : 0;
             })
 
             $scope.data.row2.salesRep.forEach((v)=>{
+                v.TOTAL_AMOUNT = v.TOTAL_AMOUNT ? parseFloat(v.TOTAL_AMOUNT) : 0;
+                v.AVATAR = Global.Avatar_Check(v.AVATAR);
+            })
+
+            $scope.data.row2.collection.forEach((v)=>{
                 v.TOTAL_AMOUNT = v.TOTAL_AMOUNT ? parseFloat(v.TOTAL_AMOUNT) : 0;
                 v.AVATAR = Global.Avatar_Check(v.AVATAR);
             })
@@ -400,48 +409,57 @@ app.controller('PageDashboardController',function ($rootScope, $q, $scope, $filt
         });
     }
 
-
+    $scope.SalesPerson_List = function(){
+        return UsersServices.List().filter(v => v.isSales  );
+        
+    }
 
 
     $scope.Init = function(){
-        
-        var fromDate = new Date(2000, 0, 1);
-        var toDate = new Date();
 
-        $scope.search.year = toDate.getFullYear();
-        $scope.search.month = toDate.getMonth() + 1;
-
-         $scope.search.yearMonth = toDate.getFullYear() + toDate.getMonth() + 1;
-         
-         var id = 0;
-         for (let index = toDate.getFullYear(); index >= fromDate.getFullYear(); index--) {
-   
-            $scope.YearMonth.push({ID: id++, year: index, month: 0, label: 'All'});
-            $scope.YearMonth.push({ID: id++, year: index, month: 12, label: 'Dec'});             
-            $scope.YearMonth.push({ID: id++, year: index, month: 11, label: 'Nov'});
-            $scope.YearMonth.push({ID: id++, year: index, month: 10, label: 'Oct'});
-            $scope.YearMonth.push({ID: id++, year: index, month: 9, label: 'Sep'});
-            $scope.YearMonth.push({ID: id++, year: index, month: 8, label: 'Aug'});
-            $scope.YearMonth.push({ID: id++, year: index, month: 7, label: 'Jul'});
-            $scope.YearMonth.push({ID: id++, year: index, month: 6, label: 'Jun'});
-            $scope.YearMonth.push({ID: id++, year: index, month: 5, label: 'May'});
-            $scope.YearMonth.push({ID: id++, year: index, month: 4, label: 'Apr'});
-            $scope.YearMonth.push({ID: id++, year: index, month: 3, label: 'Mar'});
-            $scope.YearMonth.push({ID: id++, year: index, month: 2, label: 'Feb'});
-            $scope.YearMonth.push({ID: id++, year: index, month: 1, label: 'Jan'});
-         }
-
-         $scope.YearMonth.forEach((v)=>{
-            if( v.year == $scope.search.year && $scope.search.month == v.month){
-                $scope.search.yearMonth = v.ID;
-            }
+        $q.all([
+            UsersServices.Load_List()
+        ]).then(function(result){ 
+            
+            var fromDate = new Date(2000, 0, 1);
+            var toDate = new Date();
+    
+            $scope.search.year = toDate.getFullYear();
+            $scope.search.month = toDate.getMonth() + 1;
+    
+             $scope.search.yearMonth = toDate.getFullYear() + toDate.getMonth() + 1;
+             
+             var id = 0;
+             for (let index = toDate.getFullYear(); index >= fromDate.getFullYear(); index--) {
+       
+                $scope.YearMonth.push({ID: id++, year: index, month: 0, label: 'All'});
+                $scope.YearMonth.push({ID: id++, year: index, month: 12, label: 'Dec'});             
+                $scope.YearMonth.push({ID: id++, year: index, month: 11, label: 'Nov'});
+                $scope.YearMonth.push({ID: id++, year: index, month: 10, label: 'Oct'});
+                $scope.YearMonth.push({ID: id++, year: index, month: 9, label: 'Sep'});
+                $scope.YearMonth.push({ID: id++, year: index, month: 8, label: 'Aug'});
+                $scope.YearMonth.push({ID: id++, year: index, month: 7, label: 'Jul'});
+                $scope.YearMonth.push({ID: id++, year: index, month: 6, label: 'Jun'});
+                $scope.YearMonth.push({ID: id++, year: index, month: 5, label: 'May'});
+                $scope.YearMonth.push({ID: id++, year: index, month: 4, label: 'Apr'});
+                $scope.YearMonth.push({ID: id++, year: index, month: 3, label: 'Mar'});
+                $scope.YearMonth.push({ID: id++, year: index, month: 2, label: 'Feb'});
+                $scope.YearMonth.push({ID: id++, year: index, month: 1, label: 'Jan'});
+             }
+    
+             $scope.YearMonth.forEach((v)=>{
+                if( v.year == $scope.search.year && $scope.search.month == v.month){
+                    $scope.search.yearMonth = v.ID;
+                }
+            })
+            
+            //$scope.Init_Top_Client_Chart();
+            //$scope.Init_Top_Class_Item_Chart();
+    
+            Global.Page().isLoading = false;
+            $scope.Load_All();
         })
         
-        //$scope.Init_Top_Client_Chart();
-        //$scope.Init_Top_Class_Item_Chart();
-
-        Global.Page().isLoading = false;
-        $scope.Load_All();
     } 
 
 

@@ -11,6 +11,12 @@
                 <md-option ng-repeat="(key, A) in YearMonth" ng-value="A.ID">{{A.label}} {{A.year}}</md-option>
             </md-select>
         </md-input-container>   
+        <md-input-container ng-show="Me().isAdmin || Me().isAccounting " md-no-float>
+            <md-select ng-model="search.userID"  ng-change="Load_All()" name="userID" aria-label="Sales Person">
+                <md-option  ng-value="null">ALL</md-option>
+                <md-option ng-if="A.isSales" ng-repeat="(key, A) in SalesPerson_List()" ng-value="A.ID">{{A.NAME}}</md-option>
+            </md-select>
+        </md-input-container>   
       </div>   
       <div class="search-toggle">
         <md-button type="button" ng-click="search.isView = !search.isView;" class="md-icon-button md-primary">
@@ -127,13 +133,15 @@
               <thead>
                 <tr>
                   <th>Client</th>
-                  <th>Amount</th>
+                  <th>Invoice</th>
+                  <th>Collection</th>
                 </tr>
               </thead>
               <tbody>
                 <tr ng-repeat="(key, A) in data.row2.client">
                   <td>{{A.CUSTOMERNAME}}</td>
                   <td class="text-right">{{A.TOTAL_AMOUNT|number:2}}</td>
+                  <td class="text-right">{{A.COLLECTION_AMOUNT|number:2}}</td>
                 </tr>
               </tbody>
             </table>
@@ -182,31 +190,61 @@
               <h6 class="m-0 pr-2">Top Sales Representative</h6>
             </div>
           </md-card-content>
-          <div class="table-responsive">
-            <table class="mdl-data-table">
-              <thead>
-                <tr>
-                  <th>Client</th>
-                  <th>Amount</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr ng-repeat="(key, A) in data.row2.salesRep">
-                  <td>
-                    <div class="avatar ava-sm"  ng-class="{'image-only': A.AVATAR.isValid, 'text-only': !A.AVATAR.isValid}">
-                      <img ng-src="{{A.AVATAR.url}}"  title="{{A.SALESREPNAME}}" alt="user avatar">
-                      <h5>{{A.FLCHAR}}</h5>
-                      <div class="info">
-                          <div>{{A.SALESREPNAME}}</div>
-                          <label>{{A.DESIGNATION}}</label>
+
+          <div layout="row">
+            <div class="table-responsive">
+              <table class="mdl-data-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Invoice Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr ng-repeat="(key, A) in data.row2.salesRep">
+                    <td>
+                      <div class="avatar ava-sm"  ng-class="{'image-only': A.AVATAR.isValid, 'text-only': !A.AVATAR.isValid}">
+                        <img ng-src="{{A.AVATAR.url}}"  title="{{A.SALESREPNAME}}" alt="user avatar">
+                        <h5>{{A.FLCHAR}}</h5>
+                        <div class="info">
+                            <div>{{A.SALESREPNAME}}</div>
+                            <label>{{A.DESIGNATION}}</label>
+                        </div>
                       </div>
-                    </div>
-                  </td>
-                  <td class="text-right">{{A.TOTAL_AMOUNT|number:2}}</td>
-                </tr>
-              </tbody>
-            </table>
+                    </td>
+                    <td class="text-right">{{A.TOTAL_AMOUNT|number:2}}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <!--  -->
+            <div class="table-responsive">
+              <table class="mdl-data-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Collection Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr ng-repeat="(key, A) in data.row2.collection">
+                    <td>
+                      <div class="avatar ava-sm"  ng-class="{'image-only': A.AVATAR.isValid, 'text-only': !A.AVATAR.isValid}">
+                        <img ng-src="{{A.AVATAR.url}}"  title="{{A.SALESREPNAME}}" alt="user avatar">
+                        <h5>{{A.FLCHAR}}</h5>
+                        <div class="info">
+                            <div>{{A.SALESREPNAME}}</div>
+                            <label>{{A.DESIGNATION}}</label>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="text-right">{{A.TOTAL_AMOUNT|number:2}}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
+
         </md-card>
       </div>
       <div flex flex-gt-xs="50">

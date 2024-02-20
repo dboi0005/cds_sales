@@ -152,38 +152,87 @@ app.factory('StockOutServices',function ($http, $mdDialog, Global ) {
                 return false;
             })
         },
-        Preview_Pending_Order: function(){
+        Preview_Pending_Order: function(dateFrom, dateTo){
 
             $mdDialog.show({
                 templateUrl: 'views/dialog_preview_stockout_pending_order.html',
-                locals:{ },
+                locals:{ dateFrom: dateFrom, dateTo: dateTo },
                 clickOutsideToClose: true,
                 fullscreen: true,
     
-                controller: function($scope, $mdDialog, $filter, Global){
+                controller: function($scope, $mdDialog, $filter, dateFrom, dateTo, Global){
     
                     $scope.isLoading = true;
+                    $scope.dateFrom = dateFrom;
+                    $scope.dateTo = dateTo;
+
                     $scope.total = 0;
+                    $scope.totalOut = 0;
                    
+                    $scope.isSummary = false;
+
                     $scope.data = [];
+                    $scope.summaryData = [];
+
+                    $scope.totalSumQty = 0;
+                    $scope.totalSumStockQty = 0;
+
+                    $scope.Init_Summary = function(){
+                        if( $scope.isSummary ){
+
+                            var tempSummary = [];
+
+                            $scope.totalSumQty = 0;
+                            $scope.totalSumOutQty = 0;
+
+                            $scope.data.forEach((v)=>{
+
+                                let temp = tempSummary.filter((v1) => v1.ITEM_NAME == v.ITEM_NAME && v1.CODE == v.CODE)[0];
+
+                                if( temp == undefined ){
+                                    tempSummary.push({
+                                        ITEM_NAME: v.ITEM_NAME,
+                                        CODE: v.CODE,
+                                        QUANTITY: v.QUANTITY,
+                                        STOCK_QUANTITY: v.STOCK_QUANTITY
+                                    })
+                                }
+                                else{
+                                    temp.QUANTITY += v.QUANTITY;
+                                    temp.STOCK_QUANTITY += v.STOCK_QUANTITY;
+                                }
+
+                                $scope.totalSumQty += v.QUANTITY;
+                                $scope.totalSumOutQty += v.STOCK_QUANTITY;
+                            })
+
+                            $scope.summaryData = tempSummary.sort((a,b)=> a.ITEM_NAME.localeCompare(b.ITEM_NAME));
+                        }
+                    }
      
                     $scope.Init = function(){
     
                         $scope.isLoading = true;
 
-                        $http.get(Global.BaseUrl('inventory/stockout/pending-order-items'), Global.AjaxConfig()).then(function(response){      
+                        $http.post(Global.BaseUrl('inventory/stockout/pending-order-items'), Global.Form_Date_String_Format({dateFrom: $scope.dateFrom, dateTo: $scope.dateTo}), Global.AjaxConfig()).then(function(response){      
                             $scope.isLoading = false;
                 
                             $scope.data = response.data;
+
+                            $scope.total = 0;
+                            $scope.totalOut = 0;
                         
                             $scope.data.forEach((v)=>{
-                                if(typeof v.POSTEDDATETIME != 'object'){ v.POSTEDDATETIME = new Date(v.POSTEDDATETIME); }
+                                if(typeof v.PODATE != 'object'){ v.PODATE = new Date(v.PODATE); }
 
                                 v.QUANTITY = v.QUANTITY == null ? 0 : parseInt(v.QUANTITY);
                                 v.STOCK_QUANTITY = v.STOCK_QUANTITY == null ? 0 : parseInt(v.STOCK_QUANTITY);
 
-                                $scope.total += v.QUANTITY - v.STOCK_QUANTITY;
+                                $scope.total += v.QUANTITY ;
+                                $scope.totalOut += v.STOCK_QUANTITY;
                             })
+
+                            $scope.Init_Summary();
                
                         }, function(err){
                             Global.Alert(err);

@@ -41,7 +41,7 @@ class M_price extends CI_Model{
         $sql = $this->db->query("SELECT P.ID, P.PRICE, P.COST, P.PERCENTMARKUP, P.VAT, 
                 C.CUSTOMERNAME,
                 A.NAME AS SALESREPNAME, A.AVATAR, A.DESIGNATION, A.FLCHAR,
-                I.ITEM_NAME,
+                I.ITEM_NAME, I.COSTING,
                 U.UNIT, U.CODE                            
                     
             FROM price P

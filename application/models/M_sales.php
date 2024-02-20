@@ -140,6 +140,8 @@ class M_sales extends CI_Model{
         $arrayData = array(
             date('Y-m-d',strtotime($_POST['dateFrom'])), 
             date('Y-m-d',strtotime($_POST['dateTo'])),
+            date('Y-m-d',strtotime($_POST['dateFrom'])), 
+            date('Y-m-d',strtotime($_POST['dateTo'])),
             $_POST['name'],
             '%'.$_POST['name'].'%'
         );
@@ -151,28 +153,19 @@ class M_sales extends CI_Model{
         else{
             $custQry = "";
         }
+        
 
-        if( $_POST['paidStatus'] == 'PAID' ){
-            $paidQry = " AND I.ISPAID=1 ";
-        }
-        else if( $_POST['paidStatus'] == 'PARTIAL' ){
-            $paidQry = " AND I.ISPAID=0 AND I.ISPARTIAL=1  ";
-        }
-        else if( $_POST['paidStatus'] == 'UNPAID' ){
-            $paidQry = " AND I.ISPAID=0   ";
-        }
-        else{
-            $paidQry = "";
-        }
+        
+        $data = array();
 
-        $sql = $this->db->query("SELECT I.ID, I.CSINO, I.DELIVERYDATE, I.TOTALVATAMOUNT, I.TOTALNETOFVAT, I.TOTALAMOUNT,
+        $sql = $this->db->query("SELECT I.ID, I.CSINO, I.DELIVERYDATE, I.TOTALVATAMOUNT, I.TOTALNETOFVAT, I.TOTALAMOUNT, I.POSTED,
             C.CUSTOMERNAME,
             U.NAME AS SALESREPNAME, U.DESIGNATION, U.AVATAR, U.FLCHAR,
 
             (SELECT SUM(RD.NETAMOUNT) 
-                    FROM receipt R
+                    FROM receipt R 
                     LEFT JOIN receiptdetails RD ON RD.RECEIPTID = R.ID
-                    WHERE R.POSTED=1 AND RD.INVOICEID=I.ID AND R.CANCELLED=0 AND RD.CANCELLED=0  LIMIT 1) AS PAIDAMOUNT
+                    WHERE R.RECEIPTDATE BETWEEN ? AND ? AND RD.INVOICEID=I.ID AND R.CANCELLED=0 AND RD.CANCELLED=0 LIMIT 1) AS PAIDAMOUNT
 
 
             FROM invoicing I
@@ -182,15 +175,27 @@ class M_sales extends CI_Model{
             WHERE I.DELIVERYDATE BETWEEN ? AND ? 
             AND (I.CSINO = ? OR U.NAME LIKE ? )
             $custQry
-            $paidQry
-            AND I.POSTED=1 AND  I.CANCELLED=0 
+            AND I.CANCELLED=0 
             ORDER BY U.NAME, C.CUSTOMERNAME, I.DELIVERYDATE, I.CSINO ",$arrayData)->result();
 
         foreach ($sql as $key => $value) {
             $diff = date_diff( date_create(date('Y-m-d',strtotime($value->DELIVERYDATE))), date_create(date('Y-m-d', time())) );
             $value->AGING = $diff->format("%a");
+
+            if( $_POST['paidStatus'] == 'PAID' ){
+                if( $value->TOTALAMOUNT <= $value->PAIDAMOUNT ){ $data[] = $value; }                
+            }
+            else if( $_POST['paidStatus'] == 'UNPAID'){
+                if( $value->PAIDAMOUNT < $value->TOTALAMOUNT || is_null($value->PAIDAMOUNT)  ){ $data[] = $value; }     
+            }
+            else{
+                $data[] = $value;
+            }
         }
 
-        return $sql;
+        return $data;
     }
+
+
+
 }

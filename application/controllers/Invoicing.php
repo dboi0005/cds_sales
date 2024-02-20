@@ -35,6 +35,10 @@ class Invoicing extends CI_Controller {
 				$this->load->model('report/M_report_invoice');
 				$this->M_report_invoice->Index($i2); 
 			}
+			else if( $i1 == 'pending-invoice-items'  ){
+				$this->load->model('m_invoicing');
+				echo json_encode($this->m_invoicing->Pending_Invoice_Items()); 
+			}
 		}	
 	} 
 

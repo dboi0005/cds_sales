@@ -1,5 +1,5 @@
 
-app.factory('InvoicingServices',function ($http, Global ) {
+app.factory('InvoicingServices',function ($http, $mdDialog, Global ) {
     
     var searchData = null;
     var data = [];
@@ -179,6 +179,122 @@ app.factory('InvoicingServices',function ($http, Global ) {
                 Global.Alert(err);
                 return false;
             })
+        },
+        Preview_Pending_Order: function(dateFrom, dateTo){
+
+            $mdDialog.show({
+                templateUrl: 'views/dialog_preview_invoice_pending_order.html',
+                locals:{ dateFrom: dateFrom, dateTo: dateTo },
+                clickOutsideToClose: true,
+                fullscreen: true,
+    
+                controller: function($scope, $mdDialog, $filter, dateFrom, dateTo, Global){
+    
+                    $scope.isLoading = true;
+                    $scope.dateFrom = dateFrom;
+                    $scope.dateTo = dateTo;
+
+                    $scope.isSummary = false;
+
+                    $scope.data = [];
+                    $scope.summaryData = [];
+
+                    $scope.totalQty = 0;
+                    $scope.totalInvoiceQty = 0;
+
+                    $scope.totalAmt = 0;
+                    $scope.totalInvoiceAmt = 0;
+
+                    $scope.totalSumQty = 0;
+                    $scope.totalSumInvoiceQty = 0;
+
+                    $scope.Init_Summary = function(){
+                        if( $scope.isSummary ){
+
+                            var tempSummary = [];
+
+                            $scope.totalSumQty = 0;
+                            $scope.totalSumInvoiceQty = 0;
+
+                            $scope.data.forEach((v)=>{
+
+                                let temp = tempSummary.filter((v1) => v1.ITEM_NAME == v.ITEM_NAME && v1.CODE == v.CODE)[0];
+
+                                if( temp == undefined ){
+                                    tempSummary.push({
+                                        ITEM_NAME: v.ITEM_NAME,
+                                        CODE: v.CODE,
+                                        QUANTITY: v.QUANTITY,
+                                        INVOICE_QTY: v.INVOICE_QTY
+                                    })
+                                }
+                                else{
+                                    temp.QUANTITY += v.QUANTITY;
+                                    temp.INVOICE_QTY += v.INVOICE_QTY;
+                                }
+
+                                $scope.totalSumQty += v.QUANTITY;
+                                $scope.totalSumInvoiceQty += v.INVOICE_QTY;
+                            })
+
+                            $scope.summaryData = tempSummary.sort((a,b)=> a.ITEM_NAME.localeCompare(b.ITEM_NAME));
+                        }
+                    }
+     
+                    $scope.Init = function(){
+    
+                        $scope.isLoading = true;
+
+                        $http.post(Global.BaseUrl('invoicing/pending-invoice-items'), Global.Form_Date_String_Format({dateFrom: $scope.dateFrom, dateTo: $scope.dateTo}), Global.AjaxConfig()).then(function(response){      
+                            $scope.isLoading = false;
+                
+                            var temp = response.data;
+
+                            $scope.totalQty = 0;
+                            $scope.totalInvoiceQty = 0;
+
+                            $scope.totalAmt = 0;
+                            $scope.totalInvoiceAmt = 0;
+
+                        
+                            temp.forEach((v)=>{
+                                if(typeof v.PODATE != 'object'){ v.PODATE = new Date(v.PODATE); }
+
+                                v.QUANTITY = v.QUANTITY == null ? 0 : parseInt(v.QUANTITY);
+                                v.AMOUNT = v.AMOUNT == null ? 0 : parseFloat(v.AMOUNT);
+
+                                v.INVOICE_QTY = v.INVOICE_QTY == null ? 0 : parseInt(v.INVOICE_QTY);
+                                v.INVOICE_AMOUNT = v.INVOICE_AMOUNT == null ? 0 : parseFloat(v.INVOICE_AMOUNT);
+
+                                $scope.totalQty += v.QUANTITY ;
+                                $scope.totalInvoiceQty += v.INVOICE_QTY;
+
+                                $scope.totalAmt += v.AMOUNT;
+                                $scope.totalInvoiceAmt += v.INVOICE_AMOUNT;
+                            })
+
+                            $scope.data = temp.sort((a,b) => b.PODATE - a.PODATE );
+
+                            $scope.Init_Summary();
+               
+                        }, function(err){
+                            Global.Alert(err);
+                            $scope.cancel();
+                        })
+                    }
+    
+
+                    $scope.cancel = function () {
+                      $mdDialog.cancel();
+                    }
+                },
+    
+            }).then(function (answer) {           
+        
+            }, function () {
+               
+            });
+            
         }
     }
 })

@@ -26,6 +26,7 @@
                     <tr>
                         <th>OR.ID</th>
                         <th>Deposited Date</th>
+                        <th>Client</th>
                         <th>Type</th>
                         <th>Bank</th>
                         <th>Cheque No</th>
@@ -37,6 +38,7 @@
                     <tr ng-repeat="(key, A) in data | filter: searchText | orderBy: ['-DEPOSITEDDATE']">
                         <td>{{A.ID}}</td>
                         <td>{{A.DEPOSITEDDATE|date:'MM/dd/y'}}</td>
+                        <td>{{A.CUSTOMERNAME}}</td>
                         <td>{{A.PAYMENTTYPE}}</td>
                         <td>{{A.BANKNAME}}</td>
                         <td>{{A.CHEQUENO}}</td>
@@ -51,7 +53,7 @@
                 </tbody>
                 <tfoot>
                     <tr>
-                        <td colspan="6">{{data.length}}</td>
+                        <td colspan="7">{{data.length}}</td>
                         <td class="text-right">{{total|number:2}}</td>
                     </tr>
                 </tfoot>

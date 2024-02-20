@@ -26,7 +26,6 @@
                             <md-option value="ALL">All</md-option>
                             <md-option value="PAID">PAID</md-option>
                             <md-option value="UNPAID">UN-PAID</md-option>
-                            <md-option value="PARTIAL">PARTIAL</md-option>
                         </md-select>
                     </md-input-container>   
                   
@@ -93,7 +92,7 @@
 
                         <tr ng-repeat="(key1, B) in A.INVOICES">
                             <td>{{B.DELIVERYDATE|date:'M/d/y'}}</td>
-                            <td>{{B.CSINO}}</td>
+                            <td>{{B.CSINO}} <span ng-if="!B.POSTED" md-colors="{background:'grey-200'}" class="pills">POST</span></td>
                             <td><div class="text-right">{{B.TOTALAMOUNT|number:2}}</div></td>
                             <td><div ng-if="B.DAYS030" class="text-right">{{B.DAYS030|number:2}}</div></td>
                             <td><div ng-if="B.DAYS3160" class="text-right">{{B.DAYS3160|number:2}}</div></td>
@@ -140,7 +139,8 @@
                     </tbody>
                     <tfoot>
                         <tr>
-                            <td colspan="2">No.{{summary.total_Count|number:0}}</td>
+                            <td>No.{{summary.total_Count|number:0}}</td>
+                            <td>Post: {{summary.total_Post|number:0}}/{{summary.total_Count|number:0}}</td>
                             <td>
                                 <div ng-if="summary.total_Amt" class="text-right">{{summary.total_Amt|number:2}}</div>
                             </td>
