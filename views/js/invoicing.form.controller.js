@@ -77,7 +77,7 @@ app.controller('FormInvoicingController',function ($scope, $http, $q, $filter, $
 
         $scope.FORM.DETAILS.forEach((v)=>{
             if( v.ID > 0 ){
-                $scope.FORM.REMOVE_DETAILS.push({ID: v.ID});
+                $scope.FORM.REMOVE_DETAILS.push({ID: v.ID , SOID: v.SOID});
             }
         })
 
@@ -393,20 +393,32 @@ app.controller('FormInvoicingController',function ($scope, $http, $q, $filter, $
                 })
 
                 
+				
                 if( $scope.FORM.POSTED ){
-                    var SOList = $scope.FORM.DETAILS.map((v)=>{ return v.SOID}).filter((a,b,c) => c.indexOf(a) == b);
-                    
+					
+					var SOList = $scope.FORM.DETAILS.map((v)=>{ return v.SOID}).filter((a,b,c) => c.indexOf(a) == b);
+
                     SOList.forEach((v)=>{
-                        if(v){
-                            LogServices.New('SO', v, Global.Me().ID, 'INVOICED');
-                        }
+						LogServices.New('SO', v, Global.Me().ID, 'INVOICED'); 
                     })
                     
                     InvoicingServices.Update_Data($scope.FORM);
                     $scope.Init_Form($scope.FORM.ID);
                 }
                 else{
-                    InvoicingServices.Update_Data($scope.FORM);
+
+					var SOList = $scope.FORM.DETAILS.filter((v)=> v.CANCELLED).map((v)=>{ return v.SOID}).filter((a,b,c) => c.indexOf(a) == b);
+					
+					SOList.forEach((v)=>{
+						LogServices.New('SO', v, Global.Me().ID, 'UPDATE INVOICE'); 
+                    })
+
+					var SOList1 = $scope.FORM.REMOVE_DETAILS.map((v)=>{ return v.SOID}).filter((a,b,c) => c.indexOf(a) == b);
+					SOList1.forEach((v)=>{
+						LogServices.New('SO', v, Global.Me().ID, 'UPDATE INVOICE'); 
+                    })
+
+					InvoicingServices.Update_Data($scope.FORM);
                     $scope.Init_Form($scope.FORM.ID);
                 }
             }         

@@ -196,8 +196,7 @@ class M_invoicing extends CI_Model{
                 foreach ($this->input->post('DETAILS[]') as $key => $value) {
     
                     $DETAIL = array(
-                        'INVOICEID'     => $FORM['ID'],
-    
+                        'INVOICEID'     => $FORM['ID'],    
                         'SOID'          => $value['SOID'],
                         'STID'          => $value['STID'],
                         'STDID'         => $value['STDID'],
@@ -219,6 +218,8 @@ class M_invoicing extends CI_Model{
                     else{
                         $this->db->insert('invoicingdetails', $DETAIL);
                     }
+
+			
                 }
     
                 $data['SUCCESS']['ID'] = $FORM['ID'];
@@ -311,6 +312,13 @@ class M_invoicing extends CI_Model{
                 }
                 else{
 
+					$so = $this->db->query("SELECT SOID FROM invoicingdetails WHERE INVOICEID=? AND SOID > 0 AND CANCELLED=0 GROUP BY SOID ", array($this->input->post('ID')))->result();
+					
+					$this->load->model('M_logs');
+					foreach ($so as $key => $value) {
+						$this->M_logs->Direct_Log_Form($value->SOID, 'SO', $this->session->ID, 'UPDATE INVOICE');
+					}
+
                     $this->db->update('invoicingdetails',array(
                         'CANCELLED' => 1,
                         'CANCELLEDBY' => $this->session->ID,
@@ -332,7 +340,6 @@ class M_invoicing extends CI_Model{
         $data['ERROR'] .= validation_errors();
         return $data;
     }
-
 
     public function Pending_Invoice_Items(){
 
@@ -393,4 +400,7 @@ class M_invoicing extends CI_Model{
 
         return $data;        
     }
+
+
+	
 }

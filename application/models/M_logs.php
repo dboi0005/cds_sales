@@ -62,6 +62,17 @@ class M_logs extends CI_Model{
         return $data;
     }
 
+	public function Direct_Log_Form($REFID, $SOURCE, $LOGBY, $STATUS, $DESC = ''  ){
+		$this->db->insert('logs',array(
+			'REFID' => $REFID,
+			'LOGSOURCE' => $SOURCE,
+			'LOGBY' => $LOGBY,
+			'LOGSTATUS' => $STATUS,
+			'LOGDESC' => $DESC,
+			'LOGDATE' => date('Y-m-d H:i:s',time())
+		));
+	}
+
     
     public function Submit_Log_Form(){
 
@@ -84,12 +95,14 @@ class M_logs extends CI_Model{
                 'LOGSTATUS' => $this->input->post('STATUS'),
                 'LOGDESC' => $this->input->post('DESC'),
                 'LOGDATE' => date('Y-m-d H:i:s',time())
-            ), array('ID'=> $this->input->post('ID')));
+            ));
         }
 
         $data['ERROR'] .= validation_errors();
         return $data;
     }
+
+	
    
 
     public function Notify(){
@@ -321,6 +334,8 @@ class M_logs extends CI_Model{
             else{   }
         }
     }
+
+
 
 }
 

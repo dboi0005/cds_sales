@@ -183,7 +183,7 @@
     </div>
     
     <div layout="column" layout-gt-xs="row">
-      <div flex flex-gt-xs="50">
+      <div flex flex-gt-xs="70">
         <md-card >
           <md-card-content layout="column">
             <div layout="row" layout-align="start center">
@@ -192,6 +192,32 @@
           </md-card-content>
 
           <div layout="row">
+            <div class="table-responsive">
+              <table class="mdl-data-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Order Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr ng-repeat="(key, A) in data.row2.orderRep">
+                    <td>
+                      <div class="avatar ava-sm"  ng-class="{'image-only': A.AVATAR.isValid, 'text-only': !A.AVATAR.isValid}">
+                        <img ng-src="{{A.AVATAR.url}}"  title="{{A.SALESREPNAME}}" alt="user avatar">
+                        <h5>{{A.FLCHAR}}</h5>
+                        <div class="info">
+                            <div>{{A.SALESREPNAME}}</div>
+                            <label>{{A.DESIGNATION}}</label>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="text-right">{{A.TOTAL_AMOUNT|number:2}}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+						<!--  -->
             <div class="table-responsive">
               <table class="mdl-data-table">
                 <thead>
@@ -247,7 +273,7 @@
 
         </md-card>
       </div>
-      <div flex flex-gt-xs="50">
+      <div flex flex-gt-xs="30">
         <md-card>
           <md-card-content layout="column">
             <div layout="row" layout-align="start center">

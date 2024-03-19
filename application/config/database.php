@@ -75,7 +75,7 @@ $query_builder = TRUE;
 
 $db['default'] = array(
 	'dsn' => '',
-	'hostname' => 'DESKTOP-MPAIM93',
+	'hostname' => '127.0.0.1',
 	'username' => 'cdsadmin',
 	'password' => 'cds6523007',
 	'database' => 'cerebro_sales',

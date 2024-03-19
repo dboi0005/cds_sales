@@ -31,16 +31,23 @@ class M_orders extends CI_Model{
         else{ $salesRep = ""; }
 
 
-        if( $_POST['invoiceFilter'] == 'INVOICED' ){
-            $invoiceFilter = " AND EXISTS (SELECT OD.ID FROM orderdetails OD 
-                                            INNER JOIN stockoutdetails ST ON ST.SODID = OD.ID
-                                            INNER JOIN invoicingdetails RD ON RD.STDID = ST.ID
-                                            WHERE OD.HEADERID=O.ID AND OD.CANCELLED=0 AND RD.CANCELLED=0 LIMIT 1)";
+        if( $_POST['invoiceFilter'] == 'INVOICE' ){
+            // $invoiceFilter = " AND EXISTS (SELECT OD.ID FROM orderdetails OD 
+            //                                 INNER JOIN stockoutdetails ST ON ST.SODID = OD.ID
+            //                                 INNER JOIN invoicingdetails RD ON RD.STDID = ST.ID
+            //                                 WHERE OD.HEADERID=O.ID AND OD.CANCELLED=0 AND RD.CANCELLED=0 LIMIT 1)";
+			$invoiceFilter = " 	AND EXISTS (SELECT II.ID FROM invoicing II 
+								INNER JOIN invoicingdetails DD ON DD.INVOICEID = II.ID
+								WHERE DD.SOID=O.ID AND II.POSTED=1 AND II.CANCELLED=0 AND DD.CANCELLED=0 LIMIT 1)";
         }
-        else if( $_POST['invoiceFilter'] == 'UNINVOICED' ){
-            $invoiceFilter = " AND NOT EXISTS (SELECT OD.ID FROM orderdetails OD 
-                                            INNER JOIN invoicingdetails RD ON RD.ITEMID = OD.ITEMID AND RD.UNITID=OD.UNITID
-                                            WHERE OD.HEADERID=O.ID AND RD.SOID=O.ID AND OD.CANCELLED=0 AND RD.CANCELLED=0 LIMIT 1)";
+        else if( $_POST['invoiceFilter'] == 'UNINVOICE' ){
+            // $invoiceFilter = " AND NOT EXISTS (SELECT OD.ID FROM orderdetails OD 
+            //                                 INNER JOIN invoicingdetails RD ON RD.ITEMID = OD.ITEMID AND RD.UNITID=OD.UNITID
+            //                                 WHERE OD.HEADERID=O.ID AND RD.SOID=O.ID AND OD.CANCELLED=0 AND RD.CANCELLED=0 LIMIT 1)";
+
+            $invoiceFilter = " 	AND NOT EXISTS (SELECT II.ID FROM invoicing II 
+								INNER JOIN invoicingdetails DD ON DD.INVOICEID = II.ID
+								WHERE DD.SOID=O.ID AND II.POSTED=1 AND II.CANCELLED=0 AND DD.CANCELLED=0 LIMIT 1)";
         }
         else{
             $invoiceFilter = "";
@@ -193,8 +200,7 @@ class M_orders extends CI_Model{
                 }
     
                 $data['SUCCESS']['ID'] = $FORM['ID'];
-            }
-            
+            }            
 
         }
 

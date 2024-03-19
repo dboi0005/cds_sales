@@ -63,7 +63,7 @@
                                     <label for="">Source</label>
                                     <md-select ng-model="FORM.SOURCETYPE" name="SOURCETYPE" ng-change="Change_Source()" ng-disabled="Is_Read_Only()" required>
                                         <md-option value="STOCK-OUT">STOCK-OUT</md-option>
-                                        <md-option value="DI">DIRECT INVOICE</md-option>
+                                        <!-- <md-option value="DI">DIRECT INVOICE</md-option> -->
                                     </md-select>
                                     <div ng-messages="fform.SOURCETYPE.$error" role="alert" md-auto-hide="false">
                                         <div ng-message="required">This is required.</div>

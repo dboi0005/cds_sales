@@ -139,6 +139,7 @@ app.controller('PageDashboardController',function ($rootScope, $q, $scope, $filt
           
             $scope.data.row2.classification = response.data.CLASSIFICATION;
             $scope.data.row2.client = response.data.CLIENT;
+            $scope.data.row2.orderRep = response.data.ORDERREP;
             $scope.data.row2.salesRep = response.data.SALESREP;
             $scope.data.row2.collection = response.data.COLLECTION;
 
@@ -158,6 +159,11 @@ app.controller('PageDashboardController',function ($rootScope, $q, $scope, $filt
             $scope.data.row2.client.forEach((v)=>{
                 v.TOTAL_AMOUNT = v.TOTAL_AMOUNT ? parseFloat(v.TOTAL_AMOUNT) : 0;
                 v.COLLECTION_AMOUNT = v.COLLECTION_AMOUNT ? parseFloat(v.COLLECTION_AMOUNT) : 0;
+            })
+
+            $scope.data.row2.orderRep.forEach((v)=>{
+                v.TOTAL_AMOUNT = v.TOTAL_AMOUNT ? parseFloat(v.TOTAL_AMOUNT) : 0;
+                v.AVATAR = Global.Avatar_Check(v.AVATAR);
             })
 
             $scope.data.row2.salesRep.forEach((v)=>{

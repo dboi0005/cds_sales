@@ -194,6 +194,14 @@ class M_dashboard extends CI_Model{
                 }
             }
 
+            $orderRep = $this->db->query("SELECT U.NAME AS SALESREPNAME, U.AVATAR, U.DESIGNATION, U.FLCHAR, SUM(A.TOTALAMOUNT) AS TOTAL_AMOUNT
+                FROM orders A
+                INNER JOIN users U ON U.ID = A.ORDEREDBY
+                WHERE A.POSTED=1 AND A.CANCELLED=0 AND DATE(A.PODATE) BETWEEN ? AND ? "
+                .($this->session->isSales ? " AND A.ORDEREDBY=".$this->session->ID : ($_POST['userID'] > 0 ? " AND A.ORDEREDBY=".$_POST['userID'] : "") )."
+                GROUP BY A.ORDEREDBY
+                ORDER BY SUM(A.TOTALAMOUNT) DESC", array($searchDate, $searchDateEnd ))->result(); 
+
             $salesRep = $this->db->query("SELECT U.NAME AS SALESREPNAME, U.AVATAR, U.DESIGNATION, U.FLCHAR, SUM(A.TOTALAMOUNT) AS TOTAL_AMOUNT
                 FROM invoicing A
                 INNER JOIN users U ON U.ID = A.SALESREPID
@@ -213,6 +221,7 @@ class M_dashboard extends CI_Model{
         else{
             $class = array();
             $client = array();
+            $orderRep = array();
             $salesRep = array();
             $collection = array();
         }
@@ -220,6 +229,7 @@ class M_dashboard extends CI_Model{
         return array(
             'CLASSIFICATION' => $class,
             'CLIENT' => $client,
+            'ORDERREP' => $orderRep,
             'SALESREP' => $salesRep,
             'COLLECTION' => $collection,
         );

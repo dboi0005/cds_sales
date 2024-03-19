@@ -11,7 +11,7 @@
         <meta http-equiv="pragma" content="no-cache"/>
 
         <link rel="shortcut icon" href="<?php echo base_url('assets/images/favicon.ico'); ?>" type="image/x-icon">
-        <link rel="icon" href="<?php echo base_url('assets/images/favicon.ico'); ?>"" type="image/x-icon">
+        <link rel="icon" href="<?php echo base_url('assets/images/favicon.ico'); ?>" type="image/x-icon">
         
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500&display=swap" rel="stylesheet">
