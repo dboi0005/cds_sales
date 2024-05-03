@@ -315,9 +315,47 @@ app.controller('PageDashboardController',function ($rootScope, $q, $scope, $filt
             controller: function($scope, $mdDialog, $filter, SEARCH, Global){
 
                 $scope.isLoading = true;
-                $scope.total = 0;
+                $scope.total_month = 0;
+                $scope.total_all = 0;
+
+				$scope.isMore = true;
+				$scope.limit = 100;
+				$scope.row = 0;
                
                 $scope.data = [];
+				$scope.dataAll = [];
+
+
+				$scope.Search_More = function(){
+
+					SEARCH.limit = $scope.limit;
+					SEARCH.row = $scope.row;
+
+					$http.post( Global.BaseUrl('dashboard/deposited-list-all'), SEARCH , Global.httpConfig ).then(function(response){
+                
+						$scope.isLoading = false;
+						
+						if( response.data.length == 0 ){ $scope.isMore = false;}
+
+						response.data.forEach((v)=>{
+							if(typeof v.CHEQUEDATETIME != 'object'){ v.CHEQUEDATETIME = new Date(v.CHEQUEDATETIME); }
+
+							v.CHEQUEAMOUNT = v.CHEQUEAMOUNT == null ? 0 : parseFloat(v.CHEQUEAMOUNT);
+
+							if(typeof v.DEPOSITEDDATE != 'object'){ v.DEPOSITEDDATE = new Date(v.DEPOSITEDDATE); }
+
+							$scope.total_all += v.CHEQUEAMOUNT;
+
+							$scope.dataAll.push(v);
+						})
+
+						$scope.row += $scope.limit;
+
+					}, function(err){
+                        Global.Alert(err.statusText,'System');
+                        $scope.cancel();
+                    })
+				}
  
                 $scope.Init = function(){
 
@@ -336,14 +374,15 @@ app.controller('PageDashboardController',function ($rootScope, $q, $scope, $filt
 
                             if(typeof v.DEPOSITEDDATE != 'object'){ v.DEPOSITEDDATE = new Date(v.DEPOSITEDDATE); }
 
-                            $scope.total += v.CHEQUEAMOUNT;
+                            $scope.total_month += v.CHEQUEAMOUNT;
                         })
+
+						$scope.Search_More();
             
                     }, function(err){
                         Global.Alert(err.statusText,'System');
                         $scope.cancel();
-                    })
-
+                    })					
 
                 }
 
@@ -372,7 +411,8 @@ app.controller('PageDashboardController',function ($rootScope, $q, $scope, $filt
             controller: function($scope, $mdDialog, $filter, SEARCH, Global){
 
                 $scope.isLoading = true;
-                $scope.total = 0;
+                $scope.total_month = 0;
+                $scope.total_all = 0;
                
                 $scope.data = [];
  
@@ -386,12 +426,20 @@ app.controller('PageDashboardController',function ($rootScope, $q, $scope, $filt
             
                         $scope.data = response.data;
                         
-                        $scope.data.forEach((v)=>{
+                        $scope.data.month.forEach((v)=>{
                             if(typeof v.CHEQUEDATETIME != 'object'){ v.CHEQUEDATETIME = new Date(v.CHEQUEDATETIME); }
 
                             v.CHEQUEAMOUNT = v.CHEQUEAMOUNT == null ? 0 : parseFloat(v.CHEQUEAMOUNT);
 
-                            $scope.total += v.CHEQUEAMOUNT;
+                            $scope.total_month += v.CHEQUEAMOUNT;
+                        })
+
+                        $scope.data.all.forEach((v)=>{
+                            if(typeof v.CHEQUEDATETIME != 'object'){ v.CHEQUEDATETIME = new Date(v.CHEQUEDATETIME); }
+
+                            v.CHEQUEAMOUNT = v.CHEQUEAMOUNT == null ? 0 : parseFloat(v.CHEQUEAMOUNT);
+
+                            $scope.total_all += v.CHEQUEAMOUNT;
                         })
             
                     }, function(err){

@@ -13,51 +13,102 @@
             <md-progress-circular class="circular-loading" md-mode="query"></md-progress-circular>
         </div>
 
-        <md-input-container md-no-float	class="mt-0 md-block">
-            <input ng-model="searchText" ng-model-options="{debounce: 200}" type="search" placeholder="Search">
-            <md-button ng-click="searchText='';" class="md-icon-button right-btn" >
-                <md-icon>close</md-icon>
-            </md-button>
-        </md-input-container>
+		<div flex class="px-3 pb-0">
+			<md-input-container md-no-float class="flex-1 md-block">
+				<input ng-model="searchText" ng-model-options="{debounce: 200}" type="search" placeholder="Search">
+				<md-button ng-click="searchText='';" class="md-icon-button right-btn" >
+					<md-icon>close</md-icon>
+				</md-button>
+			</md-input-container>
+		</div>
 
-        <div class="table-responsive dialog-full-table1 scroll" >
-            <table class="mdl-data-table fixed">
-                <thead>
-                    <tr>
-                        <th>OR.ID</th>
-                        <th>Deposited Date</th>
-                        <th>Client</th>
-                        <th>Type</th>
-                        <th>Bank</th>
-                        <th>Cheque No</th>
-                        <th>Cheque Date</th>
-                        <th>Amount</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr ng-repeat="(key, A) in data | filter: searchText | orderBy: ['-DEPOSITEDDATE']">
-                        <td>{{A.ID}}</td>
-                        <td>{{A.DEPOSITEDDATE|date:'MM/dd/y'}}</td>
-                        <td>{{A.CUSTOMERNAME}}</td>
-                        <td>{{A.PAYMENTTYPE}}</td>
-                        <td>{{A.BANKNAME}}</td>
-                        <td>{{A.CHEQUENO}}</td>
-                        <td>{{A.CHEQUEDATETIME|date:'MM/dd/y'}}</td>
-                        <td>
-                            <div class="text-right">{{A.CHEQUEAMOUNT|number:2}}</div>
-                        </td>
-                    </tr>
-                    <tr ng-if="data.length == 0">
-                        <td colspan="20" ><div class="text-center p-3">No Data</div></td>
-                    </tr>
-                </tbody>
-                <tfoot>
-                    <tr>
-                        <td colspan="7">{{data.length}}</td>
-                        <td class="text-right">{{total|number:2}}</td>
-                    </tr>
-                </tfoot>
-            </table>
-        </div>
+		<md-tabs md-dynamic-height md-border-bottom>
+			<md-tab label="Current Month">
+				<div class="table-responsive dialog-full-table2 scroll" >
+					<table class="mdl-data-table fixed">
+						<thead>
+							<tr>
+								<th>OR.ID</th>
+								<th>Deposited Date</th>
+								<th>Client</th>
+								<th>Type</th>
+								<th>Bank</th>
+								<th>Cheque No</th>
+								<th>Cheque Date</th>
+								<th>Amount</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr ng-repeat="(key, A) in data | filter: searchText | orderBy: ['-DEPOSITEDDATE']">
+								<td>{{A.ID}}</td>
+								<td>{{A.DEPOSITEDDATE|date:'MM/dd/y'}}</td>
+								<td>{{A.CUSTOMERNAME}}</td>
+								<td>{{A.PAYMENTTYPE}}</td>
+								<td>{{A.BANKNAME}}</td>
+								<td>{{A.CHEQUENO}}</td>
+								<td>{{A.CHEQUEDATETIME|date:'MM/dd/y'}}</td>
+								<td>
+									<div class="text-right">{{A.CHEQUEAMOUNT|number:2}}</div>
+								</td>
+							</tr>
+							<tr ng-if="data.length == 0">
+								<td colspan="20" ><div class="text-center p-3">No Data</div></td>
+							</tr>
+						</tbody>
+						<tfoot>
+							<tr>
+								<td colspan="7">{{data.length}}</td>
+								<td class="text-right">{{total_month|number:2}}</td>
+							</tr>
+						</tfoot>
+					</table>
+				</div>
+			</md-tab>
+			<md-tab label="All">
+				<div class="table-responsive dialog-full-table2 scroll" >
+					<table class="mdl-data-table fixed">
+						<thead>
+							<tr>
+								<th>OR.ID</th>
+								<th>Deposited Date</th>
+								<th>Client</th>
+								<th>Type</th>
+								<th>Bank</th>
+								<th>Cheque No</th>
+								<th>Cheque Date</th>
+								<th>Amount</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr ng-repeat="(key, A) in dataAll | filter: searchText | orderBy: ['-DEPOSITEDDATE']">
+								<td>{{A.ID}}</td>
+								<td>{{A.DEPOSITEDDATE|date:'MM/dd/y'}}</td>
+								<td>{{A.CUSTOMERNAME}}</td>
+								<td>{{A.PAYMENTTYPE}}</td>
+								<td>{{A.BANKNAME}}</td>
+								<td>{{A.CHEQUENO}}</td>
+								<td>{{A.CHEQUEDATETIME|date:'MM/dd/y'}}</td>
+								<td>
+									<div class="text-right">{{A.CHEQUEAMOUNT|number:2}}</div>
+								</td>
+							</tr>
+							<tr ng-if="data.length == 0">
+								<td colspan="20" ><div class="text-center p-3">No Data</div></td>
+							</tr>
+						</tbody>
+						<tfoot>
+							<tr>
+								<td colspan="6">{{dataAll.length}}</td>
+								<td>
+									<md-button  ng-if="isMore" ng-click="Search_More();" class="md-link md-primary md-raisedx">View More</md-button>
+								</td>
+								<td class="text-right">{{total_all|number:2}}</td>
+							</tr>
+						</tfoot>
+					</table>
+				</div>
+			</md-tab>
+		</md-tabs>
+
     </md-dialog-content>
   </md-dialog>

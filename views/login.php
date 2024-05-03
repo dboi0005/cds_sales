@@ -77,7 +77,7 @@
                         <input  ng-model="FORM.PASSWORD" type="password" placeholder="Password" ng-disabled="FORM.isSubmit" required>
                         <md-button ng-disabled="FORM.isSubmit" type="submit"  class="md-primary md-raised mx-0 mb-3">LOG IN</md-button>
 
-                        <md-button class="mt-3" disabled>Forgot Password?</md-button>
+                        <!-- <md-button class="mt-3" disabled>Forgot Password?</md-button> -->
                     </div>
                 </form>
             </div>

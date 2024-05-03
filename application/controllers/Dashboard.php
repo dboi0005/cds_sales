@@ -19,11 +19,14 @@ class Dashboard extends CI_Controller {
 				$this->load->model('M_dashboard');
 				echo json_encode($this->M_dashboard->Deposited_List());
 			}
+			else if( $i1 == 'deposited-list-all' ){ 
+				$this->load->model('M_dashboard');
+				echo json_encode($this->M_dashboard->Deposited_List_All());
+			}
 			else if( $i1 == 'undeposited-list' ){ 
 				$this->load->model('M_dashboard');
 				echo json_encode($this->M_dashboard->Undeposited_List());
 			}
-
 			
 		}	
 	}

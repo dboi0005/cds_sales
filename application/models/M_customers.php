@@ -39,7 +39,7 @@ class M_customers extends CI_Model{
 
     public function List(){
 
-        $sql = $this->db->query("SELECT C.ID, C.CUSTOMERNAME, C.ACRONYM, C.TIN, C.SALESREPID
+        $sql = $this->db->query("SELECT C.ID, C.CUSTOMERNAME, C.ACRONYM, C.TIN, C.SALESREPID, C._refid
             FROM customers C
             WHERE C.CANCELLED=0
             ORDER BY C.CUSTOMERNAME")->result();
@@ -82,7 +82,7 @@ class M_customers extends CI_Model{
         $this->form_validation->set_rules('OTHERMOBILENO','Other Contact Person mobile no','trim');
         $this->form_validation->set_rules('OTHERPOSITION','Other Contact Person position','trim');
         $this->form_validation->set_rules('OTHEREMAIL','Other Contact Person Email','trim');
-
+		$this->form_validation->set_rules('_refid','Reference Support ID','trim');
 
         if ( $this->form_validation->run() ) {   
 
@@ -100,7 +100,7 @@ class M_customers extends CI_Model{
                 'DATEPROPOSAL'      => is_null($this->input->post('DATEPROPOSAL')) ? NULL :  date('Y-m-d H:i:s',strtotime($this->input->post('DATEPROPOSAL'))),
                 'DATEPRESENTATION'  => is_null($this->input->post('DATEPRESENTATION')) ? NULL :  date('Y-m-d H:i:s',strtotime($this->input->post('DATEPRESENTATION'))),
 
-                'CONTACTPERSON'    => $this->input->post('CONTACTPERSON'),
+                'CONTACTPERSON'    	=> $this->input->post('CONTACTPERSON'),
                 'MOBILENO'          => $this->input->post('MOBILENO'),
                 'POSITION'          => $this->input->post('POSITION'),
                 'EMAIL'             => $this->input->post('EMAIL'),
@@ -108,7 +108,8 @@ class M_customers extends CI_Model{
                 'OTHERCONTACTPERSON'    => $this->input->post('OTHERCONTACTPERSON'),
                 'OTHERMOBILENO'         => $this->input->post('OTHERMOBILENO'),
                 'OTHERPOSITION'         => $this->input->post('OTHERPOSITION'),
-                'OTHEREMAIL'            => $this->input->post('OTHEREMAIL')
+                'OTHEREMAIL'            => $this->input->post('OTHEREMAIL'),
+                '_refid'            	=> $this->input->post('_refid')
             );
 
             if( $this->input->post('ID') > 0 ){
@@ -190,6 +191,7 @@ class M_customers extends CI_Model{
         $this->form_validation->set_rules('OTHERMOBILENO','OTHERMOBILENO','trim');
         $this->form_validation->set_rules('OTHERPOSITION','OTHERPOSITION','trim');
         $this->form_validation->set_rules('OTHEREMAIL','OTHEREMAIL','trim');
+        $this->form_validation->set_rules('_refid','Reference Support ID','trim');
 
         if ( $this->form_validation->run() ) {
  

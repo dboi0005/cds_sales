@@ -94,6 +94,7 @@ class M_sales extends CI_Model{
             '%'.$_POST['name'].'%'
         );
 
+
         if( !is_null($_POST['customerID']) ){
             $custQry = " AND I.CUSTOMERID=? ";
             $arrayData[] = $_POST['customerID'];
@@ -131,7 +132,28 @@ class M_sales extends CI_Model{
             GROUP BY I.CUSTOMERID, I.SALESREPID, M.ID
             ORDER BY C.CUSTOMERNAME, U.NAME, M.MACHINE_NAME ", $arrayData)->result();
 
-        return $sql;
+
+        $sql1 = $this->db->query("SELECT 
+                C.CUSTOMERNAME,
+                M.MACHINE_NAME,
+				I.DELIVERYDATE,
+                SUM(D.AMOUNT) AS AMOUNT
+
+            FROM invoicing I
+            INNER JOIN invoicingdetails D ON D.INVOICEID = I.ID
+            INNER JOIN items T ON T.ID = D.ITEMID
+            INNER JOIN machines M ON M.ID = T.MACHINEID
+            INNER JOIN customers C ON C.ID = I.CUSTOMERID
+			INNER JOIN users U ON U.ID = I.SALESREPID
+            WHERE I.POSTED=1 AND I.DELIVERYDATE BETWEEN ? AND ? 
+			AND U.NAME LIKE ? 
+            $custQry
+            $machQry
+            AND I.CANCELLED=0 AND D.CANCELLED=0
+            GROUP BY I.CUSTOMERID, M.ID, MONTH(I.DELIVERYDATE), YEAR(I.DELIVERYDATE)
+            ORDER BY C.CUSTOMERNAME, M.MACHINE_NAME ", $arrayData)->result();
+
+        return array('group' => $sql, 'detail' => $sql1);
     }
 
 
@@ -179,7 +201,7 @@ class M_sales extends CI_Model{
             ORDER BY U.NAME, C.CUSTOMERNAME, I.DELIVERYDATE, I.CSINO ",$arrayData)->result();
 
         foreach ($sql as $key => $value) {
-            $diff = date_diff( date_create(date('Y-m-d',strtotime($value->DELIVERYDATE))), date_create(date('Y-m-d', time())) );
+            $diff = date_diff( date_create(date('Y-m-d',strtotime($value->DELIVERYDATE))), date_create(date('Y-m-d', strtotime($_POST['dateTo']))) );
             $value->AGING = $diff->format("%a");
 
             if( $_POST['paidStatus'] == 'PAID' ){

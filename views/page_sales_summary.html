@@ -12,7 +12,7 @@
                         <input ng-model="search.dateTo" type="date" placeholder="Date To" required>
                     </md-input-container  >
                     <md-input-container md-no-float >
-                        <md-select ng-model="search.customerID"  name="customerID" ng-blur="search.customerName='';" >
+                        <md-select ng-model="search.customerID"  name="customerID" ng-blur="search.customerName='';"  aria-label="Customer">
                             <md-select-header>
                                 <input ng-model="search.customerName"  type="search"  ng-keydown="$event.stopPropagation()" placeholder="Search" class="md-text"  aria-label="Customer"> 
                             </md-select-header>
@@ -21,7 +21,7 @@
                         </md-select>
                     </md-input-container>   
                     <md-input-container md-no-float >
-                        <md-select ng-model="search.machineID"  name="machineID" ng-blur="search.className='';" >
+                        <md-select ng-model="search.machineID"  name="machineID" ng-blur="search.className='';" aria-label="Classification">
                             <md-select-header>
                                 <input ng-model="search.className"  type="search"  ng-keydown="$event.stopPropagation()" placeholder="Search" class="md-text"  aria-label="Customer"> 
                             </md-select-header>
@@ -65,7 +65,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr ng-repeat="(key, A) in data  ">
+                        <tr ng-repeat="(key, A) in data ">
                             <td>
                                 <div class="avatar ava-sm"  ng-class="{'image-only': A.AVATAR.isValid, 'text-only': !A.AVATAR.isValid}">
                                     <img ng-src="{{A.AVATAR.url}}"  title="{{A.SALESREPNAME}}" alt="user avatar">
@@ -95,6 +95,80 @@
                 </table>
             </div>
         </md-card>
+
+		<br>
+
+        <md-card class="mx-0 my-3">
+            <div class="table-responsive scroll" style="max-height: calc(100vh - 110px);">
+                <table class="mdl-data-table fixed">
+                    <thead>
+                        <tr>
+                            <th>Client</th>
+							<th>Classification</th>
+                            <th>Jan</th>
+                            <th>Feb</th>
+                            <th>Mar</th>
+                            <th>Apr</th>
+                            <th>May</th>
+                            <th>Jun</th>
+                            <th>Jul</th>
+                            <th>Aug</th>
+                            <th>Sep</th>
+                            <th>Oct</th>
+                            <th>Nov</th>
+                            <th>Dec</th>
+							<th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody ng-repeat="(key, A) in dataCol; track by $index ">
+						<tr>
+							<td colspan="20"><strong>{{A.CUSTOMERNAME}}</strong></td>
+						</tr>
+                        <tr ng-repeat="B in A.DETAILS ">
+                            <td></td>
+                            <td><span class="pl-3">{{B.MACHINE_NAME}}</span></td>
+                            <td class="text-right"><span ng-if="B.COLUMNS[0]">{{B.COLUMNS[0]|number:2}}</span></td>
+                            <td class="text-right"><span ng-if="B.COLUMNS[1]">{{B.COLUMNS[1]|number:2}}</span></td>
+                            <td class="text-right"><span ng-if="B.COLUMNS[2]">{{B.COLUMNS[2]|number:2}}</span></td>
+                            <td class="text-right"><span ng-if="B.COLUMNS[3]">{{B.COLUMNS[3]|number:2}}</span></td>
+                            <td class="text-right"><span ng-if="B.COLUMNS[4]">{{B.COLUMNS[4]|number:2}}</span></td>
+                            <td class="text-right"><span ng-if="B.COLUMNS[5]">{{B.COLUMNS[5]|number:2}}</span></td>
+                            <td class="text-right"><span ng-if="B.COLUMNS[6]">{{B.COLUMNS[6]|number:2}}</span></td>
+                            <td class="text-right"><span ng-if="B.COLUMNS[7]">{{B.COLUMNS[7]|number:2}}</span></td>
+                            <td class="text-right"><span ng-if="B.COLUMNS[8]">{{B.COLUMNS[8]|number:2}}</span></td>
+                            <td class="text-right"><span ng-if="B.COLUMNS[9]">{{B.COLUMNS[9]|number:2}}</span></td>
+                            <td class="text-right"><span ng-if="B.COLUMNS[10]">{{B.COLUMNS[10]|number:2}}</span></td>
+                            <td class="text-right"><span ng-if="B.COLUMNS[11]">{{B.COLUMNS[11]|number:2}}</span></td>                            
+                            <td class="text-right"><span>{{B.TOTAL|number:2}}</span></td>                            
+						</tr>
+                    </tbody>
+					<tfoot>
+                        <tr>
+                            <td></td>
+                            <td></td>
+                            <td class="text-right"><span ng-if="summary.total_0">{{summary.total_0|number:2}}</span></td>
+                            <td class="text-right"><span ng-if="summary.total_1">{{summary.total_1|number:2}}</span></td>
+                            <td class="text-right"><span ng-if="summary.total_2">{{summary.total_2|number:2}}</span></td>
+                            <td class="text-right"><span ng-if="summary.total_3">{{summary.total_3|number:2}}</span></td>
+                            <td class="text-right"><span ng-if="summary.total_4">{{summary.total_4|number:2}}</span></td>
+                            <td class="text-right"><span ng-if="summary.total_5">{{summary.total_5|number:2}}</span></td>
+                            <td class="text-right"><span ng-if="summary.total_6">{{summary.total_6|number:2}}</span></td>
+                            <td class="text-right"><span ng-if="summary.total_7">{{summary.total_7|number:2}}</span></td>
+                            <td class="text-right"><span ng-if="summary.total_8">{{summary.total_8|number:2}}</span></td>
+                            <td class="text-right"><span ng-if="summary.total_9">{{summary.total_9|number:2}}</span></td>
+                            <td class="text-right"><span ng-if="summary.total_10">{{summary.total_10|number:2}}</span></td>
+                            <td class="text-right"><span ng-if="summary.total_11">{{summary.total_11|number:2}}</span></td>
+                            <td colspan="2" class="text-right">{{summary.total_class_Amt|number:2}}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </md-card>
+
+
+		<!-- <div>
+			<canvas id="summaryClassChart"></canvas>
+		</div> -->
 
     </div>
 

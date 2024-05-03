@@ -303,13 +303,70 @@ class M_dashboard extends CI_Model{
         }
 
         return $data;
-
     }
+
+
+	public function Deposited_List_All(){
+
+        $data = array();
+
+
+        $deposited = $this->db->query("SELECT I.ID, I.PAYMENTTYPE, I.BANKNAME, I.CHEQUENO, I.CHEQUEDATETIME, I.CHEQUEAMOUNT, I.DEPOSITEDDATE, C.CUSTOMERNAME
+                FROM receipt I
+                INNER JOIN customers C ON C.ID = I.CUSTOMERID
+                WHERE I.POSTED=1 AND I.CANCELLED=0  AND I.DEPOSITEDDATE IS NOT NULL "
+                .($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : ""))
+				." ORDER BY  I.DEPOSITEDDATE DESC 
+				LIMIT ? OFFSET ? "
+                ,array($_POST['limit'], $_POST['row']))->result(); 
+                
+        foreach ($deposited as $key => $value) {
+            $data[] = array(
+                'ID' => $value->ID,
+                'PAYMENTTYPE' => $value->PAYMENTTYPE,
+                'CUSTOMERNAME' => $value->CUSTOMERNAME,
+                'BANKNAME' => $value->BANKNAME,
+                'CHEQUENO' => $value->CHEQUENO,
+                'CHEQUEDATETIME' => $value->CHEQUEDATETIME,
+                'CHEQUEAMOUNT' => $value->CHEQUEAMOUNT,
+                'DEPOSITEDDATE' => $value->DEPOSITEDDATE
+            );
+        }
+            
+        $depOther = $this->db->query("SELECT I.ID, D.BANKNAME, D.CHEQUENO, D.CHEQUEDATE, D.CHEQUEAMOUNT, D.DEPOSITEDDATE, C.CUSTOMERNAME
+            FROM receipt I
+            INNER JOIN customers C ON C.ID = I.CUSTOMERID
+            INNER JOIN receiptcheques D ON D.RECEIPTID = I.ID
+            WHERE I.POSTED=1 AND I.CANCELLED=0 AND D.CANCELLED=0 AND D.DEPOSITEDDATE IS NOT NULL "
+            .($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : ""))
+			." ORDER BY  D.DEPOSITEDDATE DESC 
+			LIMIT ? OFFSET ? "
+            ,array($_POST['limit'], $_POST['row']))->result(); 
+            
+        foreach ($depOther as $key => $value) {
+            $data[] = array(
+                'ID' => $value->ID,
+                'PAYMENTTYPE' => 'CHEQUE',
+                'CUSTOMERNAME' => $value->CUSTOMERNAME,
+                'BANKNAME' => $value->BANKNAME,
+                'CHEQUENO' => $value->CHEQUENO,
+                'CHEQUEDATETIME' => $value->CHEQUEDATE,
+                'CHEQUEAMOUNT' => $value->CHEQUEAMOUNT,
+                'DEPOSITEDDATE' => $value->DEPOSITEDDATE
+            );
+        }
+
+        return $data;
+    }
+
 
 
     public function Undeposited_List(){
 
-        $data = array();
+        $data = array(
+			'month' => array(),
+			'all' => array()
+		);
 
         if( $_POST['month'] > 0){
             $searchDate = date('Y-m-d',strtotime($_POST['year'].'-'.$_POST['month'].'-1'));
@@ -331,15 +388,16 @@ class M_dashboard extends CI_Model{
             $comDateEnd = date('Y-m-d',strtotime('-1 days '.$comDateEnd));
         }
 
+
         $deposited = $this->db->query("SELECT I.ID, I.PAYMENTTYPE, I.BANKNAME, I.CHEQUENO, I.CHEQUEDATETIME, I.CHEQUEAMOUNT, I.DEPOSITEDDATE, C.CUSTOMERNAME
                 FROM receipt I
                 INNER JOIN customers C ON C.ID = I.CUSTOMERID
                 WHERE I.POSTED=1 AND I.CANCELLED=0 AND DATE(I.CHEQUEDATETIME) BETWEEN ? AND ?  AND I.DEPOSITEDDATE IS NULL "
-                .($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : "") )
+                .($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : ""))
                 ,array($searchDate, $searchDateEnd))->result(); 
                 
         foreach ($deposited as $key => $value) {
-            $data[] = array(
+            $data['month'][] = array(
                 'ID' => $value->ID,
                 'PAYMENTTYPE' => $value->PAYMENTTYPE,
                 'CUSTOMERNAME' => $value->CUSTOMERNAME,
@@ -356,11 +414,49 @@ class M_dashboard extends CI_Model{
             INNER JOIN customers C ON C.ID = I.CUSTOMERID
             INNER JOIN receiptcheques D ON D.RECEIPTID = I.ID
             WHERE I.POSTED=1 AND I.CANCELLED=0 AND D.CANCELLED=0 AND DATE(D.CHEQUEDATE) BETWEEN ? AND ? AND D.DEPOSITEDDATE IS NULL "
-            .($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : "") )
+            .($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : ""))
             ,array($searchDate, $searchDateEnd))->result(); 
             
         foreach ($depOther as $key => $value) {
-            $data[] = array(
+            $data['month'][] = array(
+                'ID' => $value->ID,
+                'PAYMENTTYPE' => 'CHEQUE',
+                'CUSTOMERNAME' => $value->CUSTOMERNAME,
+                'BANKNAME' => $value->BANKNAME,
+                'CHEQUENO' => $value->CHEQUENO,
+                'CHEQUEDATETIME' => $value->CHEQUEDATE,
+                'CHEQUEAMOUNT' => $value->CHEQUEAMOUNT
+            );
+        }
+
+		// ---------- ALL
+		$deposited1 = $this->db->query("SELECT I.ID, I.PAYMENTTYPE, I.BANKNAME, I.CHEQUENO, I.CHEQUEDATETIME, I.CHEQUEAMOUNT, I.DEPOSITEDDATE, C.CUSTOMERNAME
+                FROM receipt I
+                INNER JOIN customers C ON C.ID = I.CUSTOMERID
+                WHERE I.POSTED=1 AND I.CANCELLED=0 AND I.DEPOSITEDDATE IS NULL AND I.CHEQUEAMOUNT > 0 "
+                .($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : "")))->result(); 
+
+		foreach ($deposited1 as $key => $value) {
+			$data['all'][] = array(
+				'ID' => $value->ID,
+				'PAYMENTTYPE' => $value->PAYMENTTYPE,
+				'CUSTOMERNAME' => $value->CUSTOMERNAME,
+				'BANKNAME' => $value->BANKNAME,
+				'CHEQUENO' => $value->CHEQUENO,
+				'CHEQUEDATETIME' => $value->CHEQUEDATETIME,
+				'CHEQUEAMOUNT' => $value->CHEQUEAMOUNT
+			);
+		}
+
+		$depOther1 = $this->db->query("SELECT I.ID, D.BANKNAME, D.CHEQUENO, D.CHEQUEDATE, D.CHEQUEAMOUNT, D.DEPOSITEDDATE, C.CUSTOMERNAME
+            FROM receipt I
+            INNER JOIN customers C ON C.ID = I.CUSTOMERID
+            INNER JOIN receiptcheques D ON D.RECEIPTID = I.ID
+            WHERE I.POSTED=1 AND I.CANCELLED=0 AND D.CANCELLED=0 AND D.DEPOSITEDDATE IS NULL AND D.CHEQUEAMOUNT > 0 "
+            .($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : "")))->result(); 
+            
+        foreach ($depOther1 as $key => $value) {
+            $data['all'][] = array(
                 'ID' => $value->ID,
                 'PAYMENTTYPE' => 'CHEQUE',
                 'CUSTOMERNAME' => $value->CUSTOMERNAME,

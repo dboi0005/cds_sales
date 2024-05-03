@@ -17,7 +17,7 @@
                     <div layout="column" layout-gt-xs="row">
                         <md-input-container flex-gt-xs="25">
                             <label>Type of Visit</label>
-                            <md-select ng-model="FORM.ACTIVITYVISITID" name="ACTIVITYVISITID" ng-disabled="Is_Read_Only()" required>
+                            <md-select ng-model="FORM.ACTIVITYVISITID" name="ACTIVITYVISITID" ng-change="Clear_Client()" ng-disabled="Is_Read_Only()" required>
                                 <md-option ng-repeat="A in OtherServices_List_Visit_Type() " ng-value="A.ID">{{A.TYPEOFVISIT}}</md-option>
                             </md-select>
                             <div ng-messages="fform.ACTIVITYVISITID.$error" role="alert" md-auto-hide="false">
@@ -35,23 +35,24 @@
 
 
                     <div layout="column" layout-gt-xs="row">
-                        <md-input-container flex-gt-xs="25">
-                            <input ng-model="FORM.TERRITORY" name="TERRITORY"  type="text" placeholder="Territory" ng-disabled="Is_Read_Only()" required autocomplete="doNotAutoComplete">
+						<!-- flex-gt-xs="50" -->
+                        <md-input-container flex>
+                            <input ng-model="FORM.TERRITORY" name="TERRITORY"  type="text" placeholder="Territory and Client" ng-disabled="Is_Read_Only()" required autocomplete="doNotAutoComplete">
                             <div ng-messages="fform.TERRITORY.$error" role="alert" md-auto-hide="false">
                                 <div ng-message="required">Required</div>
                             </div>
                         </md-input-container>
 
-                        <md-input-container flex >
-                            <label for="">Client</label>
-                            <md-select ng-model="FORM.HOSPITALID"  name="HOSPITALID" ng-blur="search_CLIENT='';" ng-disabled="Is_Read_Only()" required>
+                        <md-input-container flex ng-if="FORM.ACTIVITYVISITID != 6" >
+                            <label for="">Existing Client</label>
+                            <md-select ng-model="FORM.HOSPITALID"  name="HOSPITALID" ng-blur="search_CLIENT='';" ng-disabled="Is_Read_Only()" required >
                                 <md-select-header>
                                     <input ng-model="search_CLIENT"  type="search"  ng-keydown="$event.stopPropagation()" placeholder="Search" class="md-text"  aria-label="Customer"> 
                                   </md-select-header>
                                 <md-option ng-repeat="(key, A) in CustomerServices_List() | filter: search_CLIENT" ng-value="A.ID">{{A.CUSTOMERNAME}} {{A.ACRONYM ? '('+ A.ACRONYM +')' : ''}}</md-option>
                             </md-select>
                             <div ng-messages="fform.HOSPITALID.$error" role="alert" md-auto-hide="false">
-                                <div ng-message="required">This is required.</div>
+                                <div ng-message="required">Required.</div>
                             </div>
                         </md-input-container>
                     </div>

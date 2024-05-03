@@ -168,6 +168,13 @@ app.config(function ($routeProvider, $locationProvider) {
     })
 
 
+	// support
+	.when("/support-ticket", {
+        templateUrl: "views/page_support_ticket.html"
+    })
+	.when("/support-task", {
+        templateUrl: "views/page_support_task.html"
+    })
 
     // on error
 	.when("/error-404", {
@@ -211,6 +218,16 @@ app.controller('NavigationController',function ($scope, $mdDialog, Global, LogSe
     $scope.Settings_Is_Active = function(){
 
         if( Global.Page().title == 'Users' || Global.Page().title == 'Clients' || Global.Page().title == 'Classification' || Global.Page().title == 'Items' || Global.Page().title == 'Units'  ){
+            return true;
+        }
+        else{
+            return false;
+        }
+    }
+
+    $scope.Support_Is_Active = function(){
+
+        if( Global.Page().title == 'Support Ticket' || Global.Page().title == 'Support Task' || Global.Page().title == 'Support Calender'){
             return true;
         }
         else{

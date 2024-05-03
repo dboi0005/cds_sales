@@ -393,6 +393,10 @@ details summary:hover{
     min-height: 60vh;
     max-height: calc(100vh - 260px);
 }
+.dialog-full-table2{
+    min-height: 60vh;
+    max-height: calc(100vh - 300px);
+}
 
 .grid{
     display: grid;
@@ -961,11 +965,13 @@ md-select-menu md-select-header input:focus{
 .search-panel .search-fields md-input-container .md-errors-spacer{
     min-height: auto;
 }
-.search-panel .search-fields button[type=submit]{
+.search-panel .search-fields button[type=submit],
+.search-panel .search-fields .btn-collapse{
     border-radius: 50%;
     min-width: auto;
 }
-.search-panel .search-fields button[type=submit] span{
+.search-panel .search-fields button[type=submit] span,
+.search-panel .search-fields .btn-collapse span{
     display: none;
 }
 
@@ -1012,6 +1018,9 @@ md-select-menu md-select-header input:focus{
 
 .signature-preview.sm{
     width: 120px;
+}
+.signature-preview.xs{
+    width: 75px;
 }
 
 .signature-preview img{
@@ -1165,12 +1174,17 @@ md-select-menu md-select-header input:focus{
 
 
 .thumbnail{
-    width: 100px;
-    height: auto;
-    border: 2px solid #3f51b5;
-    border-radius: 8px;
-    margin: 3px;
-    cursor: pointer;
+    width: 80px;
+	height: auto;
+	border: 2px solid #bfbfbf;
+	border-radius: 5px;
+	margin: 3px;
+	cursor: pointer;
+}
+
+.thumbnail.sm{
+	width: 45px;
+	/* height: 45px; */
 }
 
 .view_iframe{
@@ -1213,8 +1227,10 @@ md-select-menu md-select-header input:focus{
         max-height: calc(100vh - 120px);
     }
     .dialog-full-table1{
-        /* max-height: calc(100vh - 185px); */
         max-height: calc(100vh - 100px);
+    }
+    .dialog-full-table2{
+        max-height: calc(100vh - 190px);
     }
 
 
@@ -1314,12 +1330,14 @@ md-select-menu md-select-header input:focus{
         box-shadow: 0 14px 28px 8px rgb(0 0 0 / 6%), 0 4px 10px rgb(0 0 0 / 28%);
         z-index: 10;
     }
-    .search-panel .search-fields button[type=submit]{
+    .search-panel .search-fields button[type=submit],
+	.search-panel .search-fields .btn-collapse{
         border-radius: 5px;
         margin-left: 0;
         margin-right: 0;
     }
-    .search-panel .search-fields button[type=submit] span{
+    .search-panel .search-fields button[type=submit] span,
+	.search-panel .search-fields .btn-collapse span{
         display: inline-block;
     }
 

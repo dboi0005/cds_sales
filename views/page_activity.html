@@ -18,6 +18,11 @@
                         <md-icon class="material-icons">search</md-icon>
                         <span>Search</span>
                     </md-button>
+					<md-button ng-if="Me().isAdmin || Me().isAccounting" ng-click="View_Report()" class="md-primary btn-collapse">
+                        <md-icon class="material-icons">print</md-icon>
+						<span>Print</span>
+                    </md-button>
+					
                 </div>
                 <div class="search-toggle">
                     <md-button type="button" ng-click="search.isView = !search.isView;" class="md-icon-button md-primary">
@@ -25,13 +30,15 @@
                         <md-icon ng-show="search.isView" class="material-icons">cancel</md-icon>
                     </md-button>
                 </div>
-    
+				
                 <div ng-if="Me().isSales" class="new-btn-wrapper">
                     <md-button ng-click="New()" class="md-stroked md-primary">New</md-button>
                     <md-button ng-click="New()" class="md-fab md-mini md-primary m-0">
                         <md-icon class="material-icons">add</md-icon>
                     </md-button>
                 </div>
+
+				
             </div>
 
         </div>
@@ -48,13 +55,14 @@
                         <th>Date Covered</th>
                         <th>Type of Visit</th>
                         <th>Client</th>
-                        <th>Interview</th>
-                        <th>Activity/Remarks</th>
+                        <th>Interview/Activity</th>
+                        <!-- <th>Activity/Remarks</th> -->
+						<th>Files</th>
                         <th>Status</th>
                         <th ng-if="Me().isSales" class="actions"> </th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody >
                     <tr ng-repeat="(key, A) in Data()" class="caption">
                         <td class="caption-info">
                             <div class="avatar ava-sm"  ng-class="{'image-sm-only': A.AVATAR.isValid, 'text-sm-only': !A.AVATAR.isValid}">
@@ -75,35 +83,52 @@
                         <th>Client</th>
                         <td>
                             <div>{{A.CUSTOMERNAME}}</div>
-                            <div md-colors="{color: 'grey-600'}">{{A.TERRITORY}}</div>
+                            <div>{{A.TERRITORY}}</div>
                         </td>
-                        <th>Interview</th>
+                        <th>Interview/Activity</th>
                         <td>
-                            <div>{{A.CLIENTNAME}}</div>
-                            <div md-colors="{color: 'grey-600'}">{{A.CLIENTPOSITION}}</div>
-                            <small md-colors="{color: 'grey-600'}">{{A.TELEPHONE}}</small>
-                            <div class="signature-preview sm">
-                                <img ng-if="A.SIGNATURE"  ng-src="{{A.SIGNATURE}}" alt="Client Signature" >
-                            </div>
+							<div layout="row">
+								<div>
+									<div>{{A.CLIENTNAME}}</div>
+									<div md-colors="{color: 'grey-600'}">{{A.CLIENTPOSITION}}</div>
+									<small md-colors="{color: 'grey-600'}">{{A.TELEPHONE}}</small>
+
+									<div class="signature-preview xs mb-2">
+										<img ng-if="A.SIGNATURE"  ng-src="{{A.SIGNATURE}}" alt="Client Signature" >
+									</div>
+								</div>
+								<div class="pl-3">
+									<pre class="m-0">{{A.ACTIVITY}}</pre>
+									<pre class="m-0" md-colors="{color: 'grey-600'}">{{A.REMARKS}}</pre>
+								</div>
+							</div>
+
                         </td>
-                        <th>Activity</th>
+                        <!-- <th>Activity</th>
                         <td>
-                            <pre class="m-0">{{A.ACTIVITY}}</pre>
-                            <pre class="m-0" md-colors="{color: 'grey-600'}">{{A.REMARKS}}</pre>
-                        </td>
+							<pre class="m-0">{{A.ACTIVITY}}</pre>
+							<pre class="m-0" md-colors="{color: 'grey-600'}">{{A.REMARKS}}</pre>
+                        </td> -->
+						<th>Files</th>
+						<td>
+							<div layout layout-wrap layout-align="start start" layout-gap="10">
+								<img ng-repeat="(key1, B) in A.FILES" src="{{B.UPLOAD}}" ng-click="View_File(A.ID, B.UPLOAD)" class="thumbnail sm" />
+							</div>
+						</td>
                         <th>Status</th>
                         <td>
                             <span ng-if="!A.POSTED" md-colors="{background:'grey-200'}" class="pills">POST</span>
                             <span ng-if="A.POSTED" md-colors="{background:'blue-200'}" class="pills">POST</span>
 
-                            <md-button ng-if="A.UPLOAD" ng-click="View_File(A.ID, A.UPLOAD)" class="md-icon-button md-primary md-mini">
+                            <!-- <md-button ng-if="A.UPLOAD" ng-click="View_File(A.ID, A.UPLOAD)" class="md-icon-button md-primary md-mini">
                                 <md-icon  class="material-icons">image</md-icon>
                             </md-button>
                             
                             <md-button ng-if="B.UPLOAD" ng-repeat="(key1, B) in A.FILES" ng-click="View_File(A.ID, B.UPLOAD)" class="md-icon-button md-primary md-mini">
                                 <md-icon  class="material-icons">image</md-icon>
-                            </md-button>
+                            </md-button> -->
                         </td>
+						
                         <td ng-if="Me().isSales" class="actions">
                             <div ng-if="!A.isCancelling" layout="row" layout-align="end center">
                                 <md-button ng-if="!A.POSTED" ng-click="Delete(key, A);" class="md-icon-button md-warn">
@@ -115,10 +140,10 @@
                             </div>
                             <div ng-if="A.isCancelling" layout="row" layout-align="end center" class="p-2">
                                 <md-progress-circular class="md-warn" md-diameter="20"></md-progress-circular>
-                            </div>
-                            
+                            </div>                           
                         </td>
                     </tr>
+
                     <tr ng-if="Data().length == 0">
                         <td colspan="20">No Data</td>
                     </tr>

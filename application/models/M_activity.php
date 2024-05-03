@@ -83,7 +83,7 @@ class M_activity extends CI_Model{
         $this->form_validation->set_rules('DATECOVERED','Date Covered','trim|required');
         $this->form_validation->set_rules('ACTIVITYVISITID','Activity Visit ID','trim|required');
         $this->form_validation->set_rules('TERRITORY','Territory','trim|required');
-        $this->form_validation->set_rules('HOSPITALID','HospitalID','trim|required');
+        $this->form_validation->set_rules('HOSPITALID','HospitalID','trim');
         $this->form_validation->set_rules('CLIENTNAME','Client Name','trim|required');
         $this->form_validation->set_rules('CLIENTPOSITION','Client Position','trim|required');
         $this->form_validation->set_rules('TELEPHONE','Telephone','trim');
@@ -775,4 +775,7 @@ class M_activity extends CI_Model{
         return array('HOSPITAL' => $sql);
     }
 
+
+
+	
 }

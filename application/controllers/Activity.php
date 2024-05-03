@@ -31,6 +31,10 @@ class Activity extends CI_Controller {
 				$this->load->model('M_activity');
 				echo json_encode($this->M_activity->Delete_File($i2)); 
 			}
+			else if( $i1 == 'dar-weekly-report' && !empty($i2) && !empty($i3) ){
+				$this->load->model('report/M_report_dar_weekly');
+				echo json_encode($this->M_report_dar_weekly->Index($i2,$i3)); 
+			}
 
 		}
 	}

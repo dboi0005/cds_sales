@@ -43,6 +43,12 @@ app.controller('FormActivityController', function ($scope, $routeParams, $locati
         return CustomerServices.List();
     }
 
+	
+	$scope.Clear_Client = function(){
+		if( $scope.FORM.ACTIVITYVISITID == 6 ){
+			$scope.FORM.HOSPITALID = null;
+		}
+	}
 
     $scope.Signature_Pad = function (ev, DATA) { 
         Global.SignaturePad(ev, DATA).then((response)=>{

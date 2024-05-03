@@ -39,8 +39,7 @@ app.controller('PageActivityController',function ($scope, $filter, $location, $m
         $scope.summary.count = 0;
         
         ActivityServices.Data().forEach((v)=>{
-            $scope.summary.count += 1;
-            
+            $scope.summary.count += 1;            
         })
     }
 
@@ -92,6 +91,12 @@ app.controller('PageActivityController',function ($scope, $filter, $location, $m
 
     $scope.View_File = function(ID, URL){
         FileServices.View_File(URL, '#'+ ID);
+    }
+
+	$scope.View_Report = function(){
+
+        FileServices.View_Report(Global.BaseUrl('activity/dar-weekly-report/'+ $filter('date')($scope.search.dateFrom, 'yyyy-M-d') +'/'+ $filter('date')($scope.search.dateTo, 'yyyy-M-d')), 'Weekly Activity Report');
+
     }
 
 

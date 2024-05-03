@@ -18,7 +18,7 @@ class M_price extends CI_Model{
         $arrayData = array(
             '%'.$_POST['name'].'%',
             '%'.$_POST['name'].'%'
-        );
+        ); 
 
         if( $this->session->isSales ){
             $salesRep = " AND (C.SALESREPID=? OR C.SALESREPID IS NULL) ";

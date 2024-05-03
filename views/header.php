@@ -36,7 +36,7 @@
         <script src="<?php echo base_url('assets/croppie/croppie.js'); ?>"></script>
         <script src="<?php echo base_url('assets/signaturepad/signature_pad.js'); ?>"></script>
         
-        <!-- <script src="https://cdn.jsdelivr.net/npm/chart.js@3.0.0-beta/dist/chart.min.js"></script> -->
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@3.0.0-beta/dist/chart.min.js"></script>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.2.1/chart.min.js"></script>
 
         <!-- firebase -->
@@ -179,6 +179,10 @@
         <!-- ok -->
         <script src="<?php echo base_url('views/js/bank.page.controller.js').$v; ?>"></script>
         <script src="<?php echo base_url('views/js/bank.form.controller.js').$v; ?>"></script>
+		
+        <!-- ok -->
+        <script src="<?php echo base_url('views/js/support.ticket.page.controller.js').$v; ?>"></script>
+        <script src="<?php echo base_url('views/js/support.task.page.controller.js').$v; ?>"></script>
 
     </head>
     
@@ -282,6 +286,19 @@
                             <a ng-if="Me().isAdmin || Me().isAccounting || Me().isPurchasing" href='#!/items' class="mdl-navigation__link" ng-class="{'active' : Page().title == 'Items'}" >Items</a>
                             <a ng-if="Me().isAdmin || Me().isAccounting || Me().isPurchasing" href='#!/units' class="mdl-navigation__link" ng-class="{'active' : Page().title == 'Units'}" >Units</a>
                             <!-- <a ng-if="Me().isAdmin || Me().isAccounting" href='#!/bank' class="mdl-navigation__link" ng-class="{'active' : FPage().title == 'Bank'}"> Bank</a> -->
+                        </div>
+                    </details>
+
+                    <details ng-if="Me().isAdmin || Me().isSales">
+                        <summary ng-class="{'active' : Support_Is_Active()}">
+                            <span class="material-icons-outlined">support_agent</span>
+                            <span class="label">Support</span>
+                            <span class="material-icons-outlined toggle">expand_more</span>
+                        </summary>
+                        <div>
+                            <a href='#!/support-ticket' class="mdl-navigation__link" ng-class="{'active' : Page().title == 'Support Ticket'}" >Ticket</a>
+                            <a href='#!/support-task' class="mdl-navigation__link" ng-class="{'active' : Page().title == 'Support Task'}">Task</a>
+                            <a href='#!/support-calendar' class="mdl-navigation__link" ng-class="{'active' : Page().title == 'Support Calendar'}" >Calender</a>
                         </div>
                     </details>
 

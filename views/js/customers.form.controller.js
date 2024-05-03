@@ -27,6 +27,7 @@ app.controller('FormCustomersController',function ($scope, $mdDialog, $q, $filte
         OTHERMOBILENO: '',
         OTHERPOSITION: '',
         OTHEREMAIL: '',
+		_refid: '',
         isSubmit: false,
         readOnly: false  
     }
