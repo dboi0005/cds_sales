@@ -58,9 +58,9 @@ class M_receipt extends CI_Model{
 
     }
 
-    public function List(){
+    // public function List(){
         
-    }
+    // }
 
     
 

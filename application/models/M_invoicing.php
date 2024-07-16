@@ -59,9 +59,9 @@ class M_invoicing extends CI_Model{
     }
 
 
-    public function List(){
+    // public function List(){
 
-    }
+    // }
 
 
     public function List_Customer_SO(){

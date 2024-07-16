@@ -100,6 +100,13 @@ $route['dashboard/(.*)/(.*)'] = 'dashboard/index/$1/$2';
 $route['dashboard/(.*)'] = 'dashboard/index/$1';
 $route['dashboard'] = 'dashboard/index';
 
+$route['maf/(.*)/(.*)/(.*)/(.*)/(.*)'] = 'maf/index/$1/$2/$3/$4/$5';
+$route['maf/(.*)/(.*)/(.*)/(.*)'] = 'maf/index/$1/$2/$3/$4';
+$route['maf/(.*)/(.*)/(.*)'] = 'maf/index/$1/$2/$3';
+$route['maf/(.*)/(.*)'] = 'maf/index/$1/$2';
+$route['maf/(.*)'] = 'maf/index/$1';
+$route['maf'] = 'maf/index';
+
 $route['machine/(.*)/(.*)/(.*)/(.*)/(.*)'] = 'machine/index/$1/$2/$3/$4/$5';
 $route['machine/(.*)/(.*)/(.*)/(.*)'] = 'machine/index/$1/$2/$3/$4';
 $route['machine/(.*)/(.*)/(.*)'] = 'machine/index/$1/$2/$3';

@@ -72,6 +72,13 @@ app.config(function ($routeProvider, $locationProvider) {
     .when("/receipt/:PID", {
         templateUrl: "views/form_add_receipt.html"
     })
+
+    .when("/maform", {
+        templateUrl: "views/page_mark_assessment.html"
+    })
+    .when("/maform/:PID", {
+        templateUrl: "views/form_add_mark_assessment.html"
+    })
     
     .when("/payment", {
         templateUrl: "views/page_payment.html"
@@ -175,6 +182,16 @@ app.config(function ($routeProvider, $locationProvider) {
 	.when("/support-task", {
         templateUrl: "views/page_support_task.html"
     })
+
+
+	// marketing assessment
+	.when("/maf", {
+        templateUrl: "views/page_mark_assessment.html"
+    }) 
+    .when("/maf/:PID", {
+        templateUrl: "views/form_add_mark_asessment.html"
+    })
+
 
     // on error
 	.when("/error-404", {

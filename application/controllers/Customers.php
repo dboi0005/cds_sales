@@ -34,7 +34,7 @@ class Customers extends CI_Controller {
 		}
 		else if( $i1 == 'list' ){
 			$this->load->model('m_customers');
-            echo json_encode($this->m_customers->List());
+            echo json_encode($this->m_customers->List1());
 		}
 		else if( $i1 == 'form' && is_numeric($i2)){
 			$this->load->model('m_customers');

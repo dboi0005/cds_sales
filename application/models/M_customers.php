@@ -37,9 +37,9 @@ class M_customers extends CI_Model{
         return $sql;
     }
 
-    public function List(){
+    public function List1(){
 
-        $sql = $this->db->query("SELECT C.ID, C.CUSTOMERNAME, C.ACRONYM, C.TIN, C.SALESREPID, C._refid
+        $sql = $this->db->query("SELECT C.ID, C.CUSTOMERNAME, C.ACRONYM, C.TIN, C.SALESREPID, C._refid, C.ADDRESS
             FROM customers C
             WHERE C.CANCELLED=0
             ORDER BY C.CUSTOMERNAME")->result();

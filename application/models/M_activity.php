@@ -56,9 +56,9 @@ class M_activity extends CI_Model{
     }
 
 
-    public function List(){
+    // public function List(){
 
-    }
+    // }
 
 
     public function Form($ID){

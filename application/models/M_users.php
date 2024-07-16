@@ -31,7 +31,7 @@ class M_users extends CI_Model{
     }
 
 
-    public function List(){
+    public function List1(){
 
         $sql = $this->db->query("SELECT U.ID, U.NAME, U.DESIGNATION, U.FLCHAR, U.USERLEVEL, U.AVATAR, U.ISACTIVE
             FROM users U

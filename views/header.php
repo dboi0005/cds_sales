@@ -184,6 +184,11 @@
         <script src="<?php echo base_url('views/js/support.ticket.page.controller.js').$v; ?>"></script>
         <script src="<?php echo base_url('views/js/support.task.page.controller.js').$v; ?>"></script>
 
+        <!-- marketing assessment -->
+        <script src="<?php echo base_url('views/js/maf.services.js').$v; ?>"></script>
+        <script src="<?php echo base_url('views/js/maf.page.controller.js').$v; ?>"></script>
+        <script src="<?php echo base_url('views/js/maf.form.controller.js').$v; ?>"></script>
+
     </head>
     
 
@@ -256,6 +261,9 @@
                     </a> -->
                     <a ng-if="Me().isAdmin || Me().isSales || Me().isAccounting" href="#!/daily-activity" class="mdl-navigation__link " ng-class="{'active' : Page().title == 'Daily Activity'}" >
                         <span class="material-icons-outlined ">fact_check</span>Daily Activity
+                    </a>
+                    <a ng-if="Me().isAdmin || Me().isSales" href="#!/maform"  class="mdl-navigation__link " ng-class="{'active' : Page().title == 'MAF'}" >
+                        <span class="material-icons-outlined ">note_alt</span>MAF
                     </a>
 
                     <details ng-if="Me().isAdmin || Me().isAccounting">
