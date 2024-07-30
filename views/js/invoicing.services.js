@@ -202,6 +202,8 @@ app.factory('InvoicingServices',function ($http, $mdDialog, Global ) {
                     $scope.totalQty = 0;
                     $scope.totalInvoiceQty = 0;
 
+					$scope.totalStockOutQty = 0;
+
                     $scope.totalAmt = 0;
                     $scope.totalInvoiceAmt = 0;
 
@@ -214,6 +216,7 @@ app.factory('InvoicingServices',function ($http, $mdDialog, Global ) {
                             var tempSummary = [];
 
                             $scope.totalSumQty = 0;
+                            $scope.totalSumStockOutQty = 0;
                             $scope.totalSumInvoiceQty = 0;
 
                             $scope.data.forEach((v)=>{
@@ -225,15 +228,18 @@ app.factory('InvoicingServices',function ($http, $mdDialog, Global ) {
                                         ITEM_NAME: v.ITEM_NAME,
                                         CODE: v.CODE,
                                         QUANTITY: v.QUANTITY,
+										STOCK_QTY: v.STOCK_QTY,
                                         INVOICE_QTY: v.INVOICE_QTY
                                     })
                                 }
                                 else{
                                     temp.QUANTITY += v.QUANTITY;
+                                    temp.STOCK_QTY += v.STOCK_QTY;
                                     temp.INVOICE_QTY += v.INVOICE_QTY;
                                 }
 
                                 $scope.totalSumQty += v.QUANTITY;
+                                $scope.totalSumStockOutQty += v.STOCK_QTY;
                                 $scope.totalSumInvoiceQty += v.INVOICE_QTY;
                             })
 
@@ -251,6 +257,7 @@ app.factory('InvoicingServices',function ($http, $mdDialog, Global ) {
                             var temp = response.data;
 
                             $scope.totalQty = 0;
+							$scope.totalStockOutQty = 0;
                             $scope.totalInvoiceQty = 0;
 
                             $scope.totalAmt = 0;
@@ -263,10 +270,13 @@ app.factory('InvoicingServices',function ($http, $mdDialog, Global ) {
                                 v.QUANTITY = v.QUANTITY == null ? 0 : parseInt(v.QUANTITY);
                                 v.AMOUNT = v.AMOUNT == null ? 0 : parseFloat(v.AMOUNT);
 
+                                v.STOCK_QTY = v.STOCK_QTY == null ? 0 : parseInt(v.STOCK_QTY);
+								
                                 v.INVOICE_QTY = v.INVOICE_QTY == null ? 0 : parseInt(v.INVOICE_QTY);
                                 v.INVOICE_AMOUNT = v.INVOICE_AMOUNT == null ? 0 : parseFloat(v.INVOICE_AMOUNT);
 
                                 $scope.totalQty += v.QUANTITY ;
+								$scope.totalStockOutQty += v.STOCK_QTY;
                                 $scope.totalInvoiceQty += v.INVOICE_QTY;
 
                                 $scope.totalAmt += v.AMOUNT;

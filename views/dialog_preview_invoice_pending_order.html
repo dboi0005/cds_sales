@@ -45,8 +45,9 @@
                         <th>Client</th>
                         <th>Item</th>
                         <th>UOM</th>
-                        <th>Qty</th>
                         <th>Amount</th>
+                        <th>Qty</th>
+                        <th>Stock Out Qty</th>
                         <th>Invoice Qty</th>
                         <th>Invoice Amt</th>
                     </tr>
@@ -60,8 +61,9 @@
                         <td>{{A.ITEM_NAME}}</td>
                         <td>{{A.CODE}}</td>
 
-                        <td class="text-center">{{A.QUANTITY|number:0}}</td>
                         <td class="text-right">{{A.AMOUNT|number:2}}</td>
+                        <td class="text-center">{{A.QUANTITY|number:0}}</td>
+                        <td class="text-center">{{A.STOCK_QTY|number:0}}</td>
                         <td class="text-center">{{A.INVOICE_QTY|number:0}}</td>
                         <td class="text-right">{{A.INVOICE_AMOUNT|number:2}}</td>
                     </tr>
@@ -72,8 +74,9 @@
                 <tfoot>
                     <tr>
                         <td colspan="6">{{data.length}}</td>
-                        <td class="text-center">{{totalQty|number:0}}</td>
                         <td class="text-right">{{totalAmt|number:2}}</td>
+                        <td class="text-center">{{totalQty|number:0}}</td>
+                        <td class="text-center">{{totalStockOutQty|number:0}}</td>
                         <td class="text-center">{{totalInvoiceQty|number:0}}</td>
                         <td class="text-right">{{totalInvoiceAmt|number:2}}</td>
                     </tr>
@@ -85,6 +88,7 @@
                         <th>Item</th>
                         <th>UOM</th>
                         <th>Qty</th>
+                        <th>Stock Out</th>
                         <th>Invoice</th>
                     </tr>
                 </thead>
@@ -93,6 +97,7 @@
                         <td>{{A.ITEM_NAME}}</td>
                         <td>{{A.CODE}}</td>
                         <td class="text-center">{{A.QUANTITY|number:0}}</td>
+                        <td class="text-center">{{A.STOCK_QTY|number:0}}</td>
                         <td class="text-center">{{A.INVOICE_QTY|number:0}}</td>
                     </tr>
                     <tr ng-if="summaryData.length == 0">
@@ -103,6 +108,7 @@
                     <tr>
                         <td colspan="2">{{summaryData.length}}</td>
                         <td class="text-center">{{totalSumQty|number:0}}</td>
+                        <td class="text-center">{{totalSumStockOutQty|number:0}}</td>
                         <td class="text-center">{{totalSumInvoiceQty|number:0}}</td>
                     </tr>
                 </tfoot>

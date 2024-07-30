@@ -102,6 +102,7 @@ class M_stockout extends CI_Model{
             WHERE O.POSTED=1 AND O.CANCELLED=0 AND OD.CANCELLED=0
             $whereQry
             GROUP BY O.ID, OD.ID
+			HAVING SUM(SOD.QUANTITY) < OD.QUANTITY 
             ORDER BY O.PODATE DESC, C.CUSTOMERNAME", $whereArr)->result();
 
         return $sql;
