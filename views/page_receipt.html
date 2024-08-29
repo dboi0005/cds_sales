@@ -111,7 +111,7 @@
                                 <md-button ng-if="!A.POSTED" ng-click="Delete(key, A);" class="md-icon-button md-warn md-hue-1">
                                     <md-icon class="material-icons">delete</md-icon>
                                 </md-button>
-                                <md-button ng-if="A.POSTED && A.TOTALNETAMOUNT > A.TOTALDEPOSITEDAMOUNT  && (Me().isAdmin || Me().isAccounting)" ng-click="Deposite(A)" class="md-icon-button md-primary">
+                                <md-button ng-if="A.POSTED  && (Me().isAdmin || Me().isAccounting)" ng-click="Deposite(A)" class="md-icon-button md-primary">
                                     <md-icon class="material-icons">savings</md-icon>
                                 </md-button>
                                 <md-button  ng-click="Edit(A)" class="md-icon-button md-primary">
