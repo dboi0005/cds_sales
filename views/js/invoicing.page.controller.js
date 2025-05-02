@@ -124,7 +124,7 @@ app.controller('PageInvoicingController',function ($scope, $location, $mdDialog,
 
     $scope.Privilege = function(){
 
-        if( Global.Me().isEngineer || Global.Me().isPurchasing || Global.Me().isLogistics ){
+        if( Global.Me().isEngineer || Global.Me().isLogistics ){
             Global.Alert('Sorry, you dont have privilege');
             $location.url('/dashboard');
         }

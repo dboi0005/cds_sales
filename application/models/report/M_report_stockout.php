@@ -167,17 +167,17 @@ class M_report_stockout extends CI_Model {
             
             
             $pdf->SetFont('calibri', '', 11);
-            $pdf->Cell(4, 0, 'Received by:', 0, 0);
-            $pdf->Cell(0, 0, 'Prepared by:', 0, 1);
+            $pdf->Cell(4, 0, 'Prepared by:', 0, 0);
+            $pdf->Cell(0, 0, 'Received by:', 0, 1);
             $pdf->Ln(0.3);
             
-            $pdf->Cell(2, 0, '', 'B', 0, 'C');
+            $pdf->Cell(2, 0, $sql->PREPAREDNAME, 'B', 0, 'C');
             $pdf->Cell(2, 0, '', 0, 0, 'C');
-            $pdf->Cell(2, 0, $sql->PREPAREDNAME, 'B', 1, 'C');
+            $pdf->Cell(2, 0, '', 'B', 1, 'C');
             
-            $pdf->Cell(2, 0, 'Signature Over Printed Name', 0, 0, 'C');
+            $pdf->Cell(2, 0, $sql->DESIGNATION1, 0, 0, 'C');
             $pdf->Cell(2, 0, '', 0, 0, 'C');
-            $pdf->Cell(2, 0, $sql->DESIGNATION1, 0, 1, 'C');
+            $pdf->Cell(2, 0, 'Signature Over Printed Name', 0, 1, 'C');
             
             
 

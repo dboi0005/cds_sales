@@ -193,9 +193,19 @@ class M_orders extends CI_Model{
                     if( $value['ID'] > 0){
                         $this->db->update('orderdetails', $DETAIL, array('ID' => $value['ID']));
                     }
-                    else{
-                        $DETAIL['ISOUT'] = 0;
-                        $this->db->insert('orderdetails', $DETAIL);
+                    else{                        
+
+						$sqlD = $this->db->query("SELECT ID FROM orderdetails WHERE HEADERID=? AND ITEMID=? AND QUANTITY=? AND CANCELLED=0", array(
+							$FORM['ID'],
+							$value['ITEMID'],
+							$value['QUANTITY']
+						))->row();
+
+						if( ! $sqlD ){
+							$DETAIL['ISOUT'] = 0;
+							$this->db->insert('orderdetails', $DETAIL);
+						}
+
                     }
                 }
     

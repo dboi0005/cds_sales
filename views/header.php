@@ -241,7 +241,7 @@
                     <a ng-if="Me().isAdmin || Me().isAccounting || Me().isPurchasing" href="#!/stockout"  class="mdl-navigation__link " ng-class="{'active' : Page().title == 'Stock Out'}" >
                         <span class="material-icons-outlined ">inventory_2</span>Stock Out
                     </a>
-                    <a ng-if="Me().isAdmin || Me().isAccounting || Me().isSales" href="#!/invoicing" class="mdl-navigation__link " ng-class="{'active' : Page().title == 'Invoicing'}" >
+                    <a ng-if="Me().isAdmin || Me().isAccounting || Me().isSales  || Me().isPurchasing" href="#!/invoicing" class="mdl-navigation__link " ng-class="{'active' : Page().title == 'Invoicing'}" >
                         <span class="material-icons-outlined ">production_quantity_limits</span>Invoicing
                     </a>
                     <a ng-if="Me().isAdmin || Me().isAccounting" href="#!/billing"  class="mdl-navigation__link " ng-class="{'active' : Page().title == 'Billing'}">
@@ -266,7 +266,7 @@
                         <span class="material-icons-outlined ">note_alt</span>MAF
                     </a>
 
-                    <details ng-if="Me().isAdmin || Me().isAccounting">
+                    <details ng-if="Me().isAdmin || Me().isAccounting || Me().isPurchasing">
                         <summary ng-class="{'active' : Report_Is_Active()}">
                             <span class="material-icons-outlined">feed</span>
                             <span class="label">Report</span>
@@ -275,8 +275,8 @@
                         <div>
                             <a href='#!/sales-inventory' class="mdl-navigation__link" ng-class="{'active' : Page().title == 'Sales Inventory'}" >Sales Inventory</a>
                             <a href='#!/sales-register' class="mdl-navigation__link" ng-class="{'active' : Page().title == 'Sales Register'}" >Sales Register</a>
-                            <a href='#!/sales-summary' class="mdl-navigation__link" ng-class="{'active' : Page().title == 'Sales Summary'}" >Sales Summary</a>
-                            <a href='#!/sales-ar-aging' class="mdl-navigation__link" ng-class="{'active' : Page().title == 'AR Aging'}" >AR Aging</a>
+                            <a ng-if="!Me().isPurchasing" href='#!/sales-summary' class="mdl-navigation__link" ng-class="{'active' : Page().title == 'Sales Summary'}" >Sales Summary</a>
+                            <a ng-if="!Me().isPurchasing" href='#!/sales-ar-aging' class="mdl-navigation__link" ng-class="{'active' : Page().title == 'AR Aging'}" >AR Aging</a>
                             <!-- <a href='#!/dar' class="mdl-navigation__link" ng-class="{'active' : Page().title == 'Daily Activity Report'}" > DAR </a> -->
                         </div>
                     </details>

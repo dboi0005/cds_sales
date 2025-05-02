@@ -33,7 +33,7 @@ class M_dashboard extends CI_Model{
             $comDateEnd = date('Y-m-d',strtotime('-1 days '.$comDateEnd));
         }
 
-        if( $this->session->isAdmin || $this->session->isSales || $this->session->isAccounting ){
+        if( $this->session->isAdmin || $this->session->isSales || $this->session->isAccounting  || $this->session->isPurchasing ){
 
             $orders = $this->db->query("SELECT COUNT(I.ID) AS TOTAL, SUM(I.TOTALAMOUNT) AS TOTALAMOUNT 
                 FROM orders I
@@ -159,7 +159,7 @@ class M_dashboard extends CI_Model{
         }
 
 
-        if( $this->session->isAdmin || $this->session->isSales || $this->session->isAccounting ){
+        if( $this->session->isAdmin || $this->session->isSales || $this->session->isAccounting   || $this->session->isPurchasing ){
 
             $class = $this->db->query("SELECT M.MACHINE_NAME, SUM(D.QUANTITY) AS TOTAL_QTY, SUM(D.AMOUNT) AS TOTAL_AMOUNT
                 FROM invoicing A

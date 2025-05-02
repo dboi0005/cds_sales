@@ -491,7 +491,7 @@ app.controller('FormInvoicingController',function ($scope, $http, $q, $filter, $
 
     $scope.Privilege = function(){
 
-        if( Global.Me().isPurchasing || Global.Me().isEngineer || Global.Me().isLogistics ){
+        if( Global.Me().isEngineer || Global.Me().isLogistics ){
             Global.Alert('Sorry, you dont have privilege');
             $location.url('/invoicing');
         }

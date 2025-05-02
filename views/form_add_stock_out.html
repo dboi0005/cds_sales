@@ -7,7 +7,7 @@
                     <md-card-title-text>
                         <span class="md-title">{{FORM.ID ? 'Stock Out ID. '+ FORM.ID : 'New Stock Out'}}</span>
                         <div class="card-options">
-                            <md-button ng-if="FORM.readOnly && Me().isAdmin" ng-click="Unpost_Form()" class="md-icon-button md-primary">
+                            <md-button ng-if="FORM.readOnly && (Me().isAdmin || Me().isPurchasing)" ng-click="Unpost_Form()" class="md-icon-button md-primary">
                                 <md-icon class="material-icons">lock</md-icon>
                             </md-button>
 

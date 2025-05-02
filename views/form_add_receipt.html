@@ -101,7 +101,7 @@
                             <div layout="column" layout-gt-xs="row">
                                 <md-input-container>
                                     <label for="">{{FORM.PAYMENTTYPE=='CHEQUE' ? 'Cheque Amount' : 'Cash Amount'}}</label>
-                                    <input ng-model="FORM.CHEQUEAMOUNT" name="CHEQUEAMOUNT" type="number" min="0" ng-disabled="Is_Read_Only() " placeholder="Cheque Amount"  aria-label="Cheque Amount" required autocomplete="doNotAutoComplete">
+                                    <input ng-model="FORM.CHEQUEAMOUNT" name="CHEQUEAMOUNT" type="number" min="0" step="0.01" ng-disabled="Is_Read_Only() " placeholder="Cheque Amount"  aria-label="Cheque Amount" required autocomplete="doNotAutoComplete">
                                     <div ng-messages="fform.CHEQUEAMOUNT.$error" role="alert" md-auto-hide="false">
                                         <div ng-message="required">Required</div> 
                                     </div>

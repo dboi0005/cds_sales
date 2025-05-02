@@ -89,7 +89,7 @@ app.controller('PageSalesRegisterController',function ($scope, $filter, $http, $
 
     $scope.Privilege = function(){
 
-        if( Global.Me().isEngineer || Global.Me().isPurchasing || Global.Me().isSales || Global.Me().isLogistics ){
+        if( Global.Me().isEngineer || Global.Me().isSales || Global.Me().isLogistics ){
             Global.Alert('Sorry, you dont have privilege');
             $location.url('/error');
         }

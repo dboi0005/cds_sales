@@ -176,6 +176,7 @@ class Api extends CI_Controller {
 			$this->db->update('support_tasks', array(
 				'_ticketid' => $this->input->post('_ticketid'),
 				'CLIENTID' => $this->input->post('CLIENTID'),
+				'TTASKTYPE' => $this->input->post('TASKTYPE'),
 				'TTITLE' => $this->input->post('TITLE'),
 				'TPRIORITY' => $this->input->post('PRIORITY'),
 				'TSTATUS' => $this->input->post('STATUS'),
@@ -203,6 +204,7 @@ class Api extends CI_Controller {
 				'_refid' => $this->input->post('_id'),
 				'_ticketid' => $this->input->post('_ticketid'),
 				'CLIENTID' => $this->input->post('CLIENTID'),
+				'TTASKTYPE' => $this->input->post('TASKTYPE'),
 				'TTITLE' => $this->input->post('TITLE'),
 				'TPRIORITY' => $this->input->post('PRIORITY'),
 				'TSTATUS' => $this->input->post('STATUS'),
