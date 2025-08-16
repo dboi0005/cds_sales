@@ -26,6 +26,7 @@ app.factory('LogServices',function ($http, $window, Global ) {
         Is_Noti_Status: function(){
             return isNotificationOn;
         },
+
         Request_Notification: function(isRefresh){
 
             Notification.requestPermission()
@@ -43,9 +44,38 @@ app.factory('LogServices',function ($http, $window, Global ) {
                     isNotificationOn = false;
                 }
             })
-        },
+		},
 
-        Notify: function(TITLE, SOURCE, REFID, STATUS, SENDERID, RECEIVERLEVEL ){
+		_geolocationEnabled: localStorage.getItem('geo_enabled') === 'true',
+
+		Toggle_Geolocation: function () {
+			this._geolocationEnabled = !this._geolocationEnabled;
+			localStorage.setItem('geo_enabled', this._geolocationEnabled);
+
+			if (this._geolocationEnabled) {
+				navigator.permissions.query({ name: 'geolocation' }).then((permission) => {
+					if (permission.state === 'granted') {
+						navigator.geolocation.getCurrentPosition(
+							() => Global.Toast('Geolocation enabled.'),
+							(error) => Global.Toast(error.message)
+						);
+					} else if (permission.state === 'prompt') {
+						navigator.geolocation.getCurrentPosition(
+							() => Global.Toast('Geolocation enabled.'),
+							(error) => Global.Toast(error.message)
+						);
+					} else {
+						Global.Toast('Geolocation permission is blocked. Please enable it in your browser settings.');
+					}
+				});
+			} else {
+				Global.Toast('Geolocation disabled.');
+			}
+
+			return this._geolocationEnabled;
+		},
+
+		Notify: function(TITLE, SOURCE, REFID, STATUS, SENDERID, RECEIVERLEVEL ){
 
             return $http.post(Global.BaseUrl('firebase/notify'),{
                 TITLE: TITLE,

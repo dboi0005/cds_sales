@@ -57,7 +57,12 @@ $route['translate_uri_dashes'] = FALSE;
 // future Controller: Inventory
 
 
-
+$route['monitoring/(.*)/(.*)/(.*)/(.*)/(.*)'] = 'monitoring/index/$1/$2/$3/$4/$5';
+$route['monitoring/(.*)/(.*)/(.*)/(.*)'] = 'monitoring/index/$1/$2/$3/$4';
+$route['monitoring/(.*)/(.*)/(.*)'] = 'monitoring/index/$1/$2/$3';
+$route['monitoring/(.*)/(.*)'] = 'monitoring/index/$1/$2';
+$route['monitoring/(.*)'] = 'monitoring/index/$1';
+$route['monitoring'] = 'monitoring/index';
 
 $route['api/(.*)/(.*)/(.*)/(.*)/(.*)'] = 'api/index/$1/$2/$3/$4/$5';
 $route['api/(.*)/(.*)/(.*)/(.*)'] = 'api/index/$1/$2/$3/$4';

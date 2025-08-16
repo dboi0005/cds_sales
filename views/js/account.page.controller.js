@@ -115,6 +115,23 @@ app.controller('PageAccountController',function ($scope, $http, $mdDialog, Globa
         
     }
 
+	$scope.tempData = null; // Initialize a scope variable to store temporary data
+
+	$scope.FlipCard = function () {
+		if (!$scope.isBack) {
+			$scope.tempData = angular.copy($scope.data); // Store data in tempData when flipping to the back
+		}
+
+		$scope.isBack = !$scope.isBack; // Toggle the card state
+
+		if ($scope.isBack) {
+			$scope.card = $scope.tempData; // Display tempData when isBack is true
+		} else {
+			$scope.card = {}; // Clear card data when flipping to the front
+			$scope.tempData = null; // Clear tempData when isBack is false
+		}
+	};
+
     $scope.Change_Password = function(){
 
         $mdDialog.show({

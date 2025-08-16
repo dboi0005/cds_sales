@@ -180,4 +180,11 @@ class M_account extends CI_Model{
             $this->session->AVATAR = $newFileName;
         }
     }
+
+	public function Get_User_Data()
+	{
+		$sql = $this->db->query("SELECT * FROM users WHERE ID=? LIMIT 1", array($this->session->ID))->row();
+		return $sql;
+	}
+
 }

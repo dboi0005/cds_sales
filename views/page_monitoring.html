@@ -1,0 +1,39 @@
+<section ng-controller="PageMonitoringController" ng-init="Init();" style="font-family: Arial, sans-serif;">
+	<form ng-submit="Search_Form()">
+		<div class="container md-padding pt-0">
+			<div class="search-panel" ng-class="{isOpen: search.isView}">
+				<div class="search-fields">
+						<md-input-container md-no-float="">
+								<input ng-model="search.dateFrom" type="date" placeholder="Date From" required>
+						</md-input-container>
+						<md-input-container  md-no-float="">
+								<input ng-model="search.dateTo" type="date" placeholder="Date To" required>
+						</md-input-container>
+						<md-input-container  md-no-float="">
+								<input ng-model="search.name" type="text" placeholder="Search">
+						</md-input-container>            
+						<md-button type="submit" class="md-primary">
+								<md-icon class="material-icons">search</md-icon>
+								<span>Search</span>
+						</md-button>
+				</div>                
+				<div class="search-toggle">
+						<md-button type="button" ng-click="search.isView = !search.isView;" class="md-icon-button md-primary">
+								<md-icon ng-hide="search.isView" class="material-icons">search</md-icon>
+								<md-icon ng-show="search.isView" class="material-icons">cancel</md-icon>
+						</md-button>
+				</div>
+			</div>
+		</div>
+	</form>
+
+	<div class="container md-padding py-0">
+		<div class="table-responsive mobile scroll" style="max-height: calc(100vh - 170px); overflow-y: auto;">
+			<div class="card shadow-sm" style="border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
+				<div class="card-body" style="padding: 20px; background-color: #ffffff;">
+					<div id="map" style="height: 300px; background-color: #e9ecef; border: 1px solid #ddd; border-radius: 4px;"></div>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>

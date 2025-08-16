@@ -18,6 +18,9 @@ user_guide_src/cilexer/pycilexer.egg-info/*
 
 # IDE Files
 #-------------------------
+uploads/
+application/config/database.php
+application/config/config.php
 /nbproject/
 .idea/*
 
