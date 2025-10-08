@@ -62,7 +62,7 @@ app.controller('PageOrdersController',function ($scope, $mdDialog, $location, Gl
 
     $scope.Delete = function(key, ORDER){
 
-        if( Global.Me().isAdmin || Global.Me().isSales ){
+        if( Global.Me().isAdmin || Global.Me().isSales || Global.Me().isSalesManager){
 
             var confirm = $mdDialog.confirm()
             .title('Confirmation')

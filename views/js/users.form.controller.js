@@ -88,7 +88,7 @@ app.controller('FormUsersController',function ($scope, $mdDialog, $http, $routeP
 
     $scope.Privilege = function(){
 
-        if( Global.Me().isAccounting || Global.Me().isPurchasing || Global.Me().isSales || Global.Me().isEngineer || Global.Me().isLogistics ){
+        if( Global.Me().isAccounting || Global.Me().isPurchasing || Global.Me().isSales || Global.Me().isSalesManager || Global.Me().isEngineer || Global.Me().isLogistics ){
             Global.Alert('Sorry, you dont have privilege');
             $location.url('/users');
         }

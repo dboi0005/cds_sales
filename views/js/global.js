@@ -39,6 +39,7 @@ app.factory('Global',function ($mdToast, $mdDialog, $log, $http, $rootScope ) {
                 isSales: GLOBAL_Is_Sales == 1 ? true : false,
                 isEngineer: GLOBAL_Is_Engineer == 1 ? true : false,
                 isLogistics: GLOBAL_Is_Logistics == 1 ? true : false,
+                isSalesManager: GLOBAL_Is_SalesManager == 1 ? true : false,
             } 
 
             me.AVATAR = me.AVATAR + '?v='+ (new Date()).toISOString() ;

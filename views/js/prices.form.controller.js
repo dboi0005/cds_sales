@@ -140,7 +140,7 @@ app.controller('FormPriceController',function ($scope, $http, $element, $q, $rou
             Global.Alert('Sorry, you dont have privilege');
             $location.url('/items');
         }
-        else if( Global.Me().isSales ){
+        else if( Global.Me().isSales){
             if( $scope.FORM.ID > 0 && Global.Me().ID != $scope.FORM.SALESREPID ){
                 $scope.FORM.readOnly = true;
             }

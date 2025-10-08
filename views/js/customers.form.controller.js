@@ -114,7 +114,7 @@ app.controller('FormCustomersController',function ($scope, $mdDialog, $q, $filte
             Global.Alert('Sorry, you dont have privilege');
             $location.url('/clients');
         }
-        else if( Global.Me().isSales){
+        else if( Global.Me().isSales || Global.Me().isSalesManager){
             if( Global.Me().ID != $scope.FORM.SALESREPID && $scope.FORM.SALESREPID  ){
                 $scope.FORM.readOnly = true;
             }

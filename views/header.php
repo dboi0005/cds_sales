@@ -66,6 +66,7 @@
 			var GLOBAL_Is_Sales        = '<?php echo $this->session->isSales; ?>'; 
 			var GLOBAL_Is_Engineer     = '<?php echo $this->session->isEngineer; ?>'; 
 			var GLOBAL_Is_Logistics    = '<?php echo $this->session->isLogistics; ?>'; 
+			var GLOBAL_Is_SalesManager = '<?php echo $this->session->isSalesManager; ?>';
 
 			//DEPRECATED
 			var GLOBAL_USER_CATEGORIES = null;
@@ -242,25 +243,25 @@
 
 
 				<nav class="mdl-navigation scroll" >    
-					<a ng-if="Me().isAdmin || Me().isAccounting || Me().isSales || Me().isPurchasing" href="#!/dashboard" class="mdl-navigation__link " ng-class="{'active' :  Page().title == 'Dashboard'}" >
+					<a ng-if="Me().isAdmin || Me().isAccounting || Me().isSales || Me().isSalesManager || Me().isPurchasing" href="#!/dashboard" class="mdl-navigation__link " ng-class="{'active' :  Page().title == 'Dashboard'}" >
 						<span class="material-icons-outlined ">dashboard</span>Dashboard 
 					</a>               
-					<a ng-if="Me().isAdmin || Me().isAccounting || Me().isSales" href="#!/prices" class="mdl-navigation__link " ng-class="{'active' : Page().title == 'Prices'}" >
+					<a ng-if="Me().isAdmin || Me().isAccounting || Me().isSales || Me().isSalesManager" href="#!/prices" class="mdl-navigation__link " ng-class="{'active' : Page().title == 'Prices'}" >
 						<span class="material-icons-outlined ">credit_score</span>Prices
 					</a>
-					<a ng-if="Me().isAdmin || Me().isAccounting || Me().isPurchasing || Me().isSales" href="#!/sales-order" class="mdl-navigation__link " ng-class="{'active' : Page().title == 'Sales Order'}" >
+					<a ng-if="Me().isAdmin || Me().isAccounting || Me().isPurchasing || Me().isSales || Me().isSalesManager" href="#!/sales-order" class="mdl-navigation__link " ng-class="{'active' : Page().title == 'Sales Order'}" >
 						<span class="material-icons-outlined ">assignment</span>Sales Order
 					</a>
-					<a ng-if="Me().isAdmin || Me().isAccounting || Me().isPurchasing" href="#!/stockout"  class="mdl-navigation__link " ng-class="{'active' : Page().title == 'Stock Out'}" >
+					<a ng-if="Me().isAdmin || Me().isAccounting || Me().isPurchasing || Me().isSalesManager" href="#!/stockout"  class="mdl-navigation__link " ng-class="{'active' : Page().title == 'Stock Out'}" >
 						<span class="material-icons-outlined ">inventory_2</span>Stock Out
 					</a>
-					<a ng-if="Me().isAdmin || Me().isAccounting || Me().isSales  || Me().isPurchasing" href="#!/invoicing" class="mdl-navigation__link " ng-class="{'active' : Page().title == 'Invoicing'}" >
+					<a ng-if="Me().isAdmin || Me().isAccounting || Me().isSales  || Me().isSalesManager || Me().isPurchasing" href="#!/invoicing" class="mdl-navigation__link " ng-class="{'active' : Page().title == 'Invoicing'}" >
 						<span class="material-icons-outlined ">production_quantity_limits</span>Invoicing
 					</a>
 					<a ng-if="Me().isAdmin || Me().isAccounting" href="#!/billing"  class="mdl-navigation__link " ng-class="{'active' : Page().title == 'Billing'}">
 						<span class="material-icons-outlined ">receipt_long</span>Billing 
 					</a>
-					<a ng-if="Me().isAdmin || Me().isAccounting || Me().isSales" href="#!/receipt" class="mdl-navigation__link " ng-class="{'active' : Page().title == 'Official Receipt'}" >
+					<a ng-if="Me().isAdmin || Me().isAccounting || Me().isSales || Me().isSalesManager" href="#!/receipt" class="mdl-navigation__link " ng-class="{'active' : Page().title == 'Official Receipt'}" >
 						<span class="material-icons-outlined ">receipt</span>Official Receipt
 					</a>
 					<!-- <a ng-if="Me().isAdmin || Me().isAccounting" href="#!/payment"  class="mdl-navigation__link " ng-class="{'active' : Page().title == 'Payment'}" >
@@ -272,10 +273,10 @@
 					<a ng-if="Me().isAdmin || Me().isSales" href="#!/maintenance" class="mdl-navigation__link " ng-class="{'active' : Page().title == 'Maintenance'}" >
 						<span class="material-icons-outlined ">handyman</span>Maintenance
 					</a> -->
-					<a ng-if="Me().isAdmin || Me().isSales || Me().isAccounting" href="#!/daily-activity" class="mdl-navigation__link " ng-class="{'active' : Page().title == 'Daily Activity'}" >
+					<a ng-if="Me().isAdmin || Me().isSales || Me().isSalesManager || Me().isAccounting" href="#!/daily-activity" class="mdl-navigation__link " ng-class="{'active' : Page().title == 'Daily Activity'}" >
 						<span class="material-icons-outlined ">fact_check</span>Daily Activity
 					</a>
-					<a ng-if="Me().isAdmin || Me().isSales" href="#!/maform"  class="mdl-navigation__link " ng-class="{'active' : Page().title == 'MAF'}" >
+					<a ng-if="Me().isAdmin || Me().isSales || Me().isSalesManager" href="#!/maform"  class="mdl-navigation__link " ng-class="{'active' : Page().title == 'MAF'}" >
 						<span class="material-icons-outlined ">note_alt</span>MAF
 					</a>
 					<a ng-if="Me().isAdmin" href="#!/monitoring"  class="mdl-navigation__link " ng-class="{'active' : Page().title == 'Monitoring'}" >
@@ -305,7 +306,7 @@
 						</summary>
 						<div>
 							<a ng-if="Me().isAdmin" href='#!/users' class="mdl-navigation__link" ng-class="{'active' : Page().title == 'Users'}" > Users </a>
-							<a ng-if="Me().isAdmin || Me().isAccounting || Me().isSales || Me().isPurchasing" href='#!/clients' class="mdl-navigation__link" ng-class="{'active' : Page().title == 'Clients'}">Clients</a>
+							<a ng-if="Me().isAdmin || Me().isAccounting || Me().isSales || Me().isSalesManager || Me().isPurchasing" href='#!/clients' class="mdl-navigation__link" ng-class="{'active' : Page().title == 'Clients'}">Clients</a>
 							<a ng-if="Me().isAdmin || Me().isAccounting || Me().isPurchasing" href='#!/classification' class="mdl-navigation__link" ng-class="{'active' : Page().title == 'Classification'}" >Classification</a>
 							<a ng-if="Me().isAdmin || Me().isAccounting || Me().isPurchasing" href='#!/items' class="mdl-navigation__link" ng-class="{'active' : Page().title == 'Items'}" >Items</a>
 							<a ng-if="Me().isAdmin || Me().isAccounting || Me().isPurchasing" href='#!/units' class="mdl-navigation__link" ng-class="{'active' : Page().title == 'Units'}" >Units</a>
@@ -313,7 +314,7 @@
 						</div>
 					</details>
 
-					<details ng-if="Me().isAdmin || Me().isSales">
+					<details ng-if="Me().isAdmin || Me().isSales || Me().isSalesManager">
 						<summary ng-class="{'active' : Support_Is_Active()}">
 							<span class="material-icons-outlined">support_agent</span>
 							<span class="label">Support</span>

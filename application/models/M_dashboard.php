@@ -33,18 +33,20 @@ class M_dashboard extends CI_Model{
             $comDateEnd = date('Y-m-d',strtotime('-1 days '.$comDateEnd));
         }
 
-        if( $this->session->isAdmin || $this->session->isSales || $this->session->isAccounting  || $this->session->isPurchasing ){
+        if( $this->session->isAdmin || $this->session->isSales || $this->session->isSalesManager || $this->session->isAccounting  || $this->session->isPurchasing ){
 
             $orders = $this->db->query("SELECT COUNT(I.ID) AS TOTAL, SUM(I.TOTALAMOUNT) AS TOTALAMOUNT 
                 FROM orders I
                 WHERE I.POSTED=1 AND I.CANCELLED=0 AND DATE(I.PODATE) BETWEEN ? AND ? "
                 .($this->session->isSales ? " AND I.ORDEREDBY=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.ORDEREDBY=".$_POST['userID'] : "") )
+                .($this->session->isSalesManager ? " AND I.ORDEREDBY=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.ORDEREDBY=".$_POST['userID'] : "") )
                 , array($searchDate, $searchDateEnd))->row();        
             
             $orders1 = $this->db->query("SELECT SUM(I.TOTALAMOUNT) AS TOTALAMOUNT 
                 FROM orders I
                 WHERE I.POSTED=1 AND I.CANCELLED=0 AND DATE(I.PODATE) BETWEEN ? AND ? "
                 .($this->session->isSales ? " AND I.ORDEREDBY=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.ORDEREDBY=".$_POST['userID'] : "") )
+                .($this->session->isSalesManager ? " AND I.ORDEREDBY=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.ORDEREDBY=".$_POST['userID'] : "") )
                 ,array($comDate, $comDateEnd))->row();        
                     
 
@@ -52,12 +54,14 @@ class M_dashboard extends CI_Model{
                 FROM invoicing I 
                 WHERE I.POSTED=1 AND I.CANCELLED=0 AND DATE(I.DELIVERYDATE) BETWEEN ? AND ? "
                 .($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : "") )
+                .($this->session->isSalesManager ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : "") )
                 ,array($searchDate, $searchDateEnd))->row();    
 
             $sales1 = $this->db->query("SELECT SUM(I.TOTALAMOUNT) AS TOTALAMOUNT
                 FROM invoicing I
                 WHERE I.POSTED=1 AND I.CANCELLED=0 AND DATE(I.DELIVERYDATE) BETWEEN ? AND ? "
                 .($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : "") )
+                .($this->session->isSalesManager ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : "") )
                 ,array($comDate, $comDateEnd))->row();      
 
 
@@ -65,12 +69,14 @@ class M_dashboard extends CI_Model{
                 FROM receipt I
                 WHERE I.POSTED=1 AND I.CANCELLED=0 AND DATE(I.RECEIPTDATE) BETWEEN ? AND ? "
                 .($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : "") )
+                .($this->session->isSalesManager ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : "") )
                 ,array($searchDate, $searchDateEnd))->row();    
 
             $collection1 = $this->db->query("SELECT SUM(I.TOTALNETAMOUNT) AS TOTALNETAMOUNT
                 FROM receipt I
                 WHERE I.POSTED=1 AND I.CANCELLED=0 AND DATE(I.RECEIPTDATE) BETWEEN ? AND ? "
                 .($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : "") )
+                .($this->session->isSalesManager ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : "") )
                 ,array($comDate, $comDateEnd))->row(); 
                 
 
@@ -78,6 +84,7 @@ class M_dashboard extends CI_Model{
                 FROM receipt I
                 WHERE I.POSTED=1 AND I.CANCELLED=0 AND DATE(I.DEPOSITEDDATE) BETWEEN ? AND ? "
                 .($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : "") )
+                .($this->session->isSalesManager ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : "") )
                 ,array($searchDate, $searchDateEnd))->row();  
             
             $depOther = $this->db->query("SELECT COUNT(D.ID) AS TOTAL, SUM(D.CHEQUEAMOUNT) AS TOTALAMOUNT
@@ -85,12 +92,14 @@ class M_dashboard extends CI_Model{
                 INNER JOIN receiptcheques D ON D.RECEIPTID = I.ID
                 WHERE I.POSTED=1 AND I.CANCELLED=0 AND D.CANCELLED=0 AND DATE(D.DEPOSITEDDATE) BETWEEN ? AND ? "
                 .($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : "") )
+                .($this->session->isSalesManager ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : "") )
                 ,array($searchDate, $searchDateEnd))->row();  
                 
             $deposited1 = $this->db->query("SELECT SUM(I.CHEQUEAMOUNT) AS TOTALAMOUNT
                 FROM receipt I
                 WHERE I.POSTED=1 AND I.CANCELLED=0 AND DATE(I.DEPOSITEDDATE) BETWEEN ? AND ? "
                 .($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : "") )
+                .($this->session->isSalesManager ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : "") )
                 ,array($comDate, $comDateEnd))->row();  
                 
             $depOther1 = $this->db->query("SELECT SUM(D.CHEQUEAMOUNT) AS TOTALAMOUNT
@@ -98,6 +107,7 @@ class M_dashboard extends CI_Model{
                     INNER JOIN receiptcheques D ON D.RECEIPTID = I.ID
                     WHERE I.POSTED=1 AND I.CANCELLED=0 AND D.CANCELLED=0 AND DATE(D.DEPOSITEDDATE) BETWEEN ? AND ? "
                     .($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : "") )
+                    .($this->session->isSalesManager ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : "") )
                     ,array($comDate, $comDateEnd))->row();  
         }
         else{
@@ -167,7 +177,8 @@ class M_dashboard extends CI_Model{
                 INNER JOIN items I ON I.ID = D.ITEMID
                 INNER JOIN machines M ON M.ID = I.MACHINEID
                 WHERE A.POSTED=1 AND A.CANCELLED=0 AND DATE(A.DELIVERYDATE) BETWEEN ? AND ? AND D.CANCELLED=0 "
-                .($this->session->isSales ? " AND A.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND A.SALESREPID=".$_POST['userID'] : "") ) ." 
+                .($this->session->isSales ? " AND A.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND A.SALESREPID=".$_POST['userID'] : "") ) 
+                .($this->session->isSalesManager ? " AND A.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND A.SALESREPID=".$_POST['userID'] : "") ) ." 
                 GROUP BY M.MACHINE_NAME
                 ORDER BY SUM(D.AMOUNT) DESC", array($searchDate, $searchDateEnd ))->result(); 
 
@@ -175,7 +186,8 @@ class M_dashboard extends CI_Model{
                 FROM invoicing A
                 INNER JOIN customers C ON C.ID = A.CUSTOMERID
                 WHERE A.POSTED=1 AND A.CANCELLED=0 AND DATE(A.DELIVERYDATE) BETWEEN ? AND ? "
-                .($this->session->isSales ? " AND A.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND A.SALESREPID=".$_POST['userID'] : "") )."
+                .($this->session->isSales ? " AND A.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND A.SALESREPID=".$_POST['userID'] : "") )
+                .($this->session->isSalesManager ? " AND A.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND A.SALESREPID=".$_POST['userID'] : "") )."
                 GROUP BY A.CUSTOMERID, C.CUSTOMERNAME
                 ORDER BY SUM(A.TOTALAMOUNT) DESC", array($searchDate, $searchDateEnd ))->result(); 
 
@@ -266,6 +278,7 @@ class M_dashboard extends CI_Model{
                 INNER JOIN customers C ON C.ID = I.CUSTOMERID
                 WHERE I.POSTED=1 AND I.CANCELLED=0 AND DATE(I.DEPOSITEDDATE) BETWEEN ? AND ? "
                 .($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : "") )
+                .($this->session->isSalesManager ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : "") )
                 ,array($searchDate, $searchDateEnd))->result(); 
                 
         foreach ($deposited as $key => $value) {
@@ -287,6 +300,7 @@ class M_dashboard extends CI_Model{
             INNER JOIN receiptcheques D ON D.RECEIPTID = I.ID
             WHERE I.POSTED=1 AND I.CANCELLED=0 AND D.CANCELLED=0 AND DATE(D.DEPOSITEDDATE) BETWEEN ? AND ? "
             .($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : "") )
+            .($this->session->isSalesManager ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : "") )
             ,array($searchDate, $searchDateEnd))->result(); 
             
         foreach ($depOther as $key => $value) {
@@ -316,6 +330,7 @@ class M_dashboard extends CI_Model{
                 INNER JOIN customers C ON C.ID = I.CUSTOMERID
                 WHERE I.POSTED=1 AND I.CANCELLED=0  AND I.DEPOSITEDDATE IS NOT NULL "
                 .($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : ""))
+				.($this->session->isSalesManager ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : ""))
 				." ORDER BY  I.DEPOSITEDDATE DESC 
 				LIMIT ? OFFSET ? "
                 ,array($_POST['limit'], $_POST['row']))->result(); 
@@ -339,6 +354,7 @@ class M_dashboard extends CI_Model{
             INNER JOIN receiptcheques D ON D.RECEIPTID = I.ID
             WHERE I.POSTED=1 AND I.CANCELLED=0 AND D.CANCELLED=0 AND D.DEPOSITEDDATE IS NOT NULL "
             .($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : ""))
+			.($this->session->isSalesManager ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : ""))
 			." ORDER BY  D.DEPOSITEDDATE DESC 
 			LIMIT ? OFFSET ? "
             ,array($_POST['limit'], $_POST['row']))->result(); 
@@ -394,6 +410,7 @@ class M_dashboard extends CI_Model{
                 INNER JOIN customers C ON C.ID = I.CUSTOMERID
                 WHERE I.POSTED=1 AND I.CANCELLED=0 AND DATE(I.CHEQUEDATETIME) BETWEEN ? AND ?  AND I.DEPOSITEDDATE IS NULL "
                 .($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : ""))
+                .($this->session->isSalesManager ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : ""))
                 ,array($searchDate, $searchDateEnd))->result(); 
                 
         foreach ($deposited as $key => $value) {
@@ -415,6 +432,7 @@ class M_dashboard extends CI_Model{
             INNER JOIN receiptcheques D ON D.RECEIPTID = I.ID
             WHERE I.POSTED=1 AND I.CANCELLED=0 AND D.CANCELLED=0 AND DATE(D.CHEQUEDATE) BETWEEN ? AND ? AND D.DEPOSITEDDATE IS NULL "
             .($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : ""))
+            .($this->session->isSalesManager ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : ""))
             ,array($searchDate, $searchDateEnd))->result(); 
             
         foreach ($depOther as $key => $value) {
@@ -434,7 +452,9 @@ class M_dashboard extends CI_Model{
                 FROM receipt I
                 INNER JOIN customers C ON C.ID = I.CUSTOMERID
                 WHERE I.POSTED=1 AND I.CANCELLED=0 AND I.DEPOSITEDDATE IS NULL AND I.CHEQUEAMOUNT > 0 "
-                .($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : "")))->result(); 
+                .($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : ""))
+                .($this->session->isSalesManager ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : ""))
+                )->result(); 
 
 		foreach ($deposited1 as $key => $value) {
 			$data['all'][] = array(
@@ -453,7 +473,9 @@ class M_dashboard extends CI_Model{
             INNER JOIN customers C ON C.ID = I.CUSTOMERID
             INNER JOIN receiptcheques D ON D.RECEIPTID = I.ID
             WHERE I.POSTED=1 AND I.CANCELLED=0 AND D.CANCELLED=0 AND D.DEPOSITEDDATE IS NULL AND D.CHEQUEAMOUNT > 0 "
-            .($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : "")))->result(); 
+            .($this->session->isSales ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : ""))
+            .($this->session->isSalesManager ? " AND I.SALESREPID=".$this->session->ID : ($_POST['userID'] > 0 ? " AND I.SALESREPID=".$_POST['userID'] : ""))
+            )->result(); 
             
         foreach ($depOther1 as $key => $value) {
             $data['all'][] = array(

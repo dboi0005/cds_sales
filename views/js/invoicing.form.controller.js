@@ -495,7 +495,7 @@ app.controller('FormInvoicingController',function ($scope, $http, $q, $filter, $
             Global.Alert('Sorry, you dont have privilege');
             $location.url('/invoicing');
         }
-        else if( Global.Me().isSales ){
+        else if( Global.Me().isSales || Global.Me().isSalesManager){
             if( $scope.FORM.POSTED ){
                 $scope.FORM.readOnly = true;
 

@@ -73,7 +73,7 @@ app.controller('FormMachineController',function ($scope, $http, $routeParams, $l
 
     $scope.Privilege = function(){
 
-        if( Global.Me().isSales || Global.Me().isAccounting || Global.Me().isEngineer || Global.Me().isLogistics ){
+        if( Global.Me().isSales || Global.Me().isSalesManager || Global.Me().isAccounting || Global.Me().isEngineer || Global.Me().isLogistics ){
             Global.Alert('Sorry, you dont have privilege');
             $location.url('/classification');
         }

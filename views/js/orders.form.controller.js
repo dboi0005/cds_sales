@@ -14,6 +14,7 @@ app.controller('FormOrdersController',function ($scope, $filter, $http, $q, $rou
         ID: 0,
         CUSTOMERID: null,
         ORDEREDBY: Global.Me().isSales ? Global.Me().ID : null,
+        ORDEREDBY: Global.Me().isSalesManager ? Global.Me().ID : null,
         TARGETDELIVERY: null,
         WITHPONO: true,
         PONO: '0',
@@ -390,7 +391,7 @@ app.controller('FormOrdersController',function ($scope, $filter, $http, $q, $rou
         else if( Global.Me().isPurchasing || Global.Me().isAccounting  ){
             $scope.FORM.readOnly = true;
         }
-        else if( Global.Me().isSales ){
+        else if( Global.Me().isSales || Global.Me().isSalesManager){
             if( Global.Me().ID != $scope.FORM.ORDEREDBY ){
                 Global.Alert('Sorry, you dont have privilege to view the record.');
                 $location.url('/sales-order');

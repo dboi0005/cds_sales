@@ -392,7 +392,7 @@ app.controller('FormReceiptController',function ($scope, $filter, $http, $q, $ro
             Global.Alert('Sorry, you dont have privilege');
             $location.url('/receipt');
         }
-        else if( Global.Me().isSales ){
+        else if( Global.Me().isSales || Global.Me().isSalesManager){
 
             if( $scope.FORM.ID > 0 && Global.Me().ID != $scope.FORM.SALESREPID ){
                 Global.Alert('Sorry, you dont have privilege to view the record.');

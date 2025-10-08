@@ -50,7 +50,8 @@ class M_login extends CI_Model
 							'isPurchasing' => $sql->USERLEVEL == 'PURCHASING' ? TRUE : FALSE,
 							'isSales' => $sql->USERLEVEL == 'SALES' ? TRUE : FALSE,
 							'isEngineer' => $sql->USERLEVEL == 'ENGINEER' ? TRUE : FALSE,
-							'isLogistics' => $sql->USERLEVEL == 'LOGISTICS' ? TRUE : FALSE
+							'isLogistics' => $sql->USERLEVEL == 'LOGISTICS' ? TRUE : FALSE,
+							'isSalesManager' => $sql->USERLEVEL == 'SALES MANAGER' ? TRUE : FALSE
 						));
 
 						$data['success']['redirect'] = base_url();

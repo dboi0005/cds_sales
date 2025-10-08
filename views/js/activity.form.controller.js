@@ -216,7 +216,7 @@ app.controller('FormActivityController', function ($scope, $routeParams, $locati
             Global.Alert('Sorry, you dont have privilege');
             $location.url('/daily-activity');
         }
-        else if( Global.Me().isSales){
+        else if( Global.Me().isSales || Global.Me().isSalesManager){
 
             if( Global.Me().ID != $scope.FORM.SALESREPID && $scope.FORM.SALESREPID  ){
                 Global.Alert('Sorry, you dont have privilege');

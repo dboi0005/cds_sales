@@ -16,7 +16,8 @@ app.factory('UsersServices',function ($http, Global ) {
         if( detail.USERCATEGORIESID == 3 || detail.USERLEVEL == 'ADMINISTRATOR' ){ detail.isAdmin = true;  } else { detail.isAdmin = false; }
         if( detail.USERCATEGORIESID == 4 ){ detail.isEngineer = true;  } else { detail.isEngineer = false; }
         if( detail.USERCATEGORIESID == 5 ){ detail.isLogistics = true;  } else { detail.isLogistics = false; }
-
+        if( detail.USERCATEGORIESID == 6 || detail.USERLEVEL == 'SALES MANAGER' ){ detail.isSalesManager = true;  } else { detail.isSalesManager = false; }
+        
 
         detail.AVATAR = Global.Avatar_Check(detail.AVATAR);
 
