@@ -1,4 +1,4 @@
-app.controller('FormItemsController',function ($scope, $http, $q, $routeParams, $location, Global, ItemsServices, MachinesServices, UnitServices){
+app.controller('FormItemsController',function ($scope, $http, $q, $routeParams, $location, Global,SupplierServices, ItemsServices, MachinesServices, UnitServices){
 
     Global.Set_Page('Items | Form', '#!/items');
 
@@ -11,6 +11,7 @@ app.controller('FormItemsController',function ($scope, $http, $q, $routeParams, 
         ITEM_NAME: '',
         UNITID: null,
         MACHINEID: null,
+        SUPPLIERID: null,
         DESCRIPTION: '',
         COSTING: 0,
         ACTIVE: false,
@@ -26,7 +27,13 @@ app.controller('FormItemsController',function ($scope, $http, $q, $routeParams, 
     $scope.MachinesServices_List = function(){
         return MachinesServices.List();
     }
+    $scope.SupplierServices_List = function(){
+  
+        return SupplierServices.List();
+    }
 
+
+    
     $scope.Submit_Form = function(e){
 
         $scope.FORM.isSubmit = true;
@@ -74,7 +81,8 @@ app.controller('FormItemsController',function ($scope, $http, $q, $routeParams, 
 
         $q.all([
             MachinesServices.Load_List(),
-            UnitServices.Load_List()
+            UnitServices.Load_List(),
+             SupplierServices.Load_List()
         ]).then(function(result){
 
             if( $routeParams.PID > 0 ){

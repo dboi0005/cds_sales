@@ -31,7 +31,7 @@
                     </md-button>
                 </div>
 				
-                <div ng-if="Me().isSales" class="new-btn-wrapper">
+                <div ng-if="Me().isSales || Me().isSalesManager" class="new-btn-wrapper">
                     <md-button ng-click="New()" class="md-stroked md-primary">New</md-button>
                     <md-button ng-click="New()" class="md-fab md-mini md-primary m-0">
                         <md-icon class="material-icons">add</md-icon>

@@ -9,6 +9,7 @@ app.factory('ItemsServices',function ($http, Global ) {
         detail.ID  = parseInt(detail.ID);
         detail.MACHINEID  = parseInt(detail.MACHINEID);
         detail.UNITID  = parseInt(detail.UNITID);
+        detail.SUPPLIERID  = parseInt(detail.SUPPLIERID);
 
         detail.COSTING  = detail.COSTING == null ? 0 : parseFloat(detail.COSTING);
 

@@ -1,0 +1,73 @@
+<section ng-controller="FormSupplierController" ng-init="Init();"> 
+    <form name="fform" ng-submit="Submit_Form()">
+        
+        <div class="container-xs md-padding">
+
+            <md-card>
+                <md-card-title>
+                    <md-card-title-text>
+                        <span class="md-title">{{FORM.ID ? 'ID. '+ FORM.ID : 'New Supplier'}}</span>
+                        <div class="card-options">    
+                       
+                        </div>
+                    </md-card-title-text>
+                </md-card-title>
+                <md-card-content layout="column">
+
+
+             
+
+                    <!-- <label for="FORM.ID"></label>
+                    <input type="text "> -->
+                    <md-input-container  flex="100" flex-gt-xs="50" flex-gt-sm="50"  >
+                        <input ng-model="FORM.NAME" name="NAME" type="text" placeholder="Name" required autocomplete="doNotAutoComplete">
+                        <div ng-messages="fform.NAME.$error" role="alert" md-auto-hide="false">
+                            <div ng-message="required">Required</div>
+                        </div>
+                    </md-input-container>   
+                    
+                   
+
+              
+                     <md-input-container  flex="100" flex-gt-xs="50" flex-gt-sm="50"  >
+                        <input ng-model="FORM.ADDRESS" name="ADDRESS" type="text" placeholder="Address" required autocomplete="doNotAutoComplete">
+                        <div ng-messages="fform.ADDRESS.$error" role="alert" md-auto-hide="false">
+                            <div ng-message="required">Required</div>
+                        </div>
+                    </md-input-container>
+               
+                    
+                        <md-input-container  flex="100" flex-gt-xs="50" flex-gt-sm="50"  >
+                        <input ng-model="FORM.CONTACTNO" name="CONTACTNO" type="text" placeholder="Contact" required autocomplete="doNotAutoComplete">
+                        <div ng-messages="fform.CONTACTNO.$error" role="alert" md-auto-hide="false">
+                            <div ng-message="required">Required</div>
+                        </div>
+                    </md-input-container>
+               
+
+
+                    <md-input-container>
+                        <textarea ng-model="FORM.EMAIL" name="EMAIL" type="email" placeholder="Email" autocomplete="doNotAutoComplete"></textarea>
+                        <div ng-messages="fform.EMAIL.$error" role="alert" md-auto-hide="false">
+                            <div ng-message="required">Required</div>
+                        </div>
+                    </md-input-container>
+
+
+             
+
+                </md-card-content>
+
+
+                <div layout="column" layout-gt-xs="row" layout-align-gt-xs="end center">
+                    <md-button  ng-disabled="FORM.isSubmit || fform.$invalid || FORM.readOnly" type="submit" class="md-primary md-raised" layout="row" layout-align="center center">
+                        <span ng-hide="FORM.isSubmit">Save</span>
+                        <md-progress-circular ng-show="FORM.isSubmit" md-mode="indeterminate" md-diameter="20" class="mx-auto"></md-progress-circular>
+                    </md-button>
+                    <md-button href="#!/supplier" type="button" ng-disabled="FORM.isSubmit">Cancel</md-button>
+                </div>
+            </md-card>
+        </div>
+
+    </form>
+</section>

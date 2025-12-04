@@ -171,6 +171,34 @@
 		<script src="<?php echo base_url('views/js/activity.report.page.controller.js') . $v; ?>"></script>
 
 
+        <script src="<?php echo base_url('views/js/servicereport.services.js') . $v; ?>"></script>
+        <script src="<?php echo base_url('views/js/service.report.controller.js') . $v; ?>"></script>
+        <script src="<?php echo base_url('views/js/service.report.form.controller.js') . $v; ?>"></script>
+
+        <script src="<?php echo base_url('views/js/equipment.services.js') . $v; ?>"></script>      
+        <script src="<?php echo base_url('views/js/equipment.page.controller.js') . $v; ?>"></script>
+        <script src="<?php echo base_url('views/js/equipment.form.controller.js') . $v; ?>"></script>
+
+        <script src="<?php echo base_url('views/js/equipmentClassification.services.js') . $v; ?>"></script>
+        <script src="<?php echo base_url('views/js/equipmentClassification.page.controller.js') . $v; ?>"></script>
+        <script src="<?php echo base_url('views/js/equipmentClassification.form.controller.js') . $v; ?>"></script>
+
+        <script src="<?php echo base_url('views/js/spareparts.services.js') . $v; ?>"></script>
+        <script src="<?php echo base_url('views/js/spareparts.page.controller.js') . $v; ?>"></script>
+        <script src="<?php echo base_url('views/js/spareparts.form.controller.js') . $v; ?>"></script>
+
+        <script src="<?php echo base_url('views/js/sparepartsClassification.services.js') . $v; ?>"></script>
+        <script src="<?php echo base_url('views/js/sparepartsClassification.page.controller.js') . $v; ?>"></script>
+        <script src="<?php echo base_url('views/js/sparepartsClassification.form.controller.js') . $v; ?>"></script>
+
+
+        <script src="<?php echo base_url('views/js/supplier.services.js') . $v; ?>"></script>      
+        <script src="<?php echo base_url('views/js/supplier.page.controller.js') . $v; ?>"></script>
+        <script src="<?php echo base_url('views/js/supplier.form.controller.js') . $v; ?>"></script>
+
+
+
+
 		<!-- ok -->
 		<script src="<?php echo base_url('views/js/users.services.js') . $v; ?>"></script>
 		<script src="<?php echo base_url('views/js/users.page.controller.js') . $v; ?>"></script>
@@ -294,6 +322,7 @@
 							<a href='#!/sales-register' class="mdl-navigation__link" ng-class="{'active' : Page().title == 'Sales Register'}" >Sales Register</a>
 							<a ng-if="!Me().isPurchasing" href='#!/sales-summary' class="mdl-navigation__link" ng-class="{'active' : Page().title == 'Sales Summary'}" >Sales Summary</a>
 							<a ng-if="!Me().isPurchasing" href='#!/sales-ar-aging' class="mdl-navigation__link" ng-class="{'active' : Page().title == 'AR Aging'}" >AR Aging</a>
+    
 							<!-- <a href='#!/dar' class="mdl-navigation__link" ng-class="{'active' : Page().title == 'Daily Activity Report'}" > DAR </a> -->
 						</div>
 					</details>
@@ -311,8 +340,25 @@
 							<a ng-if="Me().isAdmin || Me().isAccounting || Me().isPurchasing" href='#!/items' class="mdl-navigation__link" ng-class="{'active' : Page().title == 'Items'}" >Items</a>
 							<a ng-if="Me().isAdmin || Me().isAccounting || Me().isPurchasing" href='#!/units' class="mdl-navigation__link" ng-class="{'active' : Page().title == 'Units'}" >Units</a>
 							<!-- <a ng-if="Me().isAdmin || Me().isAccounting" href='#!/bank' class="mdl-navigation__link" ng-class="{'active' : FPage().title == 'Bank'}"> Bank</a> -->
+                            <a ng-if="Me().isAdmin || Me().isAccounting || Me().isPurchasing" href='#!/supplier' class="mdl-navigation__link" ng-class="{'active' : Page().title == 'Units'}" >Supplier</a>
 						</div>
 					</details>
+
+
+                    <details ng-if="Me().isAdmin || Me().isAccounting || Me().isPurchasing || Me().isEngineer">
+                        <summary ng-class="{'active' : Engineering_Is_Active()}">
+                            <span class="material-icons-outlined">engineering</span>
+                            <span class="label">Engineering</span>
+                            <span class="material-icons-outlined toggle">expand_more</span>
+                        </summary>
+                    <div>
+                        <a href='#!/service-report' class="mdl-navigation__link" ng-class="{'active' : Page().title == 'Service Report'}" >Service Report</a>
+                        <a href='#!/equipment' class="mdl-navigation__link" ng-class="{'active' : Page().title == 'Equipment'}" >Equipment</a>
+                        <a href='#!/equipment-classification' class="mdl-navigation__link" ng-class="{'active' : Page().title == 'Equipment Classification'}" >Equipment Classification</a>
+                        <a href='#!/spareparts' class="mdl-navigation__link" ng-class="{'active' : Page().title == 'Spare Parts'}" >Spare Parts</a>
+                        <a href='#!/spareparts-classification' class="mdl-navigation__link" ng-class="{'active' : Page().title == 'Spare parts Classification'}" >Spare Parts Classification</a>
+                    </div>
+                                    </details>
 
 					<details ng-if="Me().isAdmin || Me().isSales || Me().isSalesManager">
 						<summary ng-class="{'active' : Support_Is_Active()}">

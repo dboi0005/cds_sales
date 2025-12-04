@@ -43,6 +43,7 @@
                             <th>Invoice No.</th>
                             <th>Invoice Date</th>
                             <th>Client</th>
+                            <th>Supplier</th>
                             <th>Items</th>
                             <th>Unit</th>
                             <th>Qty</th>
@@ -67,6 +68,7 @@
                             <td>{{A.CSINO}}</td>
                             <td>{{A.DELIVERYDATE|date:'M/d/y'}}</td>
                             <td>{{A.ACRONYM ? A.ACRONYM : A.CUSTOMERNAME}}</td>
+                            <td>{{A.SUPPLIERNAME}}</td>
                             <td>{{A.ITEM_NAME}}</td>
                             <td>{{A.CODE}}</td>
                             <td><div class="text-center">{{A.QUANTITY|number:0}}</div></td>

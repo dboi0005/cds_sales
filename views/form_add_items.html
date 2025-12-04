@@ -54,6 +54,24 @@
                         </div>
                     </md-input-container>
 
+
+
+                    <md-input-container>
+                        <label for="">Supplier</label>
+                        <md-select ng-model="FORM.SUPPLIERID"  name="SUPPLIERID" ng-blur="search_Supplier='';" required>
+                            <md-select-header>
+                                <input ng-model="search_Supplier"  type="search"  ng-keydown="$event.stopPropagation()" placeholder="Search" class="md-text"  aria-label="Customer"> 
+                              </md-select-header>
+                            <md-option ng-repeat="(key, A) in SupplierServices_List() | filter: search_Supplier" ng-value="A.ID">{{A.NAME}}</md-option>
+                        </md-select>
+                        <div ng-messages="fform.SUPPLIERID.$error" role="alert" md-auto-hide="false">
+                            <div ng-message="required">This is required.</div>
+                        </div>
+                    </md-input-container>
+
+               
+
+
                     <md-input-container>
                         <input ng-model="FORM.COSTING" name="COSTING" type="number" min="0" step="0.01" placeholder="Costing" autocomplete="doNotAutoComplete">
                         <div ng-messages="fform.COSTING.$error" role="alert" md-auto-hide="false">

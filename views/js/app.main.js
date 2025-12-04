@@ -123,6 +123,43 @@ app.config(function ($routeProvider, $locationProvider) {
 		.when("/sales-ar-aging", {
 			templateUrl: "views/page_sales_ar_aging.html",
 		})
+        .when("/service-report", {
+			templateUrl: "views/page_service_report.html",
+		})
+        .when("/equipment", {
+			templateUrl: "views/page_equipment.html",
+		})
+                .when("/equipment/:PID", {
+			templateUrl: "views/form_add_equipment.html",
+		})
+        .when("/equipment-classification", {
+			templateUrl: "views/page_equipment_classification.html",
+		})
+          .when("/equipment-classification/:PID", {
+			templateUrl: "views/form_add_equipment_classification.html",
+		})
+        .when("/spareparts", {
+			templateUrl: "views/page_spareparts.html",
+		})
+        .when("/spareparts/:PID", {
+            templateUrl: "views/form_add_spareparts.html",
+        })
+        .when("/spareparts-classification", {
+			templateUrl: "views/page_spareparts_classification.html",
+		})
+        .when("/spareparts-classification/:PID", {
+			templateUrl: "views/form_add_spareparts_classification.html",
+		})
+
+        .when("/supplier", {
+			templateUrl: "views/page_supplier.html",
+		})
+         .when("/supplier/:PID", {
+			templateUrl: "views/form_add_supplier.html",
+		})
+
+
+
 		.when("/dar", {
 			templateUrl: "views/page_activity_report.html",
 		})
@@ -190,6 +227,12 @@ app.config(function ($routeProvider, $locationProvider) {
 		.when("/monitoring", {
 			templateUrl: "views/page_monitoring.html",
 		})
+
+		.when("/service-report/:ID", {
+			templateUrl: "views/form_add_service_report.html",
+		})
+
+
 
 		// on error
 		.when("/error-404", {

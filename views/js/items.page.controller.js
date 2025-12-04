@@ -1,4 +1,4 @@
-app.controller('PageItemsController',function ($scope, $http, $q, $mdDialog, $location, Global, ItemsServices, MachinesServices){
+app.controller('PageItemsController',function ($scope, $http, $q, $mdDialog, $location, Global, ItemsServices,SupplierServices, MachinesServices){
 
     Global.Set_Page('Items');
 
@@ -7,10 +7,13 @@ app.controller('PageItemsController',function ($scope, $http, $q, $mdDialog, $lo
     }
 
     $scope.search_Class = '';
+    $scope.search_Suppplier = '';
 
     $scope.search = { 
         machineID: null,
+        supplierID : null,
         name: '',
+        supplierName: '',
         LIMIT: 50,
         ROW: 0,
         isMore: true,
@@ -60,6 +63,13 @@ app.controller('PageItemsController',function ($scope, $http, $q, $mdDialog, $lo
     }
 
 
+    
+    $scope.SupplierServices_List = function(){
+        return SupplierServices.List();
+    }
+
+
+
     $scope.Delete = function(key, ITEM){
 
         
@@ -69,7 +79,9 @@ app.controller('PageItemsController',function ($scope, $http, $q, $mdDialog, $lo
     $scope.Init = function(){
         
         $q.all([
-            MachinesServices.Load_List()
+            MachinesServices.Load_List(),
+            SupplierServices.Load_List()
+          
         ]).then(function(result){
             if( ItemsServices.Search_Data() ){ $scope.search = ItemsServices.Search_Data();  }        
             if( ItemsServices.Data().length == 0){ $scope.Search_Form(); }

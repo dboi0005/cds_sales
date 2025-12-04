@@ -53,7 +53,7 @@ class M_sales extends CI_Model{
     public function Sales_Register_Report(){
 
         $sql = $this->db->query("SELECT I.CSINO, I.DELIVERYDATE,
-            C.CUSTOMERNAME, C.ACRONYM,
+            C.CUSTOMERNAME,S.NAME AS SUPPLIERNAME, C.ACRONYM,
             U.NAME AS SALESREPNAME, U.DESIGNATION, U.AVATAR, U.FLCHAR,
             T.ITEM_NAME, T.COSTING, (T.COSTING * D.QUANTITY) AS COSTING_AMOUNT,
             UU.CODE, UU.UNIT,
@@ -69,6 +69,7 @@ class M_sales extends CI_Model{
             LEFT JOIN unit UU ON UU.ID = T.UNITID
             INNER JOIN customers C ON C.ID = I.CUSTOMERID
             INNER JOIN users U ON U.ID = I.SALESREPID
+            LEFT JOIN supplier S ON S.ID = T.SUPPLIERID 
 
             WHERE I.DELIVERYDATE BETWEEN ? AND ? 
             AND (I.CSINO = ? OR C.CUSTOMERNAME LIKE ? OR  U.NAME LIKE ? OR T.ITEM_NAME LIKE ?)

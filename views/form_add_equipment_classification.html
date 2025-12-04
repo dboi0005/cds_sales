@@ -1,0 +1,49 @@
+<section ng-controller="FormEquipmentClassificationController" ng-init="Init();">
+    <form name="fform" ng-submit="Submit_Form()">
+        
+        <div class="container-xs md-padding">
+
+            <md-card>
+                <md-card-title>
+                    <md-card-title-text>
+                        <span class="md-title">{{FORM.ID ? 'Classification ID. '+ FORM.ID : 'New Classification'}}</span>
+                        <div class="card-options">    
+                       
+                        </div>
+                    </md-card-title-text>
+                </md-card-title>
+                <md-card-content layout="column">
+
+                    <md-input-container >
+                        <input ng-model="FORM.CLASSIFICATION" name="CLASSIFICATION" type="text" placeholder="Name" required autocomplete="doNotAutoComplete">
+                        <div ng-messages="fform.CLASSIFICATION.$error" role="alert" md-auto-hide="false">
+                            <div ng-message="required">Required</div>
+                        </div>
+                    </md-input-container>
+
+                    <md-input-container>
+                        <textarea ng-model="FORM.DESCRIPTION" name="DESCRIPTION" placeholder="Description" autocomplete="doNotAutoComplete"></textarea>
+                        <div ng-messages="fform.DESCRIPTION.$error" role="alert" md-auto-hide="false">
+                            <div ng-message="required">Required</div>
+                        </div>
+                    </md-input-container>
+
+                    <div>
+                        <md-checkbox ng-model="FORM.ACTIVE" >Active</md-checkbox>
+                    </div>
+
+                </md-card-content>
+
+
+                <div layout="column" layout-gt-xs="row" layout-align-gt-xs="end center">
+                    <md-button  ng-disabled="FORM.isSubmit || fform.$invalid || FORM.readOnly" type="submit" class="md-primary md-raised" layout="row" layout-align="center center">
+                        <span ng-hide="FORM.isSubmit">Save</span>
+                        <md-progress-circular ng-show="FORM.isSubmit" md-mode="indeterminate" md-diameter="20" class="mx-auto"></md-progress-circular>
+                    </md-button>
+                    <md-button href="#!/equipment-classification" type="button" ng-disabled="FORM.isSubmit">Cancel</md-button>
+                </div>
+            </md-card>
+        </div>
+
+    </form>
+</section> 

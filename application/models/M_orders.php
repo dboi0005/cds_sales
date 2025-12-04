@@ -40,6 +40,8 @@ class M_orders extends CI_Model{
 								INNER JOIN invoicingdetails DD ON DD.INVOICEID = II.ID
 								WHERE DD.SOID=O.ID AND II.POSTED=1 AND II.CANCELLED=0 AND DD.CANCELLED=0 LIMIT 1)";
         }
+
+
         else if( $_POST['invoiceFilter'] == 'UNINVOICE' ){
             // $invoiceFilter = " AND NOT EXISTS (SELECT OD.ID FROM orderdetails OD 
             //                                 INNER JOIN invoicingdetails RD ON RD.ITEMID = OD.ITEMID AND RD.UNITID=OD.UNITID
@@ -49,6 +51,70 @@ class M_orders extends CI_Model{
 								INNER JOIN invoicingdetails DD ON DD.INVOICEID = II.ID
 								WHERE DD.SOID=O.ID AND II.POSTED=1 AND II.CANCELLED=0 AND DD.CANCELLED=0 LIMIT 1)";
         }
+
+        else if ($_POST['invoiceFilter'] == 'STOCKOUT') {
+            $invoiceFilter = "
+                AND EXISTS (
+                    SELECT 1
+                    FROM stockout ST
+                    INNER JOIN stockoutdetails SD ON SD.HEADERID = ST.ID
+                    WHERE SD.SOID = O.ID
+                    AND ST.POSTED = 1
+                    AND ST.CANCELLED = 0
+                    AND SD.CANCELLED = 0
+                )
+                AND NOT EXISTS (
+                    SELECT 1
+                    FROM invoicing II
+                    INNER JOIN invoicingdetails DD ON DD.INVOICEID = II.ID
+                    WHERE II.POSTED = 1
+                    AND II.CANCELLED = 0
+                    AND DD.CANCELLED = 0
+                    AND DD.STDID IN (
+                        SELECT SD2.ID
+                        FROM stockoutdetails SD2
+                        WHERE SD2.SOID = O.ID
+                    )
+                )
+                AND COALESCE(
+                    (SELECT L.LOGSTATUS
+                    FROM logs L
+                    WHERE L.REFID = O.ID AND L.LOGSOURCE = 'SO'
+                    ORDER BY L.LOGDATE DESC, L.ID DESC
+                    LIMIT 1), ''
+                ) = 'STOCK-OUT'
+            ";
+        }
+
+        else if ($_POST['invoiceFilter'] == 'UNSTOCKOUT') {
+            $invoiceFilter = "AND NOT EXISTS (
+                    SELECT 1
+                    FROM stockout ST
+                    INNER JOIN stockoutdetails SD ON SD.HEADERID = ST.ID
+                    WHERE SD.SOID = O.ID 
+                    AND ST.POSTED = 1 
+                    AND ST.CANCELLED = 0 
+                    AND SD.CANCELLED = 0
+                )
+                AND NOT EXISTS (
+                    SELECT 1
+                    FROM invoicing II
+                    INNER JOIN invoicingdetails DD ON DD.INVOICEID = II.ID
+                    WHERE DD.SOID = O.ID 
+                    AND II.POSTED = 1 
+                    AND II.CANCELLED = 0 
+                    AND DD.CANCELLED = 0
+                )
+                AND (
+                    SELECT L.LOGSTATUS
+                    FROM logs L 
+                    WHERE L.REFID = O.ID AND L.LOGSOURCE='SO'
+                    ORDER BY L.LOGDATE DESC, L.ID DESC LIMIT 1
+                ) = 'POST ORDER'
+            ";
+        }
+
+
         else{
             $invoiceFilter = "";
         }

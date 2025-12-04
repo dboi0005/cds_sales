@@ -148,7 +148,7 @@ app.factory('FileServices',function ($q, $http, $filter, $mdDialog, Global) {
                 escapeToClose: true,
                 fullscreen: true,
                 controller: function($scope,$mdDialog, $http, URL, TITLE){
-
+                 
                     $scope.URL = URL;
                     $scope.TITLE = TITLE ? TITLE: 'PREVIEW';
     

@@ -23,8 +23,10 @@ defined('BASEPATH') or exit('No direct script access allowed');
 | a PHP script and you can easily do that on your own.
 |
 */
-$config['base_url'] = 'http://192.168.2.158:8081/sales';
+$config['base_url'] = 'http://192.168.2.177:8080/sales';
 
+
+//$config['base_url'] = 'https://sales.cerebrodiagnostics.com/';  
 /*
 |--------------------------------------------------------------------------
 | Index File

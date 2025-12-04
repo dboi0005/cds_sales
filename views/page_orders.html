@@ -16,6 +16,8 @@
                             <md-option value="ALL">ALL</md-option>
                             <md-option value="INVOICE">INVOICE</md-option>
                             <md-option value="UNINVOICE">UNINVOICE</md-option>
+                            <md-option value="STOCKOUT">STOCKOUT</md-option>
+                            <md-option value="UNSTOCKOUT">UNSTOCKOUT</md-option>
                         </md-select>
                     </md-input-container>
                     <md-input-container  md-no-float="">
@@ -34,7 +36,7 @@
                 </div>
                 
     
-                <div ng-if="Me().isAdmin || Me().isSales" class="new-btn-wrapper">
+                <div ng-if="Me().isAdmin || Me().isSales || Me().isSalesManager" class="new-btn-wrapper">
                     <md-button ng-click="New()" class="md-stroked md-primary">New</md-button>
                     <md-button ng-click="New()" class="md-fab md-mini md-primary m-0">
                         <md-icon class="material-icons">add</md-icon>

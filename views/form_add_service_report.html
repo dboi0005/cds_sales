@@ -1,0 +1,183 @@
+<section ng-controller="FormServiceController" ng-init="Init();">
+    <form name="fform" ng-submit="Submit_Form()">        
+        <div class="container-md md-padding">
+            
+            <md-card>
+                <md-card-title>
+                    <md-card-title-text>
+                        <span class="md-title">{{FORM.ID ? 'Sales Order ID. '+ FORM.ID : 'Service Report Order'}}</span>
+                        <div class="card-options">
+                            <md-button ng-if="FORM.readOnly && Me().isAdmin" ng-click="Unpost_Form()" class="md-icon-button md-primary">
+                                <md-icon class="material-icons">lock</md-icon>
+                            </md-button>
+                        </div>
+                    </md-card-title-text>
+                </md-card-title>
+                <md-card-content>
+
+                    <div layout="column" layout-gt-xs="row" layout-align-gt-xs="space-between start">
+
+                        <div layout="column">
+                            <md-input-container flex>
+                                <label for="">Client</label>
+                                <md-select ng-model="FORM.CUSTOMERID" name="CUSTOMERID" ng-change="Client_Onchange(FORM.CUSTOMERID);" ng-blur="search_CUSTOMER='';" ng-disabled="Is_Read_Only()" required>
+                                    <md-select-header>
+                                        <input ng-model="search_CUSTOMER" type="search" ng-keydown="$event.stopPropagation()" placeholder="Search" class="md-text" aria-label="Customer"> 
+                                    </md-select-header>
+                                    <md-option ng-repeat="(key, A) in CustomerServices_List() | filter: search_CUSTOMER" ng-value="A.ID">{{A.CUSTOMERNAME}}</md-option>
+                                </md-select>
+                                <div ng-messages="fform.CUSTOMERID.$error" role="alert" md-auto-hide="false">
+                                    <div ng-message="required">This is required.</div>
+                                </div>
+                            </md-input-container>
+
+
+                            <md-input-container>
+                                <label for="">Created Date</label>
+                                <input ng-model="FORM.CREATEDDATETIME" type="date" readonly />
+                            </md-input-container> 
+                        </div>
+
+                        <div layout="column">
+                  
+                            <div layout="row">
+
+
+
+                                <md-input-container flex>
+                                    <label for="">Equipment</label>
+                                    <md-select ng-model="FORM.EQUIPMENTID" name="EQUIPMENTID"  ng-change="Equipment_OnChange(FORM.EQUIPMENTID);" ng-blur="search_CUSTOMER='';" ng-disabled="Is_Read_Only()" required>
+                                        <md-select-header>
+                                            <input  type="search" ng-keydown="$event.stopPropagation()" placeholder="Search" class="md-text" aria-label="Equipment"> 
+                                        </md-select-header>
+                                        <md-option ng-repeat="(key, A) in EquipmentServices_List() " ng-value="A.ID">{{A.NAME}}</md-option>
+                                    </md-select>
+                                    <div ng-messages="fform.EQUIPMENTID.$error" role="alert" md-auto-hide="false">
+                                        <div ng-message="required">This is required.</div>
+                                    </div>
+                                </md-input-container>
+
+
+                                
+
+
+
+<!-- 
+                                <md-input-container flex>
+                                    <input ng-model="FORM.EQUIPMENTMODEL" type="text" name="EQUIPMENTMODEL" ng-disabled="Is_Read_Only()" placeholder="Equipment & Model" aria-label="Equipment & Model" required autocomplete="doNotAutoComplete">
+                                    <div ng-messages="fform.EQUIPMENTMODEL.$error" role="alert" md-auto-hide="false">
+                                        <div ng-message="required">Required</div> 
+                                    </div>
+                                </md-input-container> -->
+
+                                <md-input-container flex>
+                                    <input ng-model="FORM.SN" type="text" name="SN" ng-disabled="Is_Read_Only()" placeholder="SN" aria-label="SN" required autocomplete="doNotAutoComplete">
+                                    <div ng-messages="fform.SN.$error" role="alert" md-auto-hide="false">
+                                        <div ng-message="required">Required</div> 
+                                    </div>
+                                </md-input-container>
+
+                                <md-input-container flex>
+                                    <input ng-model="FORM.SOFTWAREVERSION" type="text" name="SOFTWAREVERSION" ng-disabled="Is_Read_Only()" placeholder="Software Version" aria-label="Equipment & Model 2" required autocomplete="doNotAutoComplete">
+                                    <div ng-messages="fform.SOFTWAREVERSION.$error" role="alert" md-auto-hide="false">
+                                        <div ng-message="required">Required</div> 
+                                    </div>
+                                </md-input-container>
+
+                            </div>
+
+                            <!-- Second row: Equipment & Model (duplicate), Time in, Time out -->
+                            <div layout="row">
+
+                            
+                                <md-input-container flex>
+                                    <label for="">Travel Time</label>
+                                    <input ng-model="FORM.TRAVELTIME" type="time" ng-disabled="Is_Read_Only()" />
+                                </md-input-container>
+
+                                <md-input-container flex>
+                                    <label for="">Time Start</label>
+                                    <input ng-model="FORM.TIMEIN" type="time" ng-disabled="Is_Read_Only()" />
+                                </md-input-container>
+
+                                <md-input-container flex>
+                                    <label for="">Time End</label>
+                                    <input ng-model="FORM.TIMEOUT" type="time" ng-disabled="Is_Read_Only()" />
+                                </md-input-container>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div layout="row" layout-align="space-between">
+                        <div layout="row">
+                            <label for="" style="padding-top: 10px; margin-right: 8px;">PM</label>
+                        <div layout="column">
+                            <md-checkbox ng-model="FORM.QTR" ng-disabled="Is_Read_Only()">Quarter</md-checkbox>
+                            <md-checkbox ng-model="FORM.SIX_MONTH" ng-disabled="Is_Read_Only()">6M</md-checkbox>
+                            <md-checkbox ng-model="FORM.ANNUAL" ng-disabled="Is_Read_Only()">Annual</md-checkbox>
+                        </div>
+                        </div>
+
+                        <md-checkbox ng-model="FORM.CM" ng-disabled="Is_Read_Only()">CM</md-checkbox>
+               
+                        
+                                            <div layout="row">
+                    <label style="padding-top: 10px; margin-right: 8px;">Others</label>
+                    <div layout="column">
+                        <md-checkbox 
+                            ng-checked="FORM.OTHERS === 'Demo / Installation'"
+                            ng-click="selectOnly('Demo / Installation')"
+                            ng-disabled="Is_Read_Only()">
+                            Demo / Installation
+                        </md-checkbox>
+
+                        <md-checkbox 
+                            ng-checked="FORM.OTHERS === 'Pull-out'"
+                            ng-click="selectOnly('Pull-out')"
+                            ng-disabled="Is_Read_Only()">
+                            Pull-out
+                        </md-checkbox>
+
+                        <md-checkbox 
+                            ng-checked="FORM.OTHERS === 'Move / Transfer'"
+                            ng-click="selectOnly('Move / Transfer')"
+                            ng-disabled="Is_Read_Only()">
+                            Move / Transfer
+                        </md-checkbox>
+                    </div>
+                    </div>
+
+                    </div>
+
+                    <md-input-container class="md-block">
+                        <textarea ng-model="FORM.DESCRIPTION" name="DESCRIPTION" md-maxlength="500" placeholder="Actions Taken" aria-label="Description" ng-pattern="Pattern_NoSpecialChar" ng-disabled="Is_Read_Only()" required></textarea>
+                        <div ng-messages="fform.DESCRIPTION.$error" role="alert" md-auto-hide="false">
+                            <div ng-message="required">This is required.</div>
+                            <div ng-message="md-maxlength">character reach the max limit.</div>
+                            <div ng-message="pattern">Invalid characters.</div>
+                        </div>
+                    </md-input-container>   
+
+                    <md-input-container class="md-block">
+                        <textarea ng-model="FORM.DESCRIPTION" name="DESCRIPTION" md-maxlength="500" placeholder="Remarks & Recommendations" aria-label="Description" ng-pattern="Pattern_NoSpecialChar" ng-disabled="Is_Read_Only()" required></textarea>
+                        <div ng-messages="fform.DESCRIPTION.$error" role="alert" md-auto-hide="false">
+                            <div ng-message="required">This is required.</div>
+                            <div ng-message="md-maxlength">character reach the max limit.</div>
+                            <div ng-message="pattern">Invalid characters.</div>
+                        </div>
+                    </md-input-container>    
+                    
+                    <div layout="column" layout-gt-xs="row" layout-align-gt-xs="end center">
+                        <md-button  ng-disabled="FORM.isSubmit || fform.$invalid || FORM.readOnly" type="submit" class="md-primary md-raised" layout="row" layout-align="center center">
+                            <span ng-hide="FORM.isSubmit">Save</span>
+                            <md-progress-circular ng-show="FORM.isSubmit" md-mode="indeterminate" md-diameter="20" class="mx-auto"></md-progress-circular>
+                        </md-button>
+                        <md-button href="#!/sales-order" type="button" ng-disabled="FORM.isSubmit">Cancel</md-button>
+                    </div>             
+                </md-card-content>
+
+            </md-card>
+
+        </div>
+    </form>
+</section>

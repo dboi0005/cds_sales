@@ -95,6 +95,61 @@ $route['orders/(.*)'] = 'orders/index/$1';
 $route['orders'] = 'orders/index';
 
 
+
+$route['servicereport/(.*)/(.*)/(.*)/(.*)/(.*)'] = 'servicereport/index/$1/$2/$3/$4/$5';
+$route['servicereport/(.*)/(.*)/(.*)/(.*)'] = 'servicereport/index/$1/$2/$3/$4';
+$route['servicereport/(.*)/(.*)/(.*)'] = 'servicereport/index/$1/$2/$3';
+$route['servicereport/(.*)/(.*)'] = 'servicereport/index/$1/$2';
+$route['servicereport/(.*)'] = 'servicereport/index/$1';
+$route['servicereport'] = 'servicereport/index';
+
+
+
+$route['equipment/(.*)/(.*)/(.*)/(.*)/(.*)'] = 'equipment/index/$1/$2/$3/$4/$5';
+$route['equipment/(.*)/(.*)/(.*)/(.*)'] = 'equipment/index/$1/$2/$3/$4';
+$route['equipment/(.*)/(.*)/(.*)'] = 'equipment/index/$1/$2/$3';
+$route['equipment/(.*)/(.*)'] = 'equipment/index/$1/$2';
+$route['equipment/(.*)'] = 'equipment/index/$1';
+$route['equipment'] = 'equipment/index';
+
+
+$route['equipment-classification/(.*)/(.*)/(.*)/(.*)/(.*)'] = 'equipmentclassification/index/$1/$2/$3/$4/$5';
+$route['equipment-classification/(.*)/(.*)/(.*)/(.*)'] = 'equipmentclassification/index/$1/$2/$3/$4';
+$route['equipment-classification/(.*)/(.*)/(.*)'] = 'equipmentclassification/index/$1/$2/$3';
+$route['equipment-classification/(.*)/(.*)'] = 'equipmentclassification/index/$1/$2';
+$route['equipment-classification/(.*)'] = 'equipmentclassification/index/$1';
+$route['equipment-classification'] = 'equipmentclassification/index';
+
+
+
+
+$route['spareparts/(.*)/(.*)/(.*)/(.*)/(.*)'] = 'spareparts/index/$1/$2/$3/$4/$5';
+$route['spareparts/(.*)/(.*)/(.*)/(.*)'] = 'spareparts/index/$1/$2/$3/$4';
+$route['spareparts/(.*)/(.*)/(.*)'] = 'spareparts/index/$1/$2/$3';
+$route['spareparts/(.*)/(.*)'] = 'spareparts/index/$1/$2';
+$route['spareparts/(.*)'] = 'spareparts/index/$1';
+$route['spareparts'] = 'spareparts/index';
+
+
+$route['spareparts-classification/(.*)/(.*)/(.*)/(.*)/(.*)'] = 'sparepartsclassification/index/$1/$2/$3/$4/$5';
+$route['spareparts-classification/(.*)/(.*)/(.*)/(.*)'] = 'sparepartsclassification/index/$1/$2/$3/$4';
+$route['spareparts-classification/(.*)/(.*)/(.*)'] = 'sparepartsclassification/index/$1/$2/$3';
+$route['spareparts-classification/(.*)/(.*)'] = 'sparepartsclassification/index/$1/$2';
+$route['spareparts-classification/(.*)'] = 'sparepartsclassification/index/$1';
+$route['spareparts-classification'] = 'sparepartsclassification/index';
+
+
+
+$route['supplier/(.*)/(.*)/(.*)/(.*)/(.*)'] = 'supplier/index/$1/$2/$3/$4/$5';
+$route['supplier/(.*)/(.*)/(.*)/(.*)'] = 'supplier/index/$1/$2/$3/$4';
+$route['supplier/(.*)/(.*)/(.*)'] = 'supplier/index/$1/$2/$3';
+$route['supplier/(.*)/(.*)'] = 'supplier/index/$1/$2';
+$route['supplier/(.*)'] = 'supplier/index/$1';
+$route['supplier'] = 'supplier/index';
+
+
+
+
 // future Controller: Sales
 // future Controller: Receivable
 // future Controller: Report
