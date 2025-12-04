@@ -51,6 +51,10 @@
                         <th>Prep/SRep</th>
                         <th>ID</th>
                         <th>Stock-out Date</th>
+                        <th>Client</th>
+            
+                        <th>Quantity</th>
+                        <th>Amount</th>  
                         <th>Details</th>
                         <th>Status</th>
                         <th class="actions"></th>
@@ -83,7 +87,11 @@
                         <td>{{A.ID}}</td>
 
                         <th>Stock-out Date</th>
-                        <td>{{A.STOCKDATE|date:'MM/dd/y'}}</td>
+                        <td>{{A.STOCKDATE|date:'MM/dd/y'}}</td> 
+                        <td>{{A.CUSTOMERNAME}}</td>
+                        <td>{{A.TOTALQTY}}</td>
+                        <td>{{A.TOTALSTOCKAMOUNT}}</td>
+                        <td></td>
                         <th>SO#</th>
                         <td>
                             <details>
